@@ -2,12 +2,17 @@ namespace AumoBackend.Services.JournalEntry;
 
 using AumoBackend.Data;
 using AumoBackend.Domain;
+using AumoBackend.DTOs;
 using AumoBackend.DTOs.Reports;
 using AumoBackend.Models;
 using Microsoft.EntityFrameworkCore;
 
 public class JournalEntryService : IJournalEntryService
 {
+    private const string GeneralType = "General";
+    private const string AdjustingType = "Adjusting";
+    private const int MaxLineDescriptionLength = 250; // selaras HasMaxLength(250) di AppDbContext
+
     private readonly AppDbContext db;
     private readonly ITransactionNumberService transactionNumberService;
     private readonly IJournalPostingService posting;
@@ -141,6 +146,77 @@ public class JournalEntryService : IJournalEntryService
         };
     }
 
+    public async Task<GeneralJournalResponseDto> CreateCorrectingAsync(Guid userId, int sourceJournalEntryId, CreateCorrectingEntryRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (string.IsNullOrWhiteSpace(request.Reason))
+        {
+            throw new DomainRuleViolation("Reason for correction is required.");
+        }
+
+        // Jurnal sumber hanya dibaca (AsNoTracking). Tidak ada jalur di sini yang menulis ulang atau menghapusnya.
+        var source = await this.db.GeneralJournals
+            .AsNoTracking()
+            .Where(g => g.UserId == userId && g.JournalEntryId == sourceJournalEntryId)
+            .OrderBy(g => g.LineOrder)
+            .FirstOrDefaultAsync()
+            ?? throw new KeyNotFoundException($"Journal entry {sourceJournalEntryId} was not found.");
+
+        if (source.JournalType != GeneralType && source.JournalType != AdjustingType)
+        {
+            throw new DomainRuleViolation("Only General and Adjusting journal entries can be corrected.");
+        }
+
+        if (request.EntryDate.Date < source.EntryDate.Date)
+        {
+            throw new DomainRuleViolation("The correcting entry date cannot be earlier than the date of the entry being corrected.");
+        }
+
+        string reference = $"Correcting {source.TransactionNumber}: {request.Reason.Trim()}";
+        var lines = (request.Lines ?? new List<JournalEntryLineDto>())
+            .Where(l => l is not null)
+            .Select(l => new JournalLine(
+                l.AccountId,
+                FitDescription(string.IsNullOrWhiteSpace(l.LineDescription) ? reference : $"{reference} - {l.LineDescription.Trim()}"),
+                l.Debit,
+                l.Credit))
+            .ToList();
+
+        // Jenis jurnal koreksi mengikuti jurnal sumber agar laporan (neraca saldo belum/sudah disesuaikan) menggolongkannya sama.
+        // Aturan domain, akun aktif, dan kunci periode pada tanggal koreksi diperiksa oleh pintu posting; koreksi pada
+        // periode tertutup ditolak, sehingga kesalahan periode lalu dikoreksi pada tanggal di periode yang terbuka.
+        var posted = await this.posting.PostAsync(new PostJournalCommand(
+            userId,
+            source.JournalType,
+            request.EntryDate,
+            lines,
+            null,
+            source.JournalEntryId));
+
+        return new GeneralJournalResponseDto
+        {
+            Id = posted.JournalEntryId,
+            TransactionNumber = posted.TransactionNumber,
+            JournalType = posted.JournalType,
+            EntryDate = posted.EntryDate,
+            UserId = userId,
+            Status = GeneralJournalWriter.PostedStatus,
+            CreatedAt = posted.CreatedAt,
+            UpdatedAt = null,
+            IsLocked = false,
+            Lines = posted.Rows.Select(l => new GeneralJournalLineDto
+            {
+                Id = l.LineId,
+                AccountId = l.AccountId,
+                LineDescription = l.LineDescription,
+                Debit = l.Debit,
+                Credit = l.Credit,
+                LineOrder = l.LineOrder
+            }).ToList(),
+        };
+    }
+
     public async Task<List<string>> SearchLineDescriptionsAsync(Guid userId, string query)
     {
         if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < 2)
@@ -184,4 +260,7 @@ public class JournalEntryService : IJournalEntryService
             })
             .ToList();
     }
+
+    private static string FitDescription(string description)
+        => description.Length <= MaxLineDescriptionLength ? description : description[..MaxLineDescriptionLength];
 }
