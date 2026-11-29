@@ -103,3 +103,16 @@ public class JournalEntryLineRequest
 
     public int LineOrder { get; set; }
 }
+
+/// <summary>
+/// Permintaan Correcting Entry. Jurnal sumber ditunjuk lewat rute dan tidak pernah diubah atau dihapus;
+/// permintaan ini hanya membawa jurnal koreksi BARU. Tidak ada id jurnal maupun id baris yang diterima.
+/// </summary>
+public class CreateCorrectingEntryRequest
+{
+    public DateTime EntryDate { get; set; }
+
+    public string Reason { get; set; } = string.Empty;
+
+    public List<JournalEntryLineDto> Lines { get; set; } = new();
+}
