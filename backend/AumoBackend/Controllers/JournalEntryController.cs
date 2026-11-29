@@ -18,17 +18,20 @@ public class JournalEntryController : ControllerBase
 {
     private readonly IJournalEntryService journalEntryService;
     private readonly IValidator<CreateJournalEntryRequest> createValidator;
+    private readonly IValidator<CreateCorrectingEntryRequest> correctingValidator;
     private readonly IValidator<SearchDescriptionsQuery> searchValidator;
     private readonly IValidator<NextTransactionNumberQuery> nextNumberValidator;
 
     public JournalEntryController(
         IJournalEntryService journalEntryService,
         IValidator<CreateJournalEntryRequest> createValidator,
+        IValidator<CreateCorrectingEntryRequest> correctingValidator,
         IValidator<SearchDescriptionsQuery> searchValidator,
         IValidator<NextTransactionNumberQuery> nextNumberValidator)
     {
         this.journalEntryService = journalEntryService;
         this.createValidator = createValidator;
+        this.correctingValidator = correctingValidator;
         this.searchValidator = searchValidator;
         this.nextNumberValidator = nextNumberValidator;
     }
@@ -63,6 +66,38 @@ public class JournalEntryController : ControllerBase
                 message = $"Journal entry {result.TransactionNumber} has been posted.",
                 entryId = result.Id,
                 transactionNumber = result.TransactionNumber,
+            });
+        }
+        catch (Exception ex)
+        {
+            return this.HandleServiceException(ex);
+        }
+    }
+
+    /// <summary>
+    /// Correcting Entry: mencatat jurnal koreksi baru atas jurnal yang sudah diposting. Jurnal sumber tidak
+    /// diubah dan tidak dihapus. Sengaja tidak ada rute PUT/PATCH/DELETE untuk jurnal.
+    /// </summary>
+    [HttpPost("{id:int}/correcting-entry")]
+    public async Task<IActionResult> CreateCorrectingEntry(int id, [FromBody] CreateCorrectingEntryRequest request)
+    {
+        var userId = this.GetCurrentUserId();
+        if (userId == Guid.Empty) return this.UnauthorizedUser();
+
+        var validation = await this.correctingValidator.ValidateAsync(request);
+        if (!validation.IsValid) return this.BadRequest(validation.ToErrorResponse());
+
+        try
+        {
+            var result = await this.journalEntryService.CreateCorrectingAsync(userId, id, request);
+            return this.Ok(new
+            {
+                success = true,
+                message = $"Correcting entry {result.TransactionNumber} has been posted for journal entry {id}.",
+                entryId = result.Id,
+                transactionNumber = result.TransactionNumber,
+                sourceEntryId = id,
+                journalType = result.JournalType,
             });
         }
         catch (Exception ex)
