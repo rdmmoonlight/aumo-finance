@@ -6,15 +6,15 @@ import type {
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export function getBackendTarget(): string {
-  // Di client pakai proxy /api/v1 -> biar lewat Next.js rewrite
-  if (typeof window !== "undefined") {
+  // Saat development (vite dev), gunakan string kosong agar memakai proxy '/api' di vite.config.ts
+  if (import.meta.env.DEV && typeof window !== "undefined") {
     return "";
   }
 
   const target =
-    import.meta.env.INTERNAL_API_URL ||
-    import.meta.env.BACKEND_URL ||
-    import.meta.env.WEB_API_URL ||
+    import.meta.env.VITE_BACKEND_URL ||
+    import.meta.env.VITE_WEB_API_URL ||
+    import.meta.env.VITE_INTERNAL_API_URL ||
     "http://127.0.0.1:5000";
 
   return target.replace(/\/+$/, "");
@@ -66,14 +66,22 @@ const baseQueryWithReauth: BaseQueryFn<
     typeof window !== "undefined" &&
     !isRedirecting
   ) {
-    const currentPath = window.location.pathname;
+    const isFileProtocol = window.location.protocol === "file:";
+    const currentPath = isFileProtocol
+      ? window.location.hash.replace(/^#/, "") || "/"
+      : window.location.pathname;
+
     const isPublicPath = currentPath === "/" || currentPath.startsWith("/auth");
 
     if (!isPublicPath) {
       isRedirecting = true;
-      window.location.replace(
-        `/auth/login?redirectTo=${encodeURIComponent(currentPath)}`,
-      );
+      const loginUrl = `/auth/login?redirectTo=${encodeURIComponent(currentPath)}`;
+
+      if (isFileProtocol) {
+        window.location.hash = `#${loginUrl}`;
+      } else {
+        window.location.replace(loginUrl);
+      }
     }
   }
 
