@@ -18,12 +18,12 @@ import { FinancialPositionLine } from './_types';
 export default function StatementOfFinancialPositionPage() {
   const [raw, setRaw] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isError, setIsError] = useState(false);
+  // const [isError, setIsError] = useState(false); // Removed unused variable
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
-    setIsError(false);
+    // setIsError(false); // Removed unused variable
     setErrorMessage(null);
     try {
       const result = await store.dispatch(
@@ -31,11 +31,11 @@ export default function StatementOfFinancialPositionPage() {
       );
       if (result.isSuccess) setRaw(result.data);
       else if (result.isError) {
-        setIsError(true);
+        // setIsError(true); // Removed unused variable
         setErrorMessage((result.error as any)?.data?.message || 'Gagal memuat laporan.');
       }
     } catch (e: any) {
-      setIsError(true);
+      // setIsError(true); // Removed unused variable
       setErrorMessage(e?.message || 'Terjadi kesalahan koneksi.');
     } finally {
       setIsLoading(false);

@@ -8,7 +8,7 @@ export function useJournalEntryDetail(
   entryId: number,
   journalType: string,
   entryDate: string,
-  setValue: any,
+  _setValue: any,
 ) {
   const txQuery = useGetNextTransactionNumberQuery(
     { journalType, entryDate },

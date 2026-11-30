@@ -2,7 +2,6 @@
 
 import {
   MONTH_NAMES,
-  type AccountItem,
   type CreatePeriodFormProps,
 } from "#/features/periods/types";
 import { Button } from "@/components/ui/button";

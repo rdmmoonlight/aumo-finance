@@ -1,5 +1,6 @@
+'use client';
+
 import { Link } from 'react-router';
-('use client');
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Calendar, EyeOff } from 'lucide-react';

@@ -35,7 +35,6 @@ function JournalEntryContent() {
   const form = useJournalForm();
 
   const {
-    editData,
     jData,
     isTxLoading,
     isEditLoading,

@@ -6,7 +6,8 @@
     "build/**",
     "dist/**",
     "src/routeTree.gen.ts",
-    "**/*lock*"
+    "**/*lock*",
+    "src/components/ui/**"
   ],
   "plugins": ["typescript", "unicorn", "oxc"],
   "categories": {
