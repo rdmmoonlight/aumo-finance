@@ -45,13 +45,13 @@ jobs:
           cache: 'pnpm'
           cache-dependency-path: frontend/pnpm-lock.yaml
 
-      # 4. INSTALL DEPENDENCIES & RUN ESLINT
+      # 4. INSTALL DEPENDENCIES & RUN OXLINT
       - name: Install Frontend Dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
-      - name: Run ESLint
-        run: pnpm exec eslint . --fix
+      - name: Run oxlint
+        run: pnpm exec oxlint --fix
         working-directory: frontend
 
       # 5. COMMIT CHANGES
@@ -59,7 +59,7 @@ jobs:
         id: auto_commit
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "style: auto-correct formatting & linting with ESLint [skip ci]"
+          commit_message: "style: auto-correct formatting & linting with oxlint [skip ci]"
           commit_user_name: "github-actions[bot]"
           commit_user_email: "github-actions[bot]@users.noreply.github.com"
           file_pattern: "frontend/**"
