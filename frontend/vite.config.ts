@@ -40,25 +40,7 @@ export default defineConfig(({ mode }) => {
         checks: {
           bundlerTimings: false,
         },
-        output: {
-          strictExecutionOrder: true,
-          codeSplitting: {
-            groups: [
-              {
-                name: 'react-vendor',
-                test: /node_modules[\\/](react|react-dom|react-router|@reduxjs|react-redux)/,
-                priority: 20,
-              },
-              {
-                name: 'vendor',
-                test: /node_modules/,
-                minSize: 50000,
-                maxSize: 350000,
-                priority: 10,
-              },
-            ],
-          },
-        },
+        output: {},
       },
     },
     server: {
