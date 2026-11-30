@@ -6,11 +6,13 @@ import type {
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export function getBackendTarget(): string {
-  // Saat development (vite dev), gunakan string kosong agar memakai proxy '/api' di vite.config.ts
-  if (import.meta.env.DEV && typeof window !== "undefined") {
+  // Jika berjalan di browser (HTTP/HTTPS), pakai relative path ""
+  // agar diteruskan oleh Vite proxy (saat dev) atau Nginx reverse proxy (saat production)
+  if (typeof window !== "undefined" && window.location.protocol !== "file:") {
     return "";
   }
 
+  // Fallback hanya untuk aplikasi desktop/lokal (file://) atau SSR
   const target =
     import.meta.env.VITE_BACKEND_URL ||
     import.meta.env.VITE_WEB_API_URL ||
@@ -19,6 +21,7 @@ export function getBackendTarget(): string {
 
   return target.replace(/\/+$/, "");
 }
+
 
 export const API_BASE_URL = getBackendTarget();
 export const getApiBaseUrl = getBackendTarget;
