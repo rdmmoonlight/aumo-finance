@@ -34,5 +34,5 @@ jobs:
       - name: Install Dependencies
         run: pnpm --prefix frontend install
 
-      - name: Build Frontend Vue
+      - name: Build Frontend React
         run: pnpm --prefix frontend build
