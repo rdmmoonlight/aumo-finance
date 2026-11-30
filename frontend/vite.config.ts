@@ -35,11 +35,13 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'dist',
+      chunkSizeWarningLimit: 1000,
       rolldownOptions: {
         checks: {
           bundlerTimings: false,
         },
         output: {
+          strictExecutionOrder: true,
           codeSplitting: {
             groups: [
               {
