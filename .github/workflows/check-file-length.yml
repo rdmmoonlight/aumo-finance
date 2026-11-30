@@ -22,9 +22,17 @@ jobs:
           FOUND=0
 
           while IFS= read -r -d '' file; do
-            # Lewati file hasil build, dependency, dan migrasi
+            # Lewati file build, dependency, migrasi, lockfile, dan file generated
             case "$file" in
-              */Migrations/*|Migrations/*|*/bin/*|*/obj/*|node_modules/*|*/node_modules/*|dist/*|*/dist/*|build/*|*/build/*|.git/*)
+              */Migrations/*|Migrations/*|\
+              */bin/*|*/obj/*|\
+              node_modules/*|*/node_modules/*|\
+              dist/*|*/dist/*|build/*|*/build/*|\
+              .git/*|\
+              package-lock.json|*/package-lock.json|\
+              yarn.lock|*/yarn.lock|\
+              pnpm-lock.yaml|*/pnpm-lock.yaml|\
+              *.lock|*.lockfile|*.g.cs|*.designer.cs|*.generated.*)
                 continue
                 ;;
             esac
