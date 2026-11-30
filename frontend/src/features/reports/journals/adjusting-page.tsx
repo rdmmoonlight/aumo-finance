@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Link } from "@tanstack/react-router";
-import { FilePen, Loader2, Pencil, Plus } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useDeleteJournalEntryMutation } from "../../journal-entry/api/journalEntryApi";
-import { useGetJournalsAdjustingQuery } from "../api/reportsApi";
-import { DeleteEntryDialog } from "./_components/delete-entry-dialog";
-import { GeneralJournalTable } from "./_components/general-journal-table";
-import { JournalEmptyState } from "./_components/journal-empty-state";
-import { formatDateDisplay } from "./_lib/format";
-import { JournalEntry } from "./_lib/types";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Link } from 'react-router';
+import { FilePen, Loader2, Pencil, Plus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useDeleteJournalEntryMutation } from '../../journal-entry/api/journalEntryApi';
+import { useGetJournalsAdjustingQuery } from '../api/reportsApi';
+import { DeleteEntryDialog } from './_components/delete-entry-dialog';
+import { GeneralJournalTable } from './_components/general-journal-table';
+import { JournalEmptyState } from './_components/journal-empty-state';
+import { formatDateDisplay } from './_lib/format';
+import { JournalEntry } from './_lib/types';
 
 export default function AdjustingJournalPage() {
   const { data, isLoading, refetch } = useGetJournalsAdjustingQuery();
@@ -28,7 +28,7 @@ export default function AdjustingJournalPage() {
       await deleteJournalEntry(entryToDelete.id).unwrap();
       await refetch();
     } catch (error) {
-      console.error("Failed to delete journal entry:", error);
+      console.error('Failed to delete journal entry:', error);
     } finally {
       setIsDeleting(false);
       setEntryToDelete(null);
@@ -39,7 +39,7 @@ export default function AdjustingJournalPage() {
   const entries: JournalEntry[] = d?.entries || [];
 
   const flatData = useMemo(() => {
-    let tracker = "";
+    let tracker = '';
     let gIdx = 0;
     return entries.flatMap((entry) => {
       const cur = formatDateDisplay(entry.entryDate);
@@ -61,9 +61,8 @@ export default function AdjustingJournalPage() {
           debit: line.debit,
           credit: line.credit,
           lineDescription: line.lineDescription,
-          accountName: line.accountName || line.account?.accountName || "-",
-          referenceNumber:
-            line.referenceNumber || line.account?.referenceNumber || "-",
+          accountName: line.accountName || line.account?.accountName || '-',
+          referenceNumber: line.referenceNumber || line.account?.referenceNumber || '-',
           isFirstLine: idx === 0,
           showHeader: idx === 0 && showHeader,
           formattedDate: cur,
@@ -76,8 +75,7 @@ export default function AdjustingJournalPage() {
   if (isLoading) {
     return (
       <div className="py-10 text-center text-xs flex justify-center gap-2">
-        <Loader2 className="animate-spin" size={16} /> Loading adjusting
-        entries...
+        <Loader2 className="animate-spin" size={16} /> Loading adjusting entries...
       </div>
     );
   }
@@ -90,18 +88,17 @@ export default function AdjustingJournalPage() {
             <FilePen className="text-purple-500" /> Adjusting Journal
           </h1>
           <p className="text-sm text-muted-foreground">
-            Adjusting entries{" "}
-            {d?.selectedPeriodName ? `(${d.selectedPeriodName})` : ""} IDR
+            Adjusting entries {d?.selectedPeriodName ? `(${d.selectedPeriodName})` : ''} IDR
           </p>
         </div>
         <div className="flex gap-2">
           <Button asChild size="sm">
-            <Link to="/journal-entry" search={{ type: "adjusting" } as any}>
+            <Link to="/journal-entry" search={{ type: 'adjusting' } as any}>
               <Plus className="h-3.5 w-3.5" /> Add Adjusting
             </Link>
           </Button>
           <Button
-            variant={editMode ? "secondary" : "outline"}
+            variant={editMode ? 'secondary' : 'outline'}
             size="sm"
             onClick={() => setEditMode((p) => !p)}
           >

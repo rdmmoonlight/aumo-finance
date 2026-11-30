@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Link } from "@tanstack/react-router";
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Link } from 'react-router';
 import {
   Activity,
   ArrowRight,
@@ -11,8 +11,8 @@ import {
   Layers,
   Receipt,
   Search,
-} from "lucide-react";
-import { CATEGORIES, ReportCategory, ReportItem } from "./data";
+} from 'lucide-react';
+import { CATEGORIES, ReportCategory, ReportItem } from './data';
 
 export function ReportsHeader({ total }: { total: number }) {
   return (
@@ -28,10 +28,7 @@ export function ReportsHeader({ total }: { total: number }) {
           </p>
         </div>
       </div>
-      <Badge
-        variant="outline"
-        className="border-white/10 bg-white/5 text-white/60"
-      >
+      <Badge variant="outline" className="border-white/10 bg-white/5 text-white/60">
         {total} REPORTS
       </Badge>
     </div>
@@ -48,14 +45,12 @@ export function ReportsSummary({ summary, isLoading, isError }: any) {
             <Receipt className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs uppercase tracking-widest text-white/40">
-              Total Journal
-            </p>
+            <p className="text-xs uppercase tracking-widest text-white/40">Total Journal</p>
             {isLoading ? (
               <div className="mt-1 h-6 w-16 animate-pulse rounded bg-white/10" />
             ) : (
               <p className="text-2xl font-bold tabular-nums text-white">
-                {isError ? "-" : (summary?.totalJournal ?? 0)}
+                {isError ? '-' : (summary?.totalJournal ?? 0)}
               </p>
             )}
             <p className="mt-0.5 flex items-center gap-1 text-xs text-white/40">
@@ -68,14 +63,12 @@ export function ReportsSummary({ summary, isLoading, isError }: any) {
             <Layers className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs uppercase tracking-widest text-white/40">
-              Active COA
-            </p>
+            <p className="text-xs uppercase tracking-widest text-white/40">Active COA</p>
             {isLoading ? (
               <div className="mt-1 h-6 w-16 animate-pulse rounded bg-white/10" />
             ) : (
               <p className="text-2xl font-bold tabular-nums text-white">
-                {isError ? "-" : (summary?.activeCoa ?? 0)}
+                {isError ? '-' : (summary?.activeCoa ?? 0)}
               </p>
             )}
             <p className="text-xs text-white/40">akun aktif</p>
@@ -86,25 +79,23 @@ export function ReportsSummary({ summary, isLoading, isError }: any) {
             <CalendarCheck2 className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs uppercase tracking-widest text-white/40">
-              Selected Period
-            </p>
+            <p className="text-xs uppercase tracking-widest text-white/40">Selected Period</p>
             {isLoading ? (
               <div className="mt-1 h-6 w-32 animate-pulse rounded bg-white/10" />
             ) : (
               <p className="truncate text-sm font-semibold text-white">
-                {isError ? "Gagal load" : summary?.activePeriodName}
+                {isError ? 'Gagal load' : summary?.activePeriodName}
               </p>
             )}
             {!isLoading && (
               <div className="mt-1.5 flex items-center gap-2">
                 <span
-                  className={`h-2 w-2 rounded-full ${summary?.isPeriodOpen ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`}
+                  className={`h-2 w-2 rounded-full ${summary?.isPeriodOpen ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}
                 />
                 <span
-                  className={`text-xs ${summary?.isPeriodOpen ? "text-emerald-300" : "text-amber-300/80"}`}
+                  className={`text-xs ${summary?.isPeriodOpen ? 'text-emerald-300' : 'text-amber-300/80'}`}
                 >
-                  {summary?.isPeriodOpen ? "Open" : "Closed"}
+                  {summary?.isPeriodOpen ? 'Open' : 'Closed'}
                 </span>
               </div>
             )}
@@ -127,16 +118,12 @@ export function ReportCard({ report }: { report: ReportItem }) {
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-semibold text-white">
-            {report.title}
-          </span>
+          <span className="truncate text-sm font-semibold text-white">{report.title}</span>
           <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text- text-white/40">
             {report.step}
           </span>
         </div>
-        <p className="mt-0.5 line-clamp-1 text-xs text-white/50">
-          {report.desc}
-        </p>
+        <p className="mt-0.5 line-clamp-1 text-xs text-white/50">{report.desc}</p>
         <div className="mt-2 flex items-center gap-1 text- text-white/30 group-hover:text-indigo-300">
           <span className="truncate">{report.href}</span>
           <ArrowRight className="h-3 w-3 opacity-0 group-hover:opacity-100" />
@@ -166,11 +153,7 @@ export function ReportsSearch({
   );
 }
 
-export function ReportsGrid({
-  filteredReports,
-}: {
-  filteredReports: ReportItem[];
-}) {
+export function ReportsGrid({ filteredReports }: { filteredReports: ReportItem[] }) {
   return (
     <div className="space-y-8">
       {CATEGORIES.map((cat: ReportCategory) => {
@@ -179,9 +162,7 @@ export function ReportsGrid({
         return (
           <div key={cat.id}>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-sm font-semibold text-white/90">
-                {cat.label}
-              </h2>
+              <h2 className="text-sm font-semibold text-white/90">{cat.label}</h2>
               <span className="text-xs text-white/40">{cat.hint}</span>
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from 'react-router';
 // no-period-state.tsx
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, EyeOff } from "lucide-react";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Calendar, EyeOff } from 'lucide-react';
 
 export function NoPeriodState() {
   return (

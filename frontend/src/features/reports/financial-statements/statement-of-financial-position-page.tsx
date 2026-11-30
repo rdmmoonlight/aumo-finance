@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { store } from "@/lib/store";
-import { Link } from "@tanstack/react-router";
-import { AlertCircle, ArrowRight, CheckCircle2, Landmark } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { reportsApi } from "../api/reportsApi";
-import { ErrorAlert } from "./_components/common/ErrorAlert";
-import { LoadingState } from "./_components/common/LoadingState";
-import { NoPeriodCard } from "./_components/common/NoPeriodCard";
-import { FinancialPositionSectionTable } from "./_components/financial-position/financial-position-table";
-import { formatDateDisplay, formatNumber } from "./_lib/formatters";
-import { FinancialPositionLine } from "./_types";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { store } from '@/lib/store';
+import { Link } from 'react-router';
+import { AlertCircle, ArrowRight, CheckCircle2, Landmark } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { reportsApi } from '../api/reportsApi';
+import { ErrorAlert } from './_components/common/ErrorAlert';
+import { LoadingState } from './_components/common/LoadingState';
+import { NoPeriodCard } from './_components/common/NoPeriodCard';
+import { FinancialPositionSectionTable } from './_components/financial-position/financial-position-table';
+import { formatDateDisplay, formatNumber } from './_lib/formatters';
+import { FinancialPositionLine } from './_types';
 
 export default function StatementOfFinancialPositionPage() {
   const [raw, setRaw] = useState<any>(null);
@@ -27,18 +27,16 @@ export default function StatementOfFinancialPositionPage() {
     setErrorMessage(null);
     try {
       const result = await store.dispatch(
-        reportsApi.endpoints.getStatementOfFinancialPosition.initiate({}),
+        reportsApi.endpoints.getStatementOfFinancialPosition.initiate({})
       );
       if (result.isSuccess) setRaw(result.data);
       else if (result.isError) {
         setIsError(true);
-        setErrorMessage(
-          (result.error as any)?.data?.message || "Gagal memuat laporan.",
-        );
+        setErrorMessage((result.error as any)?.data?.message || 'Gagal memuat laporan.');
       }
     } catch (e: any) {
       setIsError(true);
-      setErrorMessage(e?.message || "Terjadi kesalahan koneksi.");
+      setErrorMessage(e?.message || 'Terjadi kesalahan koneksi.');
     } finally {
       setIsLoading(false);
     }
@@ -50,32 +48,23 @@ export default function StatementOfFinancialPositionPage() {
 
   const noPeriod = raw?.hasPeriodSelected === false;
 
-  const {
-    assets,
-    liabilities,
-    equityExcludingRE,
-    retainedEarningsEnding,
-    asOfDate,
-  } = useMemo(() => {
-    const assetsList: FinancialPositionLine[] =
-      raw?.assetAccounts || raw?.assets || [];
-    const liabList: FinancialPositionLine[] =
-      raw?.liabilityAccounts || raw?.liabilities || [];
-    const rawEquity: FinancialPositionLine[] = raw?.equityAccounts || [];
-    const equityExcludingRE = rawEquity.filter(
-      (e) => e.accountName !== "Retained Earnings",
-    );
-    const reItem = rawEquity.find((e) => e.accountName === "Retained Earnings");
-    return {
-      assets: assetsList,
-      liabilities: liabList,
-      equityExcludingRE,
-      retainedEarningsEnding: reItem
-        ? Number(reItem.amount)
-        : Number(raw?.retainedEarningsEnding) || 0,
-      asOfDate: raw?.asOfDate || "",
-    };
-  }, [raw]);
+  const { assets, liabilities, equityExcludingRE, retainedEarningsEnding, asOfDate } =
+    useMemo(() => {
+      const assetsList: FinancialPositionLine[] = raw?.assetAccounts || raw?.assets || [];
+      const liabList: FinancialPositionLine[] = raw?.liabilityAccounts || raw?.liabilities || [];
+      const rawEquity: FinancialPositionLine[] = raw?.equityAccounts || [];
+      const equityExcludingRE = rawEquity.filter((e) => e.accountName !== 'Retained Earnings');
+      const reItem = rawEquity.find((e) => e.accountName === 'Retained Earnings');
+      return {
+        assets: assetsList,
+        liabilities: liabList,
+        equityExcludingRE,
+        retainedEarningsEnding: reItem
+          ? Number(reItem.amount)
+          : Number(raw?.retainedEarningsEnding) || 0,
+        asOfDate: raw?.asOfDate || '',
+      };
+    }, [raw]);
 
   const equityLines = useMemo(
     () => [
@@ -85,22 +74,20 @@ export default function StatementOfFinancialPositionPage() {
         amount: retainedEarningsEnding,
       },
     ],
-    [equityExcludingRE, retainedEarningsEnding, asOfDate],
+    [equityExcludingRE, retainedEarningsEnding, asOfDate]
   );
 
   const totalAssets = useMemo(
     () => assets.reduce((s, i) => s + Number(i.amount || 0), 0),
-    [assets],
+    [assets]
   );
   const totalLiabilities = useMemo(
     () => liabilities.reduce((s, i) => s + Number(i.amount || 0), 0),
-    [liabilities],
+    [liabilities]
   );
   const totalEquity = useMemo(
-    () =>
-      equityExcludingRE.reduce((s, i) => s + Number(i.amount || 0), 0) +
-      retainedEarningsEnding,
-    [equityExcludingRE, retainedEarningsEnding],
+    () => equityExcludingRE.reduce((s, i) => s + Number(i.amount || 0), 0) + retainedEarningsEnding,
+    [equityExcludingRE, retainedEarningsEnding]
   );
   const totalLiabEquity = totalLiabilities + totalEquity;
   const isBalanced = Math.abs(totalAssets - totalLiabEquity) < 0.01;
@@ -117,11 +104,10 @@ export default function StatementOfFinancialPositionPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-h3 font-bold flex items-center gap-2">
-                <Landmark className="text-sky-500" size={22} /> Statement of
-                Financial Position
+                <Landmark className="text-sky-500" size={22} /> Statement of Financial Position
               </h1>
               <p className="text-ui text-muted-foreground mt-1">
-                As of {formatDateDisplay(asOfDate) || "current"} • IAS 1 • IDR
+                As of {formatDateDisplay(asOfDate) || 'current'} • IAS 1 • IDR
               </p>
             </div>
             <div className="flex gap-2">
@@ -163,9 +149,7 @@ export default function StatementOfFinancialPositionPage() {
               <Card className="bg-primary/5 border-primary/20">
                 <CardContent className="p-4 flex justify-between font-bold text-body">
                   <span>Total Liabilities & Equity</span>
-                  <span className="font-mono text-sky-500">
-                    {formatNumber(totalLiabEquity)}
-                  </span>
+                  <span className="font-mono text-sky-500">{formatNumber(totalLiabEquity)}</span>
                 </CardContent>
               </Card>
             </div>
@@ -174,8 +158,8 @@ export default function StatementOfFinancialPositionPage() {
           <Alert
             className={
               isBalanced
-                ? "bg-emerald-500/10 border-emerald-500/20"
-                : "bg-red-500/10 border-red-500/20"
+                ? 'bg-emerald-500/10 border-emerald-500/20'
+                : 'bg-red-500/10 border-red-500/20'
             }
           >
             {isBalanced ? (
@@ -185,8 +169,8 @@ export default function StatementOfFinancialPositionPage() {
             )}
             <AlertDescription className="text-caption">
               {isBalanced
-                ? "Balanced: Assets = Liabilities + Equity"
-                : "Not Balanced. Check journal entries."}
+                ? 'Balanced: Assets = Liabilities + Equity'
+                : 'Not Balanced. Check journal entries.'}
             </AlertDescription>
           </Alert>
         </>

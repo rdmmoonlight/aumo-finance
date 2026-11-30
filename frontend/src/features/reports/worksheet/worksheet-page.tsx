@@ -1,24 +1,16 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { store } from "@/lib/store";
-import { Link } from "@tanstack/react-router";
-import {
-  AlertTriangle,
-  Calendar,
-  EyeOff,
-  Grid,
-  Info,
-  Loader2,
-  TrendingUp,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { reportsApi } from "../api/reportsApi";
-import { WorksheetRow, WorksheetTotals, WorksheetViewModel } from "./types";
-import { formatNumber } from "./utils";
-import { WorksheetTable } from "./worksheet-table";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { store } from '@/lib/store';
+import { Link } from 'react-router';
+import { AlertTriangle, Calendar, EyeOff, Grid, Info, Loader2, TrendingUp } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { reportsApi } from '../api/reportsApi';
+import { WorksheetRow, WorksheetTotals, WorksheetViewModel } from './types';
+import { formatNumber } from './utils';
+import { WorksheetTable } from './worksheet-table';
 
 export default function WorksheetPage() {
   const [data, setData] = useState<any>(null);
@@ -31,17 +23,15 @@ export default function WorksheetPage() {
       setIsLoading(true);
       setErrorMessage(null);
       try {
-        const result = await store.dispatch(
-          reportsApi.endpoints.getWorksheet.initiate(),
-        );
+        const result = await store.dispatch(reportsApi.endpoints.getWorksheet.initiate());
         if (!isMounted) return;
         if (result.isSuccess) setData(result.data);
         else if (result.isError && result.error) {
           const err = result.error as any;
-          setErrorMessage(err?.data?.message || "Gagal memuat data worksheet.");
+          setErrorMessage(err?.data?.message || 'Gagal memuat data worksheet.');
         }
       } catch {
-        if (isMounted) setErrorMessage("Terjadi kesalahan koneksi.");
+        if (isMounted) setErrorMessage('Terjadi kesalahan koneksi.');
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -58,8 +48,8 @@ export default function WorksheetPage() {
     const mappedRows: WorksheetRow[] = (rawData.rows || []).map((r: any) => ({
       accountId: Number(r.accountId) || 0,
       referenceNumber: Number(r.referenceNumber) || 0,
-      accountName: r.accountName || "",
-      type: r.type || "",
+      accountName: r.accountName || '',
+      type: r.type || '',
       normalBalanceIsDebit: r.normalBalanceIsDebit ?? true,
       unadjustedDebit: Number(r.tbDebit) || 0,
       unadjustedCredit: Number(r.tbCredit) || 0,
@@ -106,9 +96,9 @@ export default function WorksheetPage() {
           isCredit: 0,
           bsDebit: 0,
           bsCredit: 0,
-        },
+        }
       ),
-    [vm.rows],
+    [vm.rows]
   );
 
   if (isLoading) {
@@ -148,8 +138,7 @@ export default function WorksheetPage() {
                 <Grid className="text-sky-500" size={22} /> 10-Column Worksheet
               </h1>
               <p className="text-ui text-muted-foreground mt-1">
-                Trial Balance → Adjustments → Adjusted TB → Income Statement →
-                Balance Sheet • IDR
+                Trial Balance → Adjustments → Adjusted TB → Income Statement → Balance Sheet • IDR
               </p>
             </div>
             <Button asChild variant="outline" size="sm" className="gap-1.5">
@@ -161,19 +150,15 @@ export default function WorksheetPage() {
 
           <Card className="overflow-hidden">
             <CardContent className="p-0 overflow-auto">
-              <WorksheetTable
-                rows={vm.rows}
-                totals={totals}
-                netIncome={vm.netIncome}
-              />
+              <WorksheetTable rows={vm.rows} totals={totals} netIncome={vm.netIncome} />
             </CardContent>
           </Card>
 
           <Alert className="bg-sky-500/10 border-sky-500/20">
             <Info size={16} />
             <AlertDescription>
-              Net Income: <strong>{formatNumber(vm.netIncome)}</strong> —
-              plugged from Income Statement to Balance Sheet.
+              Net Income: <strong>{formatNumber(vm.netIncome)}</strong> — plugged from Income
+              Statement to Balance Sheet.
             </AlertDescription>
           </Alert>
         </>

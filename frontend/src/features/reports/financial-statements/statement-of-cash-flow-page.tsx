@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { store } from "@/lib/store";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Banknote, Info } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { reportsApi } from "../api/reportsApi";
-import { CashFlowSectionTable } from "./_components/cash-flow/cash-flow-table";
-import { ErrorAlert } from "./_components/common/ErrorAlert";
-import { LoadingState } from "./_components/common/LoadingState";
-import { NoPeriodCard } from "./_components/common/NoPeriodCard";
-import { formatNumber } from "./_lib/formatters";
-import { CashFlowLine } from "./_types";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { store } from '@/lib/store';
+import { Link } from 'react-router';
+import { ArrowRight, Banknote, Info } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { reportsApi } from '../api/reportsApi';
+import { CashFlowSectionTable } from './_components/cash-flow/cash-flow-table';
+import { ErrorAlert } from './_components/common/ErrorAlert';
+import { LoadingState } from './_components/common/LoadingState';
+import { NoPeriodCard } from './_components/common/NoPeriodCard';
+import { formatNumber } from './_lib/formatters';
+import { CashFlowLine } from './_types';
 
 export default function StatementOfCashFlowPage() {
   const [data, setData] = useState<any>(null);
@@ -28,24 +28,17 @@ export default function StatementOfCashFlowPage() {
       setIsError(false);
       setErrorMessage(null);
       try {
-        const result = await store.dispatch(
-          reportsApi.endpoints.getStatementOfCashFlow.initiate(),
-        );
+        const result = await store.dispatch(reportsApi.endpoints.getStatementOfCashFlow.initiate());
         if (!isMounted) return;
-        if ("data" in result) setData(result.data);
-        else if ("error" in result) {
+        if ('data' in result) setData(result.data);
+        else if ('error' in result) {
           setIsError(true);
-          setErrorMessage(
-            (result.error as any)?.data?.message ||
-              "Gagal memuat Laporan Arus Kas.",
-          );
+          setErrorMessage((result.error as any)?.data?.message || 'Gagal memuat Laporan Arus Kas.');
         }
       } catch (err: any) {
         if (isMounted) {
           setIsError(true);
-          setErrorMessage(
-            err?.message || "Terjadi kesalahan saat memuat data.",
-          );
+          setErrorMessage(err?.message || 'Terjadi kesalahan saat memuat data.');
         }
       } finally {
         if (isMounted) setIsLoading(false);
@@ -67,15 +60,15 @@ export default function StatementOfCashFlowPage() {
 
   const netOperating = useMemo(
     () => operating.reduce((s, i) => s + Number(i.amount || 0), 0),
-    [operating],
+    [operating]
   );
   const netInvesting = useMemo(
     () => investing.reduce((s, i) => s + Number(i.amount || 0), 0),
-    [investing],
+    [investing]
   );
   const netFinancing = useMemo(
     () => financing.reduce((s, i) => s + Number(i.amount || 0), 0),
-    [financing],
+    [financing]
   );
   const netChange = netOperating + netInvesting + netFinancing;
   const endingCash = beginningCash + netChange;
@@ -92,19 +85,11 @@ export default function StatementOfCashFlowPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-h3 font-bold flex items-center gap-2">
-                <Banknote className="text-emerald-500" size={22} /> Cash Flow
-                Statement
+                <Banknote className="text-emerald-500" size={22} /> Cash Flow Statement
               </h1>
-              <p className="text-ui text-muted-foreground mt-1">
-                Indirect method (IAS 7) • IDR
-              </p>
+              <p className="text-ui text-muted-foreground mt-1">Indirect method (IAS 7) • IDR</p>
             </div>
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="gap-1.5 text-caption"
-            >
+            <Button asChild variant="outline" size="sm" className="gap-1.5 text-caption">
               <Link to="/reports/financial-statements/income-statement">
                 <ArrowRight size={14} /> Income Statement
               </Link>
@@ -139,22 +124,18 @@ export default function StatementOfCashFlowPage() {
                 <div className="flex justify-between font-bold text-body px-4">
                   <span>Net Increase (Decrease) in Cash</span>
                   <span
-                    className={`font-mono ${netChange < 0 ? "text-red-500" : "text-emerald-500"}`}
+                    className={`font-mono ${netChange < 0 ? 'text-red-500' : 'text-emerald-500'}`}
                   >
                     {formatNumber(netChange)}
                   </span>
                 </div>
                 <div className="flex justify-between text-ui text-muted-foreground px-4">
                   <span>Cash, Beginning</span>
-                  <span className="font-mono">
-                    {formatNumber(beginningCash)}
-                  </span>
+                  <span className="font-mono">{formatNumber(beginningCash)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-body pt-2 border-t px-4">
                   <span className="text-sky-500">Cash, End of Period</span>
-                  <span className="font-mono text-sky-500">
-                    {formatNumber(endingCash)}
-                  </span>
+                  <span className="font-mono text-sky-500">{formatNumber(endingCash)}</span>
                 </div>
               </div>
             </CardContent>

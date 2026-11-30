@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Link } from "@tanstack/react-router";
-import { AlertTriangle, Lock } from "lucide-react";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Link } from 'react-router';
+import { AlertTriangle, Lock } from 'lucide-react';
 
 interface Props {
   errors: any;
@@ -18,11 +18,8 @@ export function JournalAlerts({ errors, apiError, isLocked, txNumber }: Props) {
       <Alert>
         <Lock size={16} />
         <AlertDescription className="text-xs">
-          Journal {txNumber} is in closed period.{" "}
-          <Link
-            to="/reports/journals/general"
-            className="underline font-medium"
-          >
+          Journal {txNumber} is in closed period.{' '}
+          <Link to="/reports/journals/general" className="underline font-medium">
             Back to list
           </Link>
         </AlertDescription>

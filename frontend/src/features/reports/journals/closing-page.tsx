@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { store } from "@/lib/store";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Info, Loader2, Lock } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { reportsApi } from "../api/reportsApi";
-import { ClosingGroupTable } from "./_components/closing-group-table";
-import { NoPeriodState } from "./_components/no-period-state";
-import { formatNumberWithParen } from "./_lib/format";
-import { ClosingJournalViewModel } from "./_lib/types";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { store } from '@/lib/store';
+import { Link } from 'react-router';
+import { ArrowRight, Info, Loader2, Lock } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { reportsApi } from '../api/reportsApi';
+import { ClosingGroupTable } from './_components/closing-group-table';
+import { NoPeriodState } from './_components/no-period-state';
+import { formatNumberWithParen } from './_lib/format';
+import { ClosingJournalViewModel } from './_lib/types';
 
 export default function ClosingJournalReportPage() {
   const [data, setData] = useState<any>(null);
@@ -23,9 +23,7 @@ export default function ClosingJournalReportPage() {
       setIsLoading(true);
       setIsError(false);
       try {
-        const result = await store.dispatch(
-          reportsApi.endpoints.getJournalsClosing.initiate(),
-        );
+        const result = await store.dispatch(reportsApi.endpoints.getJournalsClosing.initiate());
         if (isMounted) {
           if (result.isSuccess) setData(result.data);
           else setIsError(true);
@@ -50,7 +48,7 @@ export default function ClosingJournalReportPage() {
         notClosed: false,
         vm: {
           netIncome: 0,
-          retainedEarningsAccountName: "Retained Earnings",
+          retainedEarningsAccountName: 'Retained Earnings',
           groups: [],
         } as ClosingJournalViewModel,
       };
@@ -61,7 +59,7 @@ export default function ClosingJournalReportPage() {
         notClosed: true,
         vm: {
           netIncome: 0,
-          retainedEarningsAccountName: "Retained Earnings",
+          retainedEarningsAccountName: 'Retained Earnings',
           groups: [],
         } as ClosingJournalViewModel,
       };
@@ -72,8 +70,7 @@ export default function ClosingJournalReportPage() {
       notClosed: false,
       vm: {
         netIncome: Number(cj?.netIncome) || 0,
-        retainedEarningsAccountName:
-          cj?.retainedEarningsAccountName || "Retained Earnings",
+        retainedEarningsAccountName: cj?.retainedEarningsAccountName || 'Retained Earnings',
         groups: (cj?.groups || []).map((g: any) => ({
           description: g.description,
           lines: g.lines,
@@ -88,7 +85,7 @@ export default function ClosingJournalReportPage() {
         totalDebit: g.lines.reduce((s, l) => s + (l.debit || 0), 0),
         totalCredit: g.lines.reduce((s, l) => s + (l.credit || 0), 0),
       })),
-    [vm],
+    [vm]
   );
 
   if (isLoading)
@@ -114,13 +111,9 @@ export default function ClosingJournalReportPage() {
           <Info size={16} />
           <AlertDescription className="text-xs space-y-3">
             <p>
-              Periode{" "}
-              {data?.selectedPeriodName
-                ? `"${data.selectedPeriodName}" `
-                : "ini "}
-              belum ditutup (closed), sehingga Jurnal Penutup belum dibuat.
-              Jurnal ini baru tersedia setelah periode ditutup melalui halaman
-              Periods.
+              Periode {data?.selectedPeriodName ? `"${data.selectedPeriodName}" ` : 'ini '}
+              belum ditutup (closed), sehingga Jurnal Penutup belum dibuat. Jurnal ini baru tersedia
+              setelah periode ditutup melalui halaman Periods.
             </p>
             <Button asChild variant="outline" size="sm">
               <Link to="/periods">
@@ -147,8 +140,8 @@ export default function ClosingJournalReportPage() {
 
       {vm.groups.length === 0 && (
         <div className="py-12 text-center text-xs text-muted-foreground">
-          Belum ada akun pendapatan atau beban yang bersaldo pada periode ini,
-          sehingga tidak ada jurnal penutup.
+          Belum ada akun pendapatan atau beban yang bersaldo pada periode ini, sehingga tidak ada
+          jurnal penutup.
         </div>
       )}
 
@@ -159,8 +152,8 @@ export default function ClosingJournalReportPage() {
       <Alert className="bg-sky-500/10">
         <Info size={16} />
         <AlertDescription className="text-xs">
-          Net Income <strong>{formatNumberWithParen(vm.netIncome)}</strong> will
-          transfer to <strong>{vm.retainedEarningsAccountName}</strong>
+          Net Income <strong>{formatNumberWithParen(vm.netIncome)}</strong> will transfer to{' '}
+          <strong>{vm.retainedEarningsAccountName}</strong>
         </AlertDescription>
       </Alert>
     </div>

@@ -1,5 +1,5 @@
-import { useLocation, useRouter } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useLocation, useRouter } from 'react-router';
+import { useMemo } from 'react';
 
 /**
  * Pengganti `useSearchParams` milik Next.js untuk TanStack Router.
@@ -22,6 +22,6 @@ export function useAppRouter() {
       replace: (href: string) => router.history.replace(href),
       back: () => router.history.back(),
     }),
-    [router],
+    [router]
   );
 }

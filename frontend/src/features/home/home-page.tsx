@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { Link } from "@tanstack/react-router";
+import { Link } from 'react-router';
 import {
   Clock,
   LayoutDashboard,
@@ -9,14 +9,14 @@ import {
   RotateCw,
   TrendingDown,
   TrendingUp,
-} from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { toast } from "sonner";
+} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { homeApi } from "../home/api/homeApi";
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { homeApi } from '../home/api/homeApi';
 
 interface MarketItem {
   symbol: string;
@@ -27,7 +27,7 @@ interface MarketItem {
 }
 
 export default function HomeContent() {
-  const [lastUpdated, setLastUpdated] = useState<string>("");
+  const [lastUpdated, setLastUpdated] = useState<string>('');
   const {
     data: rawResponse,
     isLoading,
@@ -39,11 +39,11 @@ export default function HomeContent() {
   useEffect(() => {
     if (rawResponse) {
       setLastUpdated(
-        new Date().toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        }),
+        new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
       );
     }
   }, [rawResponse]);
@@ -54,30 +54,30 @@ export default function HomeContent() {
         const result = await refetch();
 
         if (result.isError) {
-          toast.error("Gagal memperbarui indikator pasar");
+          toast.error('Gagal memperbarui indikator pasar');
         } else {
           setLastUpdated(
-            new Date().toLocaleTimeString("id-ID", {
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-            }),
+            new Date().toLocaleTimeString('id-ID', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            })
           );
           if (isManualRefresh) {
-            toast.success("Indikator pasar berhasil diperbarui");
+            toast.success('Indikator pasar berhasil diperbarui');
           }
         }
       } catch {
-        toast.error("Terjadi kesalahan saat memuat indikator pasar");
+        toast.error('Terjadi kesalahan saat memuat indikator pasar');
       }
     },
-    [refetch],
+    [refetch]
   );
 
   const extractRawItems = (res: unknown): Record<string, unknown>[] => {
     if (!res) return [];
     if (Array.isArray(res)) return res;
-    if (typeof res === "object") {
+    if (typeof res === 'object') {
       const obj = res as Record<string, unknown>;
       if (Array.isArray(obj.data)) return obj.data;
       if (Array.isArray(obj.items)) return obj.items;
@@ -90,22 +90,18 @@ export default function HomeContent() {
 
   const rawList = extractRawItems(rawResponse);
   const marketData: MarketItem[] = rawList.map((item) => {
-    const symbol = String(
-      item.symbol ?? item.Symbol ?? item.code ?? item.currency ?? "N/A",
-    );
-    const name = String(
-      item.name ?? item.Name ?? item.description ?? item.pair ?? "",
-    );
+    const symbol = String(item.symbol ?? item.Symbol ?? item.code ?? item.currency ?? 'N/A');
+    const name = String(item.name ?? item.Name ?? item.description ?? item.pair ?? '');
     const rawPrice = item.price ?? item.Price ?? item.value ?? item.rate ?? 0;
     const rawChange = item.change ?? item.Change ?? item.changePercent ?? 0;
     const isUp = Boolean(item.isUp ?? item.IsUp ?? Number(rawChange) >= 0);
 
     const numericPrice = Number(rawPrice);
-    const isCurrency = symbol.includes("/IDR");
+    const isCurrency = symbol.includes('/IDR');
     const formattedPrice = Number.isFinite(numericPrice)
       ? isCurrency
-        ? `Rp ${Math.round(numericPrice).toLocaleString("id-ID")}`
-        : numericPrice.toLocaleString("id-ID", {
+        ? `Rp ${Math.round(numericPrice).toLocaleString('id-ID')}`
+        : numericPrice.toLocaleString('id-ID', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           })
@@ -113,7 +109,7 @@ export default function HomeContent() {
 
     const numericChange = Number(rawChange);
     const formattedChange = Number.isFinite(numericChange)
-      ? `${numericChange >= 0 ? "+" : ""}${numericChange.toFixed(2)}%`
+      ? `${numericChange >= 0 ? '+' : ''}${numericChange.toFixed(2)}%`
       : String(rawChange);
 
     return {
@@ -151,10 +147,7 @@ export default function HomeContent() {
                   className="h-7 w-7 rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
                   title="Refresh Indikator Pasar"
                 >
-                  <RotateCw
-                    size={14}
-                    className={isFetching ? "animate-spin text-amber-400" : ""}
-                  />
+                  <RotateCw size={14} className={isFetching ? 'animate-spin text-amber-400' : ''} />
                 </Button>
               </div>
             </div>
@@ -182,14 +175,12 @@ export default function HomeContent() {
                     className="flex min-h-[80px] flex-col justify-between rounded-lg border border-white/10 bg-black/40 p-2.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white">
-                        {item.symbol}
-                      </span>
+                      <span className="text-xs font-bold text-white">{item.symbol}</span>
                       <Badge
                         className={`flex items-center border-0 px-1.5 py-0.5 text-[11px] ${
                           item.isUp
-                            ? "bg-emerald-500/15 text-emerald-400"
-                            : "bg-red-500/15 text-red-400"
+                            ? 'bg-emerald-500/15 text-emerald-400'
+                            : 'bg-red-500/15 text-red-400'
                         }`}
                       >
                         {item.isUp ? (
@@ -200,9 +191,7 @@ export default function HomeContent() {
                         {item.change}
                       </Badge>
                     </div>
-                    <div className="mt-1 text-sm font-semibold text-white">
-                      {item.price}
-                    </div>
+                    <div className="mt-1 text-sm font-semibold text-white">{item.price}</div>
                     <div className="text-xs text-white/50">{item.name}</div>
                   </div>
                 ))
@@ -216,9 +205,8 @@ export default function HomeContent() {
 
           <div className="mt-6 text-center">
             <p className="mx-auto max-w-md text-base leading-relaxed text-white/80">
-              Integrated financial & accounting intelligence core. Manage
-              full-cycle general ledgers, trial balances, and operational
-              analytics with absolute precision.
+              Integrated financial & accounting intelligence core. Manage full-cycle general
+              ledgers, trial balances, and operational analytics with absolute precision.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button

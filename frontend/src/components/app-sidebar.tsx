@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from 'react-router';
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarContent,
@@ -23,9 +23,9 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from "@/components/ui/sidebar";
-import { baseApi } from "@/lib/apiClient";
-import { store } from "@/lib/store";
+} from '@/components/ui/sidebar';
+import { baseApi } from '@/lib/apiClient';
+import { store } from '@/lib/store';
 import {
   BookOpen,
   Calendar,
@@ -40,53 +40,40 @@ import {
   Settings,
   User,
   Wrench,
-} from "lucide-react";
-import {
-  useGetProfileQuery,
-  useLogoutMutation,
-} from "../features/auth/api/authApi";
+} from 'lucide-react';
+import { useGetProfileQuery, useLogoutMutation } from '../features/auth/api/authApi';
 
-import * as React from "react";
+import * as React from 'react';
 
 export function DashboardSidebarCollapse() {
   const { toggleSidebar, state } = useSidebar();
-  const isCollapsed = state === "collapsed";
+  const isCollapsed = state === 'collapsed';
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="h-7 w-7 shrink-0"
-      onClick={toggleSidebar}
-    >
-      {isCollapsed ? (
-        <PanelLeft className="h-4 w-4" />
-      ) : (
-        <PanelLeftClose className="h-4 w-4" />
-      )}
+    <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={toggleSidebar}>
+      {isCollapsed ? <PanelLeft className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
     </Button>
   );
 }
 
 const navigation = [
-  { title: "Home", url: "/home", icon: Home },
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Periods", url: "/periods", icon: Calendar },
-  { title: "Chart of Accounts", url: "/chart-of-accounts", icon: BookOpen },
-  { title: "Journal Entry", url: "/journal-entry", icon: FileSpreadsheet },
-  { title: "Reports", url: "/reports", icon: FileBarChart },
-  { title: "Tools", url: "/tools", icon: Wrench },
-  { title: "Settings", url: "/settings", icon: Settings },
+  { title: 'Home', url: '/home', icon: Home },
+  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
+  { title: 'Periods', url: '/periods', icon: Calendar },
+  { title: 'Chart of Accounts', url: '/chart-of-accounts', icon: BookOpen },
+  { title: 'Journal Entry', url: '/journal-entry', icon: FileSpreadsheet },
+  { title: 'Reports', url: '/reports', icon: FileBarChart },
+  { title: 'Tools', url: '/tools', icon: Wrench },
+  { title: 'Settings', url: '/settings', icon: Settings },
 ];
 
 export function AppSidebar() {
   const pathname = useLocation().pathname;
   const { state } = useSidebar();
-  const isCollapsed = state === "collapsed";
+  const isCollapsed = state === 'collapsed';
   const [isMounted, setIsMounted] = React.useState(false);
 
   // 1. Hubungkan langsung dengan RTK Query Hook
-  const { data: profileResponse, isLoading: isUserLoading } =
-    useGetProfileQuery();
+  const { data: profileResponse, isLoading: isUserLoading } = useGetProfileQuery();
   const [logout] = useLogoutMutation();
 
   // Extract data profil dari response wrapper
@@ -103,13 +90,12 @@ export function AppSidebar() {
       console.error(e);
     } finally {
       store.dispatch(baseApi.util.resetApiState());
-      document.cookie =
-        "AumoFinance.Session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      window.location.replace("/");
+      document.cookie = 'AumoFinance.Session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+      window.location.replace('/');
     }
   };
 
-  const ICON_CLASS = "h-4 w-4 shrink-0";
+  const ICON_CLASS = 'h-4 w-4 shrink-0';
 
   return (
     <Sidebar
@@ -117,16 +103,14 @@ export function AppSidebar() {
       className="border-r h-screen sticky top-0 flex flex-col justify-between"
       style={
         {
-          "--sidebar-width": "255px",
-          "--sidebar-width-icon": "4rem",
+          '--sidebar-width': '255px',
+          '--sidebar-width-icon': '4rem',
         } as React.CSSProperties
       }
     >
       <SidebarHeader
         className={`border-b shrink-0 flex items-center gap-2 ${
-          isCollapsed
-            ? "flex-col justify-center p-2.5 gap-3"
-            : "flex-row justify-between p-3.5"
+          isCollapsed ? 'flex-col justify-center p-2.5 gap-3' : 'flex-row justify-between p-3.5'
         }`}
       >
         {isCollapsed ? (
@@ -140,9 +124,7 @@ export function AppSidebar() {
             />
           </div>
         ) : (
-          <h2 className="text-xl font-bold tracking-tight truncate">
-            Aumo Finance
-          </h2>
+          <h2 className="text-xl font-bold tracking-tight truncate">Aumo Finance</h2>
         )}
         <DashboardSidebarCollapse />
       </SidebarHeader>
@@ -158,7 +140,7 @@ export function AppSidebar() {
                 const Icon = item.icon;
                 const isActive =
                   pathname === item.url ||
-                  (item.url !== "/home" && pathname.startsWith(item.url + "/"));
+                  (item.url !== '/home' && pathname.startsWith(item.url + '/'));
 
                 return (
                   <SidebarMenuItem key={item.title}>
@@ -184,9 +166,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter
-        className={`border-t shrink-0 ${
-          isCollapsed ? "p-2 flex justify-center" : "p-2.5"
-        }`}
+        className={`border-t shrink-0 ${isCollapsed ? 'p-2 flex justify-center' : 'p-2.5'}`}
       >
         <SidebarMenu>
           <SidebarMenuItem>
@@ -194,13 +174,13 @@ export function AppSidebar() {
               <DropdownMenuTrigger asChild>
                 {isCollapsed ? (
                   <SidebarMenuButton
-                    tooltip={user?.fullName || user?.userName || "Account"}
+                    tooltip={user?.fullName || user?.userName || 'Account'}
                     className="mx-auto flex size-9 items-center justify-center rounded-full p-0 hover:bg-accent"
                   >
                     <Avatar className="h-8 w-8">
                       <AvatarImage
                         src={user?.avatarUrl || undefined}
-                        alt={user?.fullName || "User"}
+                        alt={user?.fullName || 'User'}
                       />
                       <AvatarFallback className="bg-muted text-xs">
                         {user?.fullName ? (
@@ -217,7 +197,7 @@ export function AppSidebar() {
                       <Avatar className="h-8 w-8 shrink-0">
                         <AvatarImage
                           src={user?.avatarUrl || undefined}
-                          alt={user?.fullName || "User"}
+                          alt={user?.fullName || 'User'}
                         />
                         <AvatarFallback className="bg-muted text-xs">
                           {user?.fullName ? (
@@ -230,13 +210,11 @@ export function AppSidebar() {
                       <div className="flex min-w-0 flex-col truncate">
                         <span className="truncate text-sm font-medium leading-tight">
                           {!isMounted || isUserLoading
-                            ? "Memuat..."
-                            : user?.fullName || user?.userName || "Guest"}
+                            ? 'Memuat...'
+                            : user?.fullName || user?.userName || 'Guest'}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
-                          {!isMounted || isUserLoading
-                            ? "..."
-                            : user?.email || "Tidak ada email"}
+                          {!isMounted || isUserLoading ? '...' : user?.email || 'Tidak ada email'}
                         </span>
                       </div>
                     </div>
@@ -246,7 +224,7 @@ export function AppSidebar() {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                side={isCollapsed ? "right" : "top"}
+                side={isCollapsed ? 'right' : 'top'}
                 sideOffset={8}
                 className="w-56"
               >
@@ -256,10 +234,7 @@ export function AppSidebar() {
                     Settings
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={handleSignOut}
-                  className="text-sm text-destructive"
-                >
+                <DropdownMenuItem onClick={handleSignOut} className="text-sm text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
                   Sign Out
                 </DropdownMenuItem>

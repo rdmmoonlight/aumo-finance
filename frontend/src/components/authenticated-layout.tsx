@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { AppFooter } from "@/components/app-footer";
-import { AppSidebar } from "@/components/app-sidebar";
-import { AppTopBar } from "@/components/app-topbar";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { authApi } from "@/features/auth/api/authApi";
-import { periodsApi } from "@/features/periods/api/periodsApi";
-import { useAppRouter } from "@/lib/router-compat";
-import { Outlet } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { AppFooter } from '@/components/app-footer';
+import { AppSidebar } from '@/components/app-sidebar';
+import { AppTopBar } from '@/components/app-topbar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { authApi } from '@/features/auth/api/authApi';
+import { periodsApi } from '@/features/periods/api/periodsApi';
+import { useAppRouter } from '@/lib/router-compat';
+import { Outlet } from 'react-router';
+import { useCallback, useEffect, useState } from 'react';
 
 function PeriodsLoadingOverlay() {
   const { isLoading } = periodsApi.useGetPeriodsOpenInfoQuery();
@@ -54,7 +54,7 @@ export default function AuthenticatedLayout() {
 
   useEffect(() => {
     if (isAuthError) {
-      const t = setTimeout(() => router.replace("/auth"), 800);
+      const t = setTimeout(() => router.replace('/auth'), 800);
       return () => clearTimeout(t);
     }
   }, [isAuthError, router]);
@@ -82,8 +82,8 @@ export default function AuthenticatedLayout() {
       <SidebarProvider
         style={
           {
-            "--sidebar-width": "285px",
-            "--sidebar-width-icon": "3.5rem",
+            '--sidebar-width': '285px',
+            '--sidebar-width-icon': '3.5rem',
           } as React.CSSProperties
         }
       >

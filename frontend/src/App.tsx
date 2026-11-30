@@ -1,27 +1,8 @@
+// src/App.tsx
 import { ReduxProvider } from '@/components/redux-provider';
 import { ThemeProvider } from '@/components/theme-provider';
-import {
-  RouterProvider,
-  createBrowserHistory,
-  createHashHistory,
-  createRouter,
-} from '@tanstack/react-router';
-import { routeTree } from './routeTree.gen';
-
-const isFileProtocol = typeof window !== 'undefined' && window.location.protocol === 'file:';
-
-const history = isFileProtocol ? createHashHistory() : createBrowserHistory();
-
-const router = createRouter({
-  routeTree,
-  history,
-});
-
-declare module '@tanstack/react-router' {
-  interface Register {
-    router: typeof router;
-  }
-}
+import { RouterProvider } from 'react-router';
+import { router } from './router';
 
 export default function App() {
   return (

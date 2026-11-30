@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { Link } from "@tanstack/react-router";
-import { EyeOff } from "lucide-react";
+import { Link } from 'react-router';
+import { EyeOff } from 'lucide-react';
 
 export function NoPeriodState() {
   return (
@@ -9,13 +9,10 @@ export function NoPeriodState() {
       <EyeOff className="h-7 w-7" />
       <p className="text-sm font-medium">No Period Selected</p>
       <p className="text-xs">
-        Go to{" "}
-        <Link
-          to="/periods"
-          className="text-primary underline underline-offset-4"
-        >
+        Go to{' '}
+        <Link to="/periods" className="text-primary underline underline-offset-4">
           Periods
-        </Link>{" "}
+        </Link>{' '}
         to select a period.
       </p>
     </div>

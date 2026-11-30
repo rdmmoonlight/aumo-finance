@@ -1,24 +1,18 @@
-"use client";
+'use client';
 
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { store } from "@/lib/store";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, PiggyBank } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { reportsApi } from "../api/reportsApi";
-import { ErrorAlert } from "./_components/common/ErrorAlert";
-import { LoadingState } from "./_components/common/LoadingState";
-import { NoPeriodCard } from "./_components/common/NoPeriodCard";
-import { RetainedEarningsTable } from "./_components/retained-earnings/retained-earnings-table";
-import { formatDateDisplay } from "./_lib/formatters";
-import { RetainedEarningsViewModel, StatementRow } from "./_types";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { store } from '@/lib/store';
+import { Link } from 'react-router';
+import { ArrowRight, PiggyBank } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { reportsApi } from '../api/reportsApi';
+import { ErrorAlert } from './_components/common/ErrorAlert';
+import { LoadingState } from './_components/common/LoadingState';
+import { NoPeriodCard } from './_components/common/NoPeriodCard';
+import { RetainedEarningsTable } from './_components/retained-earnings/retained-earnings-table';
+import { formatDateDisplay } from './_lib/formatters';
+import { RetainedEarningsViewModel, StatementRow } from './_types';
 
 export default function RetainedEarningsPage() {
   const [data, setData] = useState<any>(null);
@@ -30,16 +24,12 @@ export default function RetainedEarningsPage() {
     async function fetchRetainedEarnings() {
       setIsLoading(true);
       setErrorMessage(null);
-      const result = await store.dispatch(
-        reportsApi.endpoints.getRetainedEarnings.initiate(),
-      );
+      const result = await store.dispatch(reportsApi.endpoints.getRetainedEarnings.initiate());
       if (!isMounted) return;
-      if ("data" in result) setData(result.data);
-      else if ("error" in result) {
+      if ('data' in result) setData(result.data);
+      else if ('error' in result) {
         const err = result.error as any;
-        setErrorMessage(
-          err?.data?.message || err?.message || "Gagal memuat laporan.",
-        );
+        setErrorMessage(err?.data?.message || err?.message || 'Gagal memuat laporan.');
       }
       setIsLoading(false);
     }
@@ -54,17 +44,15 @@ export default function RetainedEarningsPage() {
 
   const vm: RetainedEarningsViewModel = useMemo(
     () => ({
-      accountName: rawData?.accountName || "Retained Earnings",
-      startDate: rawData?.startDate || "",
-      endDate: rawData?.endDate || "",
+      accountName: rawData?.accountName || 'Retained Earnings',
+      startDate: rawData?.startDate || '',
+      endDate: rawData?.endDate || '',
       beginningBalance:
-        Number(
-          rawData?.beginningRetainedEarnings ?? rawData?.beginningBalance,
-        ) || 0,
+        Number(rawData?.beginningRetainedEarnings ?? rawData?.beginningBalance) || 0,
       netIncome: Number(rawData?.netIncome) || 0,
       dividends: Number(rawData?.dividendsOrDraws ?? rawData?.dividends) || 0,
     }),
-    [rawData],
+    [rawData]
   );
 
   const endingBalance = vm.beginningBalance + vm.netIncome - vm.dividends;
@@ -72,31 +60,30 @@ export default function RetainedEarningsPage() {
   const statementRows = useMemo<StatementRow[]>(() => {
     const rows: StatementRow[] = [
       {
-        id: "beginning",
-        label: `Retained earnings, ${formatDateDisplay(vm.startDate) || "start"}`,
+        id: 'beginning',
+        label: `Retained earnings, ${formatDateDisplay(vm.startDate) || 'start'}`,
         amount: vm.beginningBalance,
       },
       {
-        id: "netIncome",
-        label: "Add: Net Income",
+        id: 'netIncome',
+        label: 'Add: Net Income',
         amount: vm.netIncome,
         isIndent: true,
-        valueColorClass:
-          vm.netIncome >= 0 ? "text-emerald-500" : "text-red-500",
+        valueColorClass: vm.netIncome >= 0 ? 'text-emerald-500' : 'text-red-500',
       },
     ];
     if (vm.dividends !== 0)
       rows.push({
-        id: "dividends",
-        label: "Less: Dividends / Withdrawals",
+        id: 'dividends',
+        label: 'Less: Dividends / Withdrawals',
         amount: vm.dividends,
         isIndent: true,
         isNegativeFormat: true,
-        valueColorClass: "text-red-500",
+        valueColorClass: 'text-red-500',
       });
     rows.push({
-      id: "ending",
-      label: `Retained earnings, ${formatDateDisplay(vm.endDate) || "end"}`,
+      id: 'ending',
+      label: `Retained earnings, ${formatDateDisplay(vm.endDate) || 'end'}`,
       amount: endingBalance,
       isTotal: true,
     });
@@ -115,8 +102,7 @@ export default function RetainedEarningsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-h3 font-bold flex items-center gap-2">
-                <PiggyBank className="text-emerald-500" size={22} /> Retained
-                Earnings Statement
+                <PiggyBank className="text-emerald-500" size={22} /> Retained Earnings Statement
               </h1>
               <p className="text-ui text-muted-foreground mt-1">
                 Bridges Income Statement to Equity on Balance Sheet • IDR
@@ -132,8 +118,7 @@ export default function RetainedEarningsPage() {
             <CardHeader>
               <CardTitle className="text-body">{vm.accountName}</CardTitle>
               <CardDescription className="text-caption">
-                {formatDateDisplay(vm.startDate)} →{" "}
-                {formatDateDisplay(vm.endDate)}
+                {formatDateDisplay(vm.startDate)} → {formatDateDisplay(vm.endDate)}
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
