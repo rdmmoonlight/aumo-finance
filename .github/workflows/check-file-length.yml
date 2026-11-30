@@ -23,16 +23,23 @@ jobs:
 
           while IFS= read -r -d '' file; do
             # Lewati file build, dependency, migrasi, lockfile, dan file generated
-            case "$file" in
+           case "$file" in
               */Migrations/*|Migrations/*|\
               */bin/*|*/obj/*|\
               node_modules/*|*/node_modules/*|\
-              dist/*|*/dist/*|build/*|*/build/*|\
+              dist/*|*/dist/*|\
+              build/*|*/build/*|\
               .git/*|\
+              *.md|\
+              *.designer.cs|*.g.cs|*.g.i.cs|\
               package-lock.json|*/package-lock.json|\
               yarn.lock|*/yarn.lock|\
               pnpm-lock.yaml|*/pnpm-lock.yaml|\
-              *.lock|*.lockfile|*.g.cs|*.designer.cs|*.generated.*)
+              composer.lock|*/composer.lock|\
+              Gemfile.lock|*/Gemfile.lock|\
+              poetry.lock|*/poetry.lock|\
+              Cargo.lock|*/Cargo.lock|\
+              packages.lock.json|*/packages.lock.json)
                 continue
                 ;;
             esac
