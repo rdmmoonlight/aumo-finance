@@ -1,4 +1,4 @@
-namespace AumoBackend.Validators.JournalEntries;
+namespace AumoBackend.Validators.JournalEntry;
 
 public static class JournalTypes
 {

@@ -1,7 +1,7 @@
 namespace AumoBackend.Validators.Queries;
 
 using AumoBackend.DTOs;
-using AumoBackend.Validators.JournalEntries;
+using AumoBackend.Validators.JournalEntry;
 using FluentValidation;
 
 public class NextTransactionNumberQueryValidator : AbstractValidator<NextTransactionNumberQuery>

@@ -37,18 +37,18 @@ Satu kontainer menjalankan Nginx dan ASP.NET Core, dikelola Supervisord.
 
 ## 3. Backend — `backend/AumoBackend`
 
-| Folder                     | Isi                                                                                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Controllers/`             | Endpoint: Auth, Avatars, ChartOfAccounts, Dashboard, Health, Home, JournalEntry, Notifications, Periods, Settings, Tools                                      |
-| `Controllers/Reports/`     | FinancialStatements, GeneralLedgers, Journals, Summary, TrialBalances, Worksheet                                                                              |
-| `Services/`                | Logika bisnis per modul (Auth, ChartOfAccounts, Dashboard, Health, Home, Identity, JournalEntries, Notifications, Periods, Reports, Settings, Storage, Tools) |
-| `Models/`                  | Entitas database dan model (akun, jurnal, buku besar, neraca saldo, periode, sesi, perangkat tepercaya)                                                       |
-| `DTOs/`, `ViewModels/`     | Objek transfer data                                                                                                                                           |
-| `Validators/`              | Validasi (FluentValidation)                                                                                                                                   |
-| `Data/`, `Migrations/`     | Konteks database dan migrasi EF Core                                                                                                                          |
-| `Extensions/`              | Registrasi layanan (database, identity, versi API)                                                                                                            |
-| `Helpers/`, `Middlewares/` | Utilitas dan filter (otorisasi dasbor Hangfire)                                                                                                               |
-| `Program.cs`               | Titik masuk dan konfigurasi pipeline                                                                                                                          |
+| Folder                     | Isi                                                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Controllers/`             | Endpoint: Auth, Avatars, ChartOfAccounts, Dashboard, Health, Home, JournalEntry, Notifications, Periods, Settings, Tools                                    |
+| `Controllers/Reports/`     | FinancialStatements, GeneralLedgers, Journals, Summary, TrialBalances, Worksheet                                                                            |
+| `Services/`                | Logika bisnis per modul (Auth, ChartOfAccounts, Dashboard, Health, Home, Identity, JournalEntry, Notifications, Periods, Reports, Settings, Storage, Tools) |
+| `Models/`                  | Entitas database dan model (akun, jurnal, buku besar, neraca saldo, periode, sesi, perangkat tepercaya)                                                     |
+| `DTOs/`, `ViewModels/`     | Objek transfer data                                                                                                                                         |
+| `Validators/`              | Validasi (FluentValidation)                                                                                                                                 |
+| `Data/`, `Migrations/`     | Konteks database dan migrasi EF Core                                                                                                                        |
+| `Extensions/`              | Registrasi layanan (database, identity, versi API)                                                                                                          |
+| `Helpers/`, `Middlewares/` | Utilitas dan filter (otorisasi dasbor Hangfire)                                                                                                             |
+| `Program.cs`               | Titik masuk dan konfigurasi pipeline                                                                                                                        |
 
 Prefix rute utama: `/auth`, `/chart-of-accounts`, `/journal-entry`, `/periods`, `/reports/*`, `/dashboard`, `/home`, `/settings`, `/tools`, `/notifications`, `/avatars`, `/health`.
 
