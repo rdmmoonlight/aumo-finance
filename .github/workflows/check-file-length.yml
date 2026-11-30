@@ -2,9 +2,9 @@ name: Check File Line Count
 
 on:
   pull_request:
-    branches: [main, master, develop]
+    branches: main
   push:
-    branches: [main, master, develop]
+    branches: main
 
 jobs:
   warn-large-files:
