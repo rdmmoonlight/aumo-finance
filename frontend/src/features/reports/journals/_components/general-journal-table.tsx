@@ -96,7 +96,7 @@ export function GeneralJournalTable({
                     {editMode && (
                       <div className="inline-flex gap-1 ml-auto">
                         <Button asChild variant="ghost" size="icon" className="h-6 w-6">
-                          <Link to="/journal-entry" search={{ id: item.entryId }}>
+                          <Link to={`/journal-entry?id=${item.entryId}`}>
                             <Pencil className="h-3 w-3" />
                           </Link>
                         </Button>

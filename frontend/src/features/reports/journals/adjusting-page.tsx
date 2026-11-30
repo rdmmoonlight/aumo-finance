@@ -93,7 +93,7 @@ export default function AdjustingJournalPage() {
         </div>
         <div className="flex gap-2">
           <Button asChild size="sm">
-            <Link to="/journal-entry" search={{ type: 'adjusting' } as any}>
+            <Link to="/journal-entry?type=adjusting">
               <Plus className="h-3.5 w-3.5" /> Add Adjusting
             </Link>
           </Button>

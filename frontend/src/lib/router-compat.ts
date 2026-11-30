@@ -1,4 +1,4 @@
-import { useLocation, useRouter } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useMemo } from 'react';
 
 /**
@@ -6,7 +6,7 @@ import { useMemo } from 'react';
  * Mengembalikan URLSearchParams dari query string URL saat ini.
  */
 export function useSearchParams(): URLSearchParams {
-  const searchStr = useLocation({ select: (l) => l.searchStr });
+  const searchStr = useLocation().search;
   return useMemo(() => new URLSearchParams(searchStr), [searchStr]);
 }
 
@@ -15,13 +15,13 @@ export function useSearchParams(): URLSearchParams {
  * TanStack Router. Menerima href string lengkap, termasuk query dan hash.
  */
 export function useAppRouter() {
-  const router = useRouter();
+  const navigate = useNavigate();
   return useMemo(
     () => ({
-      push: (href: string) => router.history.push(href),
-      replace: (href: string) => router.history.replace(href),
-      back: () => router.history.back(),
+      push: (href: string) => navigate(href),
+      replace: (href: string) => navigate(href, { replace: true }),
+      back: () => navigate(-1),
     }),
-    [router]
+    [navigate]
   );
 }

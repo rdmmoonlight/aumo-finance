@@ -321,8 +321,7 @@ export function ChartOfAccountsTable() {
                           </Button>
                           <Button variant="ghost" size="icon" className="h-7 w-7" asChild>
                             <Link
-                              to="/reports/general-ledgers/permanent"
-                              hash={`account-${acc.id}`}
+                              to={`/reports/general-ledgers/permanent#account-${acc.id}`}
                             >
                               <BookOpen size={14} />
                             </Link>

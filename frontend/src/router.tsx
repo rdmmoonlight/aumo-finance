@@ -7,8 +7,8 @@ import LandingPage from '#/features/landing/landing-page';
 
 // Import halaman Auth & Authenticated lainnya sesuai path proyek Anda
 import AuthPage from '@/features/auth/auth';
-import LoginPage from '@/features/auth/login';
-import RegisterPage from '@/features/auth/register';
+import LoginPage from '@/features/auth/login-page';
+import RegisterPage from '@/features/auth/register-page';
 import AboutPage from '@/features/_authenticated/about';
 import ChartOfAccountsPage from '@/features/_authenticated/chart-of-accounts';
 import DashboardPage from '@/routes/_authenticated/dashboard';
