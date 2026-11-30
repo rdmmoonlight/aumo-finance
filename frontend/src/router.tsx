@@ -9,34 +9,32 @@ import LandingPage from '#/features/landing/landing-page';
 import AuthPage from '@/features/auth/auth';
 import LoginPage from '@/features/auth/login-page';
 import RegisterPage from '@/features/auth/register-page';
-import AboutPage from '@/features/_authenticated/about';
-import ChartOfAccountsPage from '@/features/_authenticated/chart-of-accounts';
-import DashboardPage from '@/routes/_authenticated/dashboard';
-import HomePage from '@/routes/_authenticated/home';
-import JournalEntryPage from '@/routes/_authenticated/journal-entry';
-import PeriodsPage from '@/routes/_authenticated/periods';
-import SettingsPage from '@/routes/_authenticated/settings';
-import ToolsPage from '@/routes/_authenticated/tools';
+import AboutPage from '@/features/about/about-page';
+import ChartOfAccountsPage from '@/features/chart-of-accounts/chart-of-accounts-page';
+import DashboardPage from '@/features/dashboard/dashboard-page';
+import HomePage from '@/features/home/home-page';
+import JournalEntryPage from '@/features/journal-entry/journal-entry-page';
+import PeriodsPage from '@/features/periods/periods-page';
+import SettingsPage from '@/features/settings/settings-page';
 
 // Import halaman Reports
-import ReportsIndex from '@/routes/_authenticated/reports/index';
-import WorksheetPage from '@/routes/_authenticated/reports/worksheet';
-import FinancialStatementsIndex from '@/routes/_authenticated/reports/financial-statements/index';
-import IncomeStatementPage from '@/routes/_authenticated/reports/financial-statements/income-statement';
-import RetainedEarningsPage from '@/routes/_authenticated/reports/financial-statements/retained-earnings';
-import CashFlowPage from '@/routes/_authenticated/reports/financial-statements/statement-of-cash-flow';
-import FinancialPositionPage from '@/routes/_authenticated/reports/financial-statements/statement-of-financial-position';
-import GeneralLedgersIndex from '@/routes/_authenticated/reports/general-ledgers/index';
-import PermanentLedgerPage from '@/routes/_authenticated/reports/general-ledgers/permanent';
-import TemporaryLedgerPage from '@/routes/_authenticated/reports/general-ledgers/temporary';
-import JournalsIndex from '@/routes/_authenticated/reports/journals/index';
-import AdjustingJournalPage from '@/routes/_authenticated/reports/journals/adjusting';
-import ClosingJournalPage from '@/routes/_authenticated/reports/journals/closing';
-import GeneralJournalPage from '@/routes/_authenticated/reports/journals/general';
-import TrialBalancesIndex from '@/routes/_authenticated/reports/trial-balances/index';
-import AdjustedTrialBalancePage from '@/routes/_authenticated/reports/trial-balances/adjusted';
-import PostClosingTrialBalancePage from '@/routes/_authenticated/reports/trial-balances/post-closing';
-import UnadjustedTrialBalancePage from '@/routes/_authenticated/reports/trial-balances/unadjusted';
+import ReportsIndex from '@/features/reports/reports-page/reports-page';
+import WorksheetPage from '@/features/reports/worksheet/worksheet-page';
+import IncomeStatementPage from '@/features/reports/financial-statements/income-statement-page';
+import RetainedEarningsPage from '@/features/reports/financial-statements/retained-earnings-page';
+import CashFlowPage from '@/features/reports/financial-statements/statement-of-cash-flow-page';
+import FinancialPositionPage from '@/features/reports/financial-statements/statement-of-financial-position-page';
+
+import PermanentLedgerPage from '@/features/reports/general-ledgers/permanent-page';
+import TemporaryLedgerPage from '@/features/reports/general-ledgers/temporary-page';
+
+import AdjustingJournalPage from '@/features/reports/journals/adjusting-page';
+import ClosingJournalPage from '@/features/reports/journals/closing-page';
+import GeneralJournalPage from '@/features/reports/journals/general-page';
+
+import AdjustedTrialBalancePage from '@/features/reports/trial-balances/adjusted-page';
+import PostClosingTrialBalancePage from '@/features/reports/trial-balances/post-closing-page';
+import UnadjustedTrialBalancePage from '@/features/reports/trial-balances/unadjusted-page';
 
 const routes: RouteObject[] = [
   {
@@ -62,7 +60,6 @@ const routes: RouteObject[] = [
       { path: 'journal-entry', element: <JournalEntryPage /> },
       { path: 'periods', element: <PeriodsPage /> },
       { path: 'settings', element: <SettingsPage /> },
-      { path: 'tools', element: <ToolsPage /> },
       {
         path: 'reports',
         children: [
@@ -71,7 +68,6 @@ const routes: RouteObject[] = [
           {
             path: 'financial-statements',
             children: [
-              { index: true, element: <FinancialStatementsIndex /> },
               { path: 'income-statement', element: <IncomeStatementPage /> },
               { path: 'retained-earnings', element: <RetainedEarningsPage /> },
               { path: 'statement-of-cash-flow', element: <CashFlowPage /> },
@@ -81,7 +77,6 @@ const routes: RouteObject[] = [
           {
             path: 'general-ledgers',
             children: [
-              { index: true, element: <GeneralLedgersIndex /> },
               { path: 'permanent', element: <PermanentLedgerPage /> },
               { path: 'temporary', element: <TemporaryLedgerPage /> },
             ],
@@ -89,7 +84,6 @@ const routes: RouteObject[] = [
           {
             path: 'journals',
             children: [
-              { index: true, element: <JournalsIndex /> },
               { path: 'adjusting', element: <AdjustingJournalPage /> },
               { path: 'closing', element: <ClosingJournalPage /> },
               { path: 'general', element: <GeneralJournalPage /> },
@@ -98,7 +92,6 @@ const routes: RouteObject[] = [
           {
             path: 'trial-balances',
             children: [
-              { index: true, element: <TrialBalancesIndex /> },
               { path: 'adjusted', element: <AdjustedTrialBalancePage /> },
               { path: 'post-closing', element: <PostClosingTrialBalancePage /> },
               { path: 'unadjusted', element: <UnadjustedTrialBalancePage /> },
