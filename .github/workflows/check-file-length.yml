@@ -1,0 +1,44 @@
+name: Check File Line Count
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+  push:
+    branches: [main, master, develop]
+
+jobs:
+  warn-large-files:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Warn on files exceeding 200 lines
+        shell: bash
+        run: |
+          MAX_LINES=200
+          FOUND=0
+
+          while IFS= read -r -d '' file; do
+            # Lewati file hasil build, dependency, dan migrasi
+            case "$file" in
+              */Migrations/*|Migrations/*|*/bin/*|*/obj/*|node_modules/*|*/node_modules/*|dist/*|*/dist/*|build/*|*/build/*|.git/*)
+                continue
+                ;;
+            esac
+
+            # Lewati file biner
+            if ! grep -Iq . "$file" 2>/dev/null; then
+              continue
+            fi
+
+            lines=$(wc -l < "$file")
+            if [ "$lines" -gt "$MAX_LINES" ]; then
+              echo "::warning file=${file},line=1::File '${file}' memiliki ${lines} baris (melebihi batas ${MAX_LINES} baris)."
+              FOUND=$((FOUND + 1))
+            fi
+          done < <(find . -type f -print0)
+
+          echo "Total file > ${MAX_LINES} baris: ${FOUND}"
