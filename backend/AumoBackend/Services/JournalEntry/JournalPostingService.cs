@@ -31,7 +31,10 @@ public sealed class JournalPostingService(AppDbContext db, ITransactionNumberSer
             command.CreatedAt is { } given && given != default ? given : DateTime.UtcNow,
             DateTimeKind.Utc);
 
-        string transactionNumber = await transactionNumbers.GenerateAsync(command.UserId, journalType, command.EntryDate);
+        string transactionNumber = await transactionNumbers.GenerateAsync(
+            command.UserId,
+            string.IsNullOrWhiteSpace(command.NumberingType) ? journalType : command.NumberingType,
+            command.EntryDate);
         int journalEntryId = await this.AllocateJournalEntryIdAsync(ct);
 
         var rows = GeneralJournalWriter.BuildRows(

@@ -9,14 +9,16 @@ using AumoBackend.Models;
 /// <param name="EntryDate">Tanggal jurnal; menentukan periode.</param>
 /// <param name="Lines">Baris jurnal. Baris tanpa akun atau tanpa nominal diabaikan oleh aturan domain.</param>
 /// <param name="CreatedAt">Waktu pembuatan dari perangkat; kosong atau default berarti saat ini (UTC).</param>
-/// <param name="SourceJournalEntryId">Jurnal sumber (dipakai jurnal pembalik).</param>
+/// <param name="SourceJournalEntryId">Jurnal sumber (dipakai jurnal pembalik dan Correcting Entry).</param>
+/// <param name="NumberingType">Jenis yang dipakai hanya untuk menentukan prefix nomor transaksi (mis. "Correcting" menghasilkan CE). Kosong berarti mengikuti <c>JournalType</c>.</param>
 public sealed record PostJournalCommand(
     Guid UserId,
     string? JournalType,
     DateTime EntryDate,
     IReadOnlyList<JournalLine> Lines,
     DateTime? CreatedAt = null,
-    int? SourceJournalEntryId = null);
+    int? SourceJournalEntryId = null,
+    string? NumberingType = null);
 
 /// <summary>Perintah mengganti isi jurnal yang sudah ada. <c>JournalEntryId</c>, nomor transaksi, jenis, dan waktu pembuatan tetap.</summary>
 public sealed record ReplaceJournalCommand(

@@ -11,6 +11,9 @@ public class JournalEntryService : IJournalEntryService
 {
     private const string GeneralType = "General";
     private const string AdjustingType = "Adjusting";
+
+    // Hanya menentukan prefix nomor transaksi koreksi (CE); JournalType tetap mengikuti jurnal sumber.
+    private const string CorrectingNumberingType = "Correcting";
     private const int MaxLineDescriptionLength = 250; // selaras HasMaxLength(250) di AppDbContext
 
     private readonly AppDbContext db;
@@ -192,7 +195,8 @@ public class JournalEntryService : IJournalEntryService
             request.EntryDate,
             lines,
             null,
-            source.JournalEntryId));
+            source.JournalEntryId,
+            CorrectingNumberingType));
 
         return new GeneralJournalResponseDto
         {

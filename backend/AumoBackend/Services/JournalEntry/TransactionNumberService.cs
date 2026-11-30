@@ -54,6 +54,7 @@ public class TransactionNumberService(AppDbContext db) : ITransactionNumberServi
     {
         "Adjusting" => "AJ",
         "Reversing" => "RJ",
+        "Correcting" => "CE",
         _ => "GJ",
     };
 }
