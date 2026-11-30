@@ -6,13 +6,18 @@ import type {
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export function getBackendTarget(): string {
-  // Jika berjalan di browser (HTTP/HTTPS), pakai relative path ""
-  // agar diteruskan oleh Vite proxy (saat dev) atau Nginx reverse proxy (saat production)
-  if (typeof window !== "undefined" && window.location.protocol !== "file:") {
+  // Jika berjalan di browser (HTTP/HTTPS), gunakan relative path ""
+  // agar otomatis memakai origin domain aktif (mis. https://aumo.render.com)
+  // dan diteruskan oleh Nginx reverse proxy ke backend.
+  if (
+    typeof window !== "undefined" &&
+    (window.location.protocol === "http:" ||
+      window.location.protocol === "https:")
+  ) {
     return "";
   }
 
-  // Fallback hanya untuk aplikasi desktop/lokal (file://) atau SSR
+  // Fallback khusus desktop app (file:// / Electron) atau SSR
   const target =
     import.meta.env.VITE_BACKEND_URL ||
     import.meta.env.VITE_WEB_API_URL ||
@@ -22,22 +27,8 @@ export function getBackendTarget(): string {
   return target.replace(/\/+$/, "");
 }
 
-
 export const API_BASE_URL = getBackendTarget();
 export const getApiBaseUrl = getBackendTarget;
-
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: `${getBackendTarget()}/api/v1`,
-  credentials: "include",
-  prepareHeaders: (headers, { arg }) => {
-    const body = (arg as FetchArgs)?.body;
-    if (body instanceof FormData) {
-      headers.delete("Content-Type");
-      headers.delete("content-type");
-    }
-    return headers;
-  },
-});
 
 let isRedirecting = false;
 
@@ -54,7 +45,21 @@ const baseQueryWithReauth: BaseQueryFn<
     );
   }
 
-  const result = await rawBaseQuery(args, api, extraOptions);
+  // Evaluasi baseUrl saat request berjalan agar selalu akurat di semua environment
+  const dynamicBaseQuery = fetchBaseQuery({
+    baseUrl: `${getBackendTarget()}/api/v1`,
+    credentials: "include",
+    prepareHeaders: (headers, { arg }) => {
+      const body = (arg as FetchArgs)?.body;
+      if (body instanceof FormData) {
+        headers.delete("Content-Type");
+        headers.delete("content-type");
+      }
+      return headers;
+    },
+  });
+
+  const result = await dynamicBaseQuery(args, api, extraOptions);
 
   if (result.error) {
     const method = typeof args === "string" ? "GET" : args.method || "GET";
