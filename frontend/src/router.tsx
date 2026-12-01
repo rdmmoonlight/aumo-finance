@@ -103,6 +103,15 @@ const routes: RouteObject[] = [
   },
 ];
 
-const isFileProtocol = typeof window !== 'undefined' && window.location.protocol === 'file:';
+const isHashRouterRequired = (): boolean => {
+  if (typeof window === 'undefined') return false;
 
-export const router = isFileProtocol ? createHashRouter(routes) : createBrowserRouter(routes);
+  const { protocol, navigator } = window;
+  const isElectronUA = /electron/i.test(navigator?.userAgent ?? '');
+
+  return protocol === 'file:' || protocol === 'app:' || isElectronUA;
+};
+
+export const router = isHashRouterRequired()
+  ? createHashRouter(routes)
+  : createBrowserRouter(routes);
