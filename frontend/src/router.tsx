@@ -106,8 +106,9 @@ const routes: RouteObject[] = [
 const isHashRouterRequired = (): boolean => {
   if (typeof window === 'undefined') return false;
 
-  const { protocol, navigator } = window;
-  const isElectronUA = /electron/i.test(navigator?.userAgent ?? '');
+  const protocol = window.location?.protocol ?? '';
+  const userAgent = window.navigator?.userAgent ?? '';
+  const isElectronUA = /electron/i.test(userAgent);
 
   return protocol === 'file:' || protocol === 'app:' || isElectronUA;
 };
@@ -115,3 +116,4 @@ const isHashRouterRequired = (): boolean => {
 export const router = isHashRouterRequired()
   ? createHashRouter(routes)
   : createBrowserRouter(routes);
+
