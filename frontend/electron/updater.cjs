@@ -172,7 +172,7 @@ async function checkForUpdatesInBackground(options = {}) {
       title: 'Pembaruan Tersedia',
       message: `Aumo Finance versi ${latestTag} sudah siap dipasang.`,
       detail: `Versi saat ini: v${currentVersion}.EL\nAplikasi akan menutup dan memasang pembaruan secara otomatis.`,
-      buttons: ['Install & Restart Sekarang', 'Nanti Saja'],
+      buttons: ['Install, Lalu Restart Sekarang', 'Nanti Saja'],
       defaultId: 0,
       cancelId: 1,
     };
