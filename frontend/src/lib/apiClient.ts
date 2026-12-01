@@ -130,6 +130,7 @@ export const baseApi = createApi({
   refetchOnMountOrArgChange: false,
   keepUnusedDataFor: 300,
   tagTypes: [
+    "AumoBackend",
     "Auth",
     "ChartOfAccounts",
     "Journals",
