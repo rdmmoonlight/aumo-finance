@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       outDir: 'dist',
-      chunkSizeWarningLimit: 1000,
+      chunkSizeWarningLimit: 5000,
       rolldownOptions: {
         checks: {
           bundlerTimings: false,
