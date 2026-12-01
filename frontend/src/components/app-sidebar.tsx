@@ -62,7 +62,6 @@ const navigation = [
   { title: 'Chart of Accounts', url: '/chart-of-accounts', icon: BookOpen },
   { title: 'Journal Entry', url: '/journal-entry', icon: FileSpreadsheet },
   { title: 'Reports', url: '/reports', icon: FileBarChart },
-  { title: 'Tools', url: '/tools', icon: Wrench },
   { title: 'Settings', url: '/settings', icon: Settings },
 ];
 
