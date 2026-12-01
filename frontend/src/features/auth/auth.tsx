@@ -1,28 +1,22 @@
-"use client";
+'use client';
 
-import { useSearchParams } from "@/lib/router-compat";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useGoogleLogin } from "@react-oauth/google";
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
+import { useSearchParams } from '@/lib/router-compat';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useGoogleLogin } from '@react-oauth/google';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
 
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { store } from "@/lib/store";
-import { loginSchema, registerSchema } from "@/lib/validations/auth";
-import { authApi } from "./api/authApi";
-import { lockedMessage, useLoginThrottle } from "./hooks/use-login-throttle";
-import type {
-  AuthFormData,
-  AuthPageProps,
-  GoogleAuthButtonProps,
-} from "./types";
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { store } from '@/lib/store';
+import { loginSchema, registerSchema } from '@/lib/validations/auth';
+import { authApi } from './api/authApi';
+import { lockedMessage, useLoginThrottle } from './hooks/use-login-throttle';
+import type { AuthFormData, AuthPageProps, GoogleAuthButtonProps } from './types';
 
-// Disuntikkan saat build oleh Rsbuild (variabel berawalan PUBLIC_).
-export const GOOGLE_CLIENT_ID: string =
-  import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || "";
+export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 interface AuthErrorPayload {
   status?: number | string;
@@ -33,16 +27,14 @@ interface AuthErrorPayload {
   };
 }
 
-export function GoogleIcon(
-  props: React.ComponentProps<"svg">,
-): React.JSX.Element {
+export function GoogleIcon(props: React.ComponentProps<'svg'>): React.JSX.Element {
   return (
     <svg
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       focusable="false"
-      className={props.className ?? "h-4 w-4"}
+      className={props.className ?? 'h-4 w-4'}
       {...props}
     >
       <path
@@ -73,9 +65,9 @@ export function GoogleAuthButtonInner({
   const googleLogin = useGoogleLogin({
     onSuccess: (res) => {
       if (res.access_token) onSuccessHandler(res.access_token);
-      else onError("Gagal mendapatkan token dari Google.");
+      else onError('Gagal mendapatkan token dari Google.');
     },
-    onError: () => onError("Autentikasi Google dibatalkan."),
+    onError: () => onError('Autentikasi Google dibatalkan.'),
   });
 
   return (
@@ -85,7 +77,7 @@ export function GoogleAuthButtonInner({
       disabled={isPending}
       onClick={() => {
         if (!GOOGLE_CLIENT_ID) {
-          onError("_GOOGLE_CLIENT_ID belum diset");
+          onError('_GOOGLE_CLIENT_ID belum diset');
           return;
         }
         googleLogin();
@@ -105,16 +97,13 @@ export function AuthFormSkeleton(): React.JSX.Element {
   );
 }
 
-function AuthFormInner({
-  initialMode = "login",
-  onSuccess,
-}: AuthPageProps): React.JSX.Element {
+function AuthFormInner({ initialMode = 'login', onSuccess }: AuthPageProps): React.JSX.Element {
   const searchParams = useSearchParams();
 
-  const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [showPass, setShowPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
-  const [apiErr, setApiErr] = useState("");
+  const [apiErr, setApiErr] = useState('');
   const [isPending, setIsPending] = useState(false);
   const [isCheckingProfile, setIsCheckingProfile] = useState(false);
 
@@ -132,16 +121,16 @@ function AuthFormInner({
     reset,
     formState: { errors },
   } = useForm<AuthFormData>({
-    resolver: zodResolver(mode === "login" ? loginSchema : registerSchema),
+    resolver: zodResolver(mode === 'login' ? loginSchema : registerSchema),
     defaultValues: {
-      email: "",
-      password: "",
-      confirmPassword: "",
+      email: '',
+      password: '',
+      confirmPassword: '',
       keepMe: false,
     },
   });
 
-  const keepMeValue = watch("keepMe");
+  const keepMeValue = watch('keepMe');
 
   useEffect(() => {
     let isMounted = true;
@@ -151,18 +140,13 @@ function AuthFormInner({
         const result = await store.dispatch(
           authApi.endpoints.getProfile.initiate(undefined, {
             subscribe: false,
-          }),
+          })
         );
-        if (
-          isMounted &&
-          !result.isError &&
-          !result.error &&
-          result.data?.success
-        ) {
+        if (isMounted && !result.isError && !result.error && result.data?.success) {
           if (onSuccessRef.current) {
             onSuccessRef.current();
           } else {
-            const target = searchParamsRef.current.get("redirectTo") || "/home";
+            const target = searchParamsRef.current.get('redirectTo') || '/home';
             window.location.replace(target);
           }
         }
@@ -182,31 +166,31 @@ function AuthFormInner({
   }, [initialMode]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("aumo_saved_email");
-    if (saved && mode === "login") {
-      setValue("email", saved);
-      setValue("keepMe", true);
+    const saved = localStorage.getItem('aumo_saved_email');
+    if (saved && mode === 'login') {
+      setValue('email', saved);
+      setValue('keepMe', true);
     }
   }, [setValue, mode]);
 
-  const handleSwitchMode = (newMode: "login" | "register"): void => {
-    setApiErr("");
+  const handleSwitchMode = (newMode: 'login' | 'register'): void => {
+    setApiErr('');
     setMode(newMode);
-    const saved = localStorage.getItem("aumo_saved_email");
+    const saved = localStorage.getItem('aumo_saved_email');
     reset({
-      email: newMode === "login" && saved ? saved : "",
-      password: "",
-      confirmPassword: "",
-      keepMe: newMode === "login" && !!saved,
+      email: newMode === 'login' && saved ? saved : '',
+      password: '',
+      confirmPassword: '',
+      keepMe: newMode === 'login' && !!saved,
     });
   };
 
   const onSubmit: SubmitHandler<AuthFormData> = async (values) => {
-    if (mode === "login" && throttle.isLocked) {
+    if (mode === 'login' && throttle.isLocked) {
       setApiErr(lockedMessage(throttle.remainingSeconds));
       return;
     }
-    setApiErr("");
+    setApiErr('');
     setIsPending(true);
     try {
       const result = await store.dispatch(
@@ -215,7 +199,7 @@ function AuthFormInner({
           password: values.password,
           rememberMe: values.keepMe ?? false,
           isMobileClient: false,
-        }),
+        })
       );
 
       if (result.error || !result.data?.success) {
@@ -224,73 +208,73 @@ function AuthFormInner({
         let msg =
           errorData?.data?.message ||
           errorData?.data?.title ||
-          (status === "FETCH_ERROR"
-            ? "Gagal terhubung ke server backend."
-            : "Email atau password salah.");
+          (status === 'FETCH_ERROR'
+            ? 'Gagal terhubung ke server backend.'
+            : 'Email atau password salah.');
 
-        if (mode === "login") {
+        if (mode === 'login') {
           if (status === 429) {
             throttle.lockNow();
             msg = lockedMessage(60);
-          } else if (status !== "FETCH_ERROR") {
+          } else if (status !== 'FETCH_ERROR') {
             const next = throttle.attemptsLeft - 1;
             throttle.registerFailure(errorData?.data?.lockoutEnd);
             msg =
               next > 0
                 ? `${msg} Sisa percobaan: ${next}.`
-                : "Terlalu banyak percobaan gagal. Silakan istirahat dulu selama 60 detik.";
+                : 'Terlalu banyak percobaan gagal. Silakan istirahat dulu selama 60 detik.';
           }
         }
         setApiErr(msg);
         return;
       }
 
-      if (mode === "login") {
+      if (mode === 'login') {
         throttle.registerSuccess();
       }
       if (values.keepMe) {
-        localStorage.setItem("aumo_saved_email", values.email);
+        localStorage.setItem('aumo_saved_email', values.email);
       } else {
-        localStorage.removeItem("aumo_saved_email");
+        localStorage.removeItem('aumo_saved_email');
       }
       if (onSuccess) {
         onSuccess();
       } else {
-        const target = searchParams.get("redirectTo") || "/home";
+        const target = searchParams.get('redirectTo') || '/home';
         window.location.replace(target);
       }
     } catch {
-      setApiErr("Terjadi kesalahan sistem saat mencoba masuk.");
+      setApiErr('Terjadi kesalahan sistem saat mencoba masuk.');
     } finally {
       setIsPending(false);
     }
   };
 
   const handleGoogleSuccess = async (idToken: string): Promise<void> => {
-    setApiErr("");
+    setApiErr('');
     setIsPending(true);
     try {
       const result = await store.dispatch(
         authApi.endpoints.googleLogin.initiate({
           idToken,
           isMobileClient: false,
-        }),
+        })
       );
 
       if (result.error || !result.data?.success) {
         const errorData = result.error as AuthErrorPayload | undefined;
-        setApiErr(errorData?.data?.message || "Gagal verifikasi Google.");
+        setApiErr(errorData?.data?.message || 'Gagal verifikasi Google.');
         return;
       }
 
       if (onSuccess) {
         onSuccess();
       } else {
-        const target = searchParams.get("redirectTo") || "/home";
+        const target = searchParams.get('redirectTo') || '/home';
         window.location.replace(target);
       }
     } catch {
-      setApiErr("Gagal verifikasi Google.");
+      setApiErr('Gagal verifikasi Google.');
     } finally {
       setIsPending(false);
     }
@@ -300,12 +284,10 @@ function AuthFormInner({
     <div className="light w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 text-black shadow-sm">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold tracking-tight">
-          {mode === "login" ? "Sign in" : "Create account"}
+          {mode === 'login' ? 'Sign in' : 'Create account'}
         </h2>
         <p className="mt-1 text-sm text-zinc-600">
-          {mode === "login"
-            ? "Masuk ke workspace kamu."
-            : "Daftar untuk membuat workspace baru."}
+          {mode === 'login' ? 'Masuk ke workspace kamu.' : 'Daftar untuk membuat workspace baru.'}
         </p>
       </div>
 
@@ -327,13 +309,11 @@ function AuthFormInner({
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold uppercase">Email</Label>
           <Input
-            {...register("email")}
+            {...register('email')}
             placeholder="nama@email.com"
             className="h-11 rounded-xl bg-zinc-50"
           />
-          {errors.email && (
-            <p className="text-xs text-red-600">{errors.email.message}</p>
-          )}
+          {errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-1.5">
@@ -344,54 +324,48 @@ function AuthFormInner({
               onClick={() => setShowPass(!showPass)}
               className="text-xs text-zinc-600"
             >
-              {showPass ? "Hide" : "Show"}
+              {showPass ? 'Hide' : 'Show'}
             </button>
           </div>
           <Input
-            {...register("password")}
-            type={showPass ? "text" : "password"}
+            {...register('password')}
+            type={showPass ? 'text' : 'password'}
             placeholder="••••••••"
             className="h-11 rounded-xl bg-zinc-50"
           />
-          {errors.password && (
-            <p className="text-xs text-red-600">{errors.password.message}</p>
-          )}
+          {errors.password && <p className="text-xs text-red-600">{errors.password.message}</p>}
         </div>
 
-        {mode === "register" && (
+        {mode === 'register' && (
           <div className="space-y-1.5">
             <div className="flex justify-between">
-              <Label className="text-xs font-semibold uppercase">
-                Confirm Password
-              </Label>
+              <Label className="text-xs font-semibold uppercase">Confirm Password</Label>
               <button
                 type="button"
                 onClick={() => setShowConfirmPass(!showConfirmPass)}
                 className="text-xs text-zinc-600"
               >
-                {showConfirmPass ? "Hide" : "Show"}
+                {showConfirmPass ? 'Hide' : 'Show'}
               </button>
             </div>
             <Input
-              {...register("confirmPassword")}
-              type={showConfirmPass ? "text" : "password"}
+              {...register('confirmPassword')}
+              type={showConfirmPass ? 'text' : 'password'}
               placeholder="••••••••"
               className="h-11 rounded-xl bg-zinc-50"
             />
             {errors.confirmPassword && (
-              <p className="text-xs text-red-600">
-                {errors.confirmPassword.message}
-              </p>
+              <p className="text-xs text-red-600">{errors.confirmPassword.message}</p>
             )}
           </div>
         )}
 
-        {mode === "login" && (
+        {mode === 'login' && (
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center space-x-2">
               <Checkbox
                 checked={keepMeValue}
-                onCheckedChange={(v) => setValue("keepMe", v === true)}
+                onCheckedChange={(v) => setValue('keepMe', v === true)}
               />
               <Label className="text-xs">Keep me signed in</Label>
             </div>
@@ -401,13 +375,13 @@ function AuthFormInner({
           </div>
         )}
 
-        {mode === "login" && throttle.isLocked && (
+        {mode === 'login' && throttle.isLocked && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-700">
             {lockedMessage(throttle.remainingSeconds)}
           </div>
         )}
 
-        {apiErr && !(mode === "login" && throttle.isLocked) && (
+        {apiErr && !(mode === 'login' && throttle.isLocked) && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-600">
             {apiErr}
           </div>
@@ -415,29 +389,25 @@ function AuthFormInner({
 
         <Button
           type="submit"
-          disabled={
-            isPending ||
-            isCheckingProfile ||
-            (mode === "login" && throttle.isLocked)
-          }
+          disabled={isPending || isCheckingProfile || (mode === 'login' && throttle.isLocked)}
           className="h-11 w-full rounded-xl bg-black text-white hover:bg-zinc-800"
         >
           {isPending
-            ? "Processing..."
-            : mode === "login"
+            ? 'Processing...'
+            : mode === 'login'
               ? throttle.isLocked
                 ? `Coba lagi dalam ${throttle.remainingSeconds} dtk`
-                : "Sign In"
-              : "Create Account"}
+                : 'Sign In'
+              : 'Create Account'}
         </Button>
       </form>
 
       <div className="mt-5 text-center text-xs text-zinc-600">
-        {mode === "login" ? (
+        {mode === 'login' ? (
           <>
-            Belum punya akun?{" "}
+            Belum punya akun?{' '}
             <button
-              onClick={() => handleSwitchMode("register")}
+              onClick={() => handleSwitchMode('register')}
               className="font-semibold underline"
             >
               Sign Up
@@ -445,11 +415,8 @@ function AuthFormInner({
           </>
         ) : (
           <>
-            Sudah punya akun?{" "}
-            <button
-              onClick={() => handleSwitchMode("login")}
-              className="font-semibold underline"
-            >
+            Sudah punya akun?{' '}
+            <button onClick={() => handleSwitchMode('login')} className="font-semibold underline">
               Sign In
             </button>
           </>

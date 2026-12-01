@@ -68,12 +68,6 @@ const injectedRtkApi = api.injectEndpoints({
     >({
       query: () => ({ url: `/api/v1/auth/logout`, method: "POST" }),
     }),
-    getApiV1AvatarsByFileName: build.query<
-      GetApiV1AvatarsByFileNameApiResponse,
-      GetApiV1AvatarsByFileNameApiArg
-    >({
-      query: (queryArg) => ({ url: `/api/v1/avatars/${queryArg.fileName}` }),
-    }),
     getApiV1ChartOfAccounts: build.query<
       GetApiV1ChartOfAccountsApiResponse,
       GetApiV1ChartOfAccountsApiArg
@@ -93,7 +87,7 @@ const injectedRtkApi = api.injectEndpoints({
       query: (queryArg) => ({
         url: `/api/v1/chart-of-accounts`,
         method: "POST",
-        body: queryArg.createAccountRequest,
+        body: queryArg.createAccountRequestDto,
       }),
     }),
     putApiV1ChartOfAccountsById: build.mutation<
@@ -103,7 +97,7 @@ const injectedRtkApi = api.injectEndpoints({
       query: (queryArg) => ({
         url: `/api/v1/chart-of-accounts/${queryArg.id}`,
         method: "PUT",
-        body: queryArg.updateAccountRequest,
+        body: queryArg.updateAccountRequestDto,
       }),
     }),
     deleteApiV1ChartOfAccountsById: build.mutation<
@@ -151,23 +145,14 @@ const injectedRtkApi = api.injectEndpoints({
         body: queryArg.createJournalEntryRequest,
       }),
     }),
-    putApiV1JournalEntryEditById: build.mutation<
-      PutApiV1JournalEntryEditByIdApiResponse,
-      PutApiV1JournalEntryEditByIdApiArg
+    postApiV1JournalEntryByIdCorrectingEntry: build.mutation<
+      PostApiV1JournalEntryByIdCorrectingEntryApiResponse,
+      PostApiV1JournalEntryByIdCorrectingEntryApiArg
     >({
       query: (queryArg) => ({
-        url: `/api/v1/journal-entry/edit/${queryArg.id}`,
-        method: "PUT",
-        body: queryArg.updateJournalEntryRequest,
-      }),
-    }),
-    deleteApiV1JournalEntryDeleteById: build.mutation<
-      DeleteApiV1JournalEntryDeleteByIdApiResponse,
-      DeleteApiV1JournalEntryDeleteByIdApiArg
-    >({
-      query: (queryArg) => ({
-        url: `/api/v1/journal-entry/delete/${queryArg.id}`,
-        method: "DELETE",
+        url: `/api/v1/journal-entry/${queryArg.id}/correcting-entry`,
+        method: "POST",
+        body: queryArg.createCorrectingEntryRequest,
       }),
     }),
     getApiV1JournalEntrySearchDescriptions: build.query<
@@ -265,12 +250,6 @@ const injectedRtkApi = api.injectEndpoints({
         method: "POST",
       }),
     }),
-    getApiV1Summary: build.query<
-      GetApiV1SummaryApiResponse,
-      GetApiV1SummaryApiArg
-    >({
-      query: () => ({ url: `/api/v1/Summary` }),
-    }),
     putApiV1SettingsProfile: build.mutation<
       PutApiV1SettingsProfileApiResponse,
       PutApiV1SettingsProfileApiArg
@@ -289,6 +268,14 @@ const injectedRtkApi = api.injectEndpoints({
         url: `/api/v1/settings/avatar`,
         method: "POST",
         body: queryArg.body,
+      }),
+    }),
+    getApiV1SettingsAvatarsByFileName: build.query<
+      GetApiV1SettingsAvatarsByFileNameApiResponse,
+      GetApiV1SettingsAvatarsByFileNameApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/settings/avatars/${queryArg.fileName}`,
       }),
     }),
     postApiV1SettingsChangePassword: build.mutation<
@@ -310,54 +297,22 @@ const injectedRtkApi = api.injectEndpoints({
         method: "DELETE",
       }),
     }),
-    getApiV1SettingsGuardianDashboard: build.query<
-      GetApiV1SettingsGuardianDashboardApiResponse,
-      GetApiV1SettingsGuardianDashboardApiArg
-    >({
-      query: () => ({ url: `/api/v1/settings/guardian/dashboard` }),
-    }),
-    postApiV1SettingsGuardianRevokeSessionBySessionId: build.mutation<
-      PostApiV1SettingsGuardianRevokeSessionBySessionIdApiResponse,
-      PostApiV1SettingsGuardianRevokeSessionBySessionIdApiArg
+    postApiV1SettingsRevokeSessionBySessionId: build.mutation<
+      PostApiV1SettingsRevokeSessionBySessionIdApiResponse,
+      PostApiV1SettingsRevokeSessionBySessionIdApiArg
     >({
       query: (queryArg) => ({
-        url: `/api/v1/settings/guardian/revoke-session/${queryArg.sessionId}`,
+        url: `/api/v1/settings/revoke-session/${queryArg.sessionId}`,
         method: "POST",
       }),
     }),
-    postApiV1SettingsGuardianRevokeAllSessions: build.mutation<
-      PostApiV1SettingsGuardianRevokeAllSessionsApiResponse,
-      PostApiV1SettingsGuardianRevokeAllSessionsApiArg
+    postApiV1SettingsRevokeAllSessions: build.mutation<
+      PostApiV1SettingsRevokeAllSessionsApiResponse,
+      PostApiV1SettingsRevokeAllSessionsApiArg
     >({
       query: () => ({
-        url: `/api/v1/settings/guardian/revoke-all-sessions`,
+        url: `/api/v1/settings/revoke-all-sessions`,
         method: "POST",
-      }),
-    }),
-    getApiV1ToolsDownloadJournalTemplate: build.query<
-      GetApiV1ToolsDownloadJournalTemplateApiResponse,
-      GetApiV1ToolsDownloadJournalTemplateApiArg
-    >({
-      query: () => ({ url: `/api/v1/tools/download-journal-template` }),
-    }),
-    postApiV1ToolsPreviewJournalImport: build.mutation<
-      PostApiV1ToolsPreviewJournalImportApiResponse,
-      PostApiV1ToolsPreviewJournalImportApiArg
-    >({
-      query: (queryArg) => ({
-        url: `/api/v1/tools/preview-journal-import`,
-        method: "POST",
-        body: queryArg.journalImportRequestDto,
-      }),
-    }),
-    postApiV1ToolsImportJournalEntries: build.mutation<
-      PostApiV1ToolsImportJournalEntriesApiResponse,
-      PostApiV1ToolsImportJournalEntriesApiArg
-    >({
-      query: (queryArg) => ({
-        url: `/api/v1/tools/import-journal-entries`,
-        method: "POST",
-        body: queryArg.journalImportRequestDto,
       }),
     }),
     getApiV1ReportsIncomeStatement: build.query<
@@ -422,20 +377,33 @@ const injectedRtkApi = api.injectEndpoints({
     >({
       query: () => ({ url: `/api/v1/reports/journals/adjusting` }),
     }),
+    getApiV1ReportsJournalsReversing: build.query<
+      GetApiV1ReportsJournalsReversingApiResponse,
+      GetApiV1ReportsJournalsReversingApiArg
+    >({
+      query: () => ({ url: `/api/v1/reports/journals/reversing` }),
+    }),
+    postApiV1ReportsJournalsReversing: build.mutation<
+      PostApiV1ReportsJournalsReversingApiResponse,
+      PostApiV1ReportsJournalsReversingApiArg
+    >({
+      query: (queryArg) => ({
+        url: `/api/v1/reports/journals/reversing`,
+        method: "POST",
+        body: queryArg.createReversingRequest,
+      }),
+    }),
     getApiV1ReportsJournalsClosing: build.query<
       GetApiV1ReportsJournalsClosingApiResponse,
       GetApiV1ReportsJournalsClosingApiArg
     >({
       query: () => ({ url: `/api/v1/reports/journals/closing` }),
     }),
-    deleteApiV1ReportsJournalsAdjustingById: build.mutation<
-      DeleteApiV1ReportsJournalsAdjustingByIdApiResponse,
-      DeleteApiV1ReportsJournalsAdjustingByIdApiArg
+    getApiV1Summary: build.query<
+      GetApiV1SummaryApiResponse,
+      GetApiV1SummaryApiArg
     >({
-      query: (queryArg) => ({
-        url: `/api/v1/reports/journals/adjusting/${queryArg.id}`,
-        method: "DELETE",
-      }),
+      query: () => ({ url: `/api/v1/Summary` }),
     }),
     getApiV1ReportsTrialBalances: build.query<
       GetApiV1ReportsTrialBalancesApiResponse,
@@ -494,10 +462,6 @@ export type GetApiV1AuthMeApiResponse = unknown;
 export type GetApiV1AuthMeApiArg = void;
 export type PostApiV1AuthLogoutApiResponse = unknown;
 export type PostApiV1AuthLogoutApiArg = void;
-export type GetApiV1AvatarsByFileNameApiResponse = unknown;
-export type GetApiV1AvatarsByFileNameApiArg = {
-  fileName: string;
-};
 export type GetApiV1ChartOfAccountsApiResponse = unknown;
 export type GetApiV1ChartOfAccountsApiArg = {
   search?: string;
@@ -505,12 +469,12 @@ export type GetApiV1ChartOfAccountsApiArg = {
 };
 export type PostApiV1ChartOfAccountsApiResponse = unknown;
 export type PostApiV1ChartOfAccountsApiArg = {
-  createAccountRequest: CreateAccountRequest;
+  createAccountRequestDto: CreateAccountRequestDto;
 };
 export type PutApiV1ChartOfAccountsByIdApiResponse = unknown;
 export type PutApiV1ChartOfAccountsByIdApiArg = {
   id: number;
-  updateAccountRequest: UpdateAccountRequest;
+  updateAccountRequestDto: UpdateAccountRequestDto;
 };
 export type DeleteApiV1ChartOfAccountsByIdApiResponse = unknown;
 export type DeleteApiV1ChartOfAccountsByIdApiArg = {
@@ -532,14 +496,10 @@ export type PostApiV1JournalEntryCreateApiResponse = unknown;
 export type PostApiV1JournalEntryCreateApiArg = {
   createJournalEntryRequest: CreateJournalEntryRequest;
 };
-export type PutApiV1JournalEntryEditByIdApiResponse = unknown;
-export type PutApiV1JournalEntryEditByIdApiArg = {
+export type PostApiV1JournalEntryByIdCorrectingEntryApiResponse = unknown;
+export type PostApiV1JournalEntryByIdCorrectingEntryApiArg = {
   id: number;
-  updateJournalEntryRequest: UpdateJournalEntryRequest;
-};
-export type DeleteApiV1JournalEntryDeleteByIdApiResponse = unknown;
-export type DeleteApiV1JournalEntryDeleteByIdApiArg = {
-  id: number;
+  createCorrectingEntryRequest: CreateCorrectingEntryRequest;
 };
 export type GetApiV1JournalEntrySearchDescriptionsApiResponse = unknown;
 export type GetApiV1JournalEntrySearchDescriptionsApiArg = {
@@ -578,8 +538,6 @@ export type PostApiV1PeriodsCloseByIdApiResponse = unknown;
 export type PostApiV1PeriodsCloseByIdApiArg = {
   id: number;
 };
-export type GetApiV1SummaryApiResponse = unknown;
-export type GetApiV1SummaryApiArg = void;
 export type PutApiV1SettingsProfileApiResponse = unknown;
 export type PutApiV1SettingsProfileApiArg = {
   updateProfileRequest: UpdateProfileRequest;
@@ -606,31 +564,22 @@ export type PostApiV1SettingsAvatarApiArg = {
     FileName?: string;
   };
 };
+export type GetApiV1SettingsAvatarsByFileNameApiResponse = unknown;
+export type GetApiV1SettingsAvatarsByFileNameApiArg = {
+  fileName: string;
+};
 export type PostApiV1SettingsChangePasswordApiResponse = unknown;
 export type PostApiV1SettingsChangePasswordApiArg = {
   changePasswordRequest: ChangePasswordRequest;
 };
 export type DeleteApiV1SettingsDeleteAccountApiResponse = unknown;
 export type DeleteApiV1SettingsDeleteAccountApiArg = void;
-export type GetApiV1SettingsGuardianDashboardApiResponse = unknown;
-export type GetApiV1SettingsGuardianDashboardApiArg = void;
-export type PostApiV1SettingsGuardianRevokeSessionBySessionIdApiResponse =
-  unknown;
-export type PostApiV1SettingsGuardianRevokeSessionBySessionIdApiArg = {
+export type PostApiV1SettingsRevokeSessionBySessionIdApiResponse = unknown;
+export type PostApiV1SettingsRevokeSessionBySessionIdApiArg = {
   sessionId: string;
 };
-export type PostApiV1SettingsGuardianRevokeAllSessionsApiResponse = unknown;
-export type PostApiV1SettingsGuardianRevokeAllSessionsApiArg = void;
-export type GetApiV1ToolsDownloadJournalTemplateApiResponse = unknown;
-export type GetApiV1ToolsDownloadJournalTemplateApiArg = void;
-export type PostApiV1ToolsPreviewJournalImportApiResponse = unknown;
-export type PostApiV1ToolsPreviewJournalImportApiArg = {
-  journalImportRequestDto: JournalImportRequestDto;
-};
-export type PostApiV1ToolsImportJournalEntriesApiResponse = unknown;
-export type PostApiV1ToolsImportJournalEntriesApiArg = {
-  journalImportRequestDto: JournalImportRequestDto;
-};
+export type PostApiV1SettingsRevokeAllSessionsApiResponse = unknown;
+export type PostApiV1SettingsRevokeAllSessionsApiArg = void;
 export type GetApiV1ReportsIncomeStatementApiResponse = unknown;
 export type GetApiV1ReportsIncomeStatementApiArg = void;
 export type GetApiV1ReportsRetainedEarningsApiResponse = unknown;
@@ -651,12 +600,16 @@ export type GetApiV1ReportsJournalsGeneralApiResponse = unknown;
 export type GetApiV1ReportsJournalsGeneralApiArg = void;
 export type GetApiV1ReportsJournalsAdjustingApiResponse = unknown;
 export type GetApiV1ReportsJournalsAdjustingApiArg = void;
+export type GetApiV1ReportsJournalsReversingApiResponse = unknown;
+export type GetApiV1ReportsJournalsReversingApiArg = void;
+export type PostApiV1ReportsJournalsReversingApiResponse = unknown;
+export type PostApiV1ReportsJournalsReversingApiArg = {
+  createReversingRequest: CreateReversingRequest;
+};
 export type GetApiV1ReportsJournalsClosingApiResponse = unknown;
 export type GetApiV1ReportsJournalsClosingApiArg = void;
-export type DeleteApiV1ReportsJournalsAdjustingByIdApiResponse = unknown;
-export type DeleteApiV1ReportsJournalsAdjustingByIdApiArg = {
-  id: number;
-};
+export type GetApiV1SummaryApiResponse = unknown;
+export type GetApiV1SummaryApiArg = void;
 export type GetApiV1ReportsTrialBalancesApiResponse = unknown;
 export type GetApiV1ReportsTrialBalancesApiArg = {
   type?: string;
@@ -672,25 +625,29 @@ export type LoginRequest = {
   email?: string;
   password?: string;
   rememberMe?: boolean;
+  isDesktopClient?: boolean;
   isMobileClient?: boolean;
   userAgent?: null | string;
   operatingSystem?: null | string;
+  requiresJwtToken?: boolean;
 };
 export type GoogleLoginRequest = {
   idToken?: string;
+  isDesktopClient?: boolean;
   isMobileClient?: boolean;
+  requiresJwtToken?: boolean;
 };
-export type CreateAccountRequest = {
+export type CreateAccountRequestDto = {
   referenceNumber?: number;
   accountName?: string;
   type?: string;
-  role?: string;
+  role?: null | string;
 };
-export type UpdateAccountRequest = {
+export type UpdateAccountRequestDto = {
   referenceNumber?: number;
   accountName?: string;
   type?: string;
-  role?: string;
+  role?: null | string;
   isActive?: boolean;
 };
 export type JournalEntryLineDto = {
@@ -706,10 +663,9 @@ export type CreateJournalEntryRequest = {
   createdAt?: string;
   lines?: JournalEntryLineDto[];
 };
-export type UpdateJournalEntryRequest = {
-  journalType?: string;
+export type CreateCorrectingEntryRequest = {
   entryDate?: string;
-  updatedAt?: string;
+  reason?: string;
   lines?: JournalEntryLineDto[];
 };
 export type CreatePeriodRequest = {
@@ -739,32 +695,8 @@ export type ChangePasswordRequest = {
   currentPassword?: string;
   newPassword?: string;
 };
-export type JournalLineDto = {
-  refNumber?: number;
-  accountName?: string;
-  description?: string;
-  debit?: null | number;
-  credit?: null | number;
-};
-export type JournalTransactionDto = {
-  transactionNumber?: string;
-  date?: string;
-  journalType?: string;
-  lines?: JournalLineDto[];
-};
-export type AccountMappingDetailDto = {
-  excelRef?: number;
-  excelAccountName?: string;
-  mappedRef?: number;
-  mappedAccountName?: string;
-  status?: string;
-  reason?: string;
-};
-export type JournalImportRequestDto = {
-  targetYear?: number;
-  targetMonth?: number;
-  transactions?: JournalTransactionDto[];
-  customMappings?: null | AccountMappingDetailDto[];
+export type CreateReversingRequest = {
+  adjustingEntryIds?: number[];
 };
 export const {
   use$getQuery,
@@ -776,7 +708,6 @@ export const {
   useGetApiV1AuthGoogleCallbackQuery,
   useGetApiV1AuthMeQuery,
   usePostApiV1AuthLogoutMutation,
-  useGetApiV1AvatarsByFileNameQuery,
   useGetApiV1ChartOfAccountsQuery,
   usePostApiV1ChartOfAccountsMutation,
   usePutApiV1ChartOfAccountsByIdMutation,
@@ -786,8 +717,7 @@ export const {
   useGetApiV1HealthQuery,
   useGetApiV1JournalEntryByIdQuery,
   usePostApiV1JournalEntryCreateMutation,
-  usePutApiV1JournalEntryEditByIdMutation,
-  useDeleteApiV1JournalEntryDeleteByIdMutation,
+  usePostApiV1JournalEntryByIdCorrectingEntryMutation,
   useGetApiV1JournalEntrySearchDescriptionsQuery,
   useGetApiV1JournalEntryNextTransactionNumberQuery,
   useGetApiV1NotificationsQuery,
@@ -799,17 +729,13 @@ export const {
   usePostApiV1PeriodsSelectByIdMutation,
   usePostApiV1PeriodsClearSelectionMutation,
   usePostApiV1PeriodsCloseByIdMutation,
-  useGetApiV1SummaryQuery,
   usePutApiV1SettingsProfileMutation,
   usePostApiV1SettingsAvatarMutation,
+  useGetApiV1SettingsAvatarsByFileNameQuery,
   usePostApiV1SettingsChangePasswordMutation,
   useDeleteApiV1SettingsDeleteAccountMutation,
-  useGetApiV1SettingsGuardianDashboardQuery,
-  usePostApiV1SettingsGuardianRevokeSessionBySessionIdMutation,
-  usePostApiV1SettingsGuardianRevokeAllSessionsMutation,
-  useGetApiV1ToolsDownloadJournalTemplateQuery,
-  usePostApiV1ToolsPreviewJournalImportMutation,
-  usePostApiV1ToolsImportJournalEntriesMutation,
+  usePostApiV1SettingsRevokeSessionBySessionIdMutation,
+  usePostApiV1SettingsRevokeAllSessionsMutation,
   useGetApiV1ReportsIncomeStatementQuery,
   useGetApiV1ReportsRetainedEarningsQuery,
   useGetApiV1ReportsStatementOfCashFlowQuery,
@@ -819,8 +745,10 @@ export const {
   usePostApiV1ReportsGeneralLedgersRefreshMutation,
   useGetApiV1ReportsJournalsGeneralQuery,
   useGetApiV1ReportsJournalsAdjustingQuery,
+  useGetApiV1ReportsJournalsReversingQuery,
+  usePostApiV1ReportsJournalsReversingMutation,
   useGetApiV1ReportsJournalsClosingQuery,
-  useDeleteApiV1ReportsJournalsAdjustingByIdMutation,
+  useGetApiV1SummaryQuery,
   useGetApiV1ReportsTrialBalancesQuery,
   useGetApiV1ReportsWorksheetQuery,
   useGetApiV1KursQuery,
