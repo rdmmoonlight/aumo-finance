@@ -1,6 +1,6 @@
 const { app, BrowserWindow, session, ipcMain, nativeTheme } = require('electron');
 const path = require('path');
-const fs = require('fs');
+const { createLogger, escapeHtml } = require('./logger.cjs');
 const { registerAppScheme, registerAppProtocolHandler } = require('./protocol.cjs');
 const { checkForUpdatesInBackground } = require('./updater.cjs');
 
@@ -10,48 +10,20 @@ const DEV_URL = 'http://localhost:5173';
 const isDev = !app.isPackaged;
 // Aktifkan DevTools otomatis di build produksi: set AUMO_DEBUG=1 atau jalankan dengan --debug.
 // DevTools juga selalu bisa dibuka dengan F12 atau Ctrl+Shift+I.
-const AUTO_DEVTOOLS = isDev || process.env.AUMO_DEBUG === '1' || process.argv.includes('--debug');
+const AUTO_DEVTOOLS =
+  isDev || process.env.AUMO_DEBUG === '1' || process.argv.includes('--debug');
 
 // 1. Daftarkan custom scheme 'app' sebelum app ready
 registerAppScheme();
 
 // Pastikan folder penyimpanan userData (cookie, localStorage, cache) konsisten
-app.setPath('userData', path.join(app.getPath('appData'), 'AumoFinance'));
+const userDataDir = path.join(app.getPath('appData'), 'AumoFinance');
+app.setPath('userData', userDataDir);
 
-// Log ke file agar error build produksi (.exe tanpa konsol) tetap terekam.
-// Lokasi: %APPDATA%\AumoFinance\logs\main.log
-const LOG_FILE = path.join(app.getPath('userData'), 'logs', 'main.log');
-
-function formatPart(part) {
-  if (typeof part === 'string') return part;
-  if (part instanceof Error) return part.stack || part.message;
-  try {
-    return JSON.stringify(part);
-  } catch {
-    return String(part);
-  }
-}
-
-function log(level, ...parts) {
-  const line = `${new Date().toISOString()} [${level}] ${parts.map(formatPart).join(' ')}`;
-  (level === 'error' ? console.error : console.log)(line);
-  try {
-    fs.mkdirSync(path.dirname(LOG_FILE), { recursive: true });
-    fs.appendFileSync(LOG_FILE, line + '\n');
-  } catch {
-    // Abaikan: logging tidak boleh menjatuhkan aplikasi
-  }
-}
+const { log, logFile: LOG_FILE } = createLogger(userDataDir);
 
 process.on('uncaughtException', (err) => log('error', '[uncaughtException]', err));
 process.on('unhandledRejection', (reason) => log('error', '[unhandledRejection]', reason));
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
 
 function registerWindowIpcHandlers() {
   ipcMain.on('window:minimize', (event) => {
@@ -192,7 +164,10 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
-  log('info', `[start] v${app.getVersion()} packaged=${app.isPackaged} electron=${process.versions.electron}`);
+  log(
+    'info',
+    `[start] v${app.getVersion()} packaged=${app.isPackaged} electron=${process.versions.electron}`
+  );
 
   const customSession = session.fromPartition(PARTITION_NAME);
 
@@ -206,9 +181,12 @@ app.whenReady().then(async () => {
   // Izinkan cookie lintas-domain dari backend (HTTPS) agar tidak diblokir kebijakan SameSite
   customSession.webRequest.onHeadersReceived((details, callback) => {
     const responseHeaders = { ...details.responseHeaders };
+    const setCookieKey = Object.keys(responseHeaders).find(
+      (k) => k.toLowerCase() === 'set-cookie'
+    );
 
-    if (responseHeaders['set-cookie']) {
-      responseHeaders['set-cookie'] = responseHeaders['set-cookie'].map((cookie) => {
+    if (setCookieKey && Array.isArray(responseHeaders[setCookieKey])) {
+      responseHeaders[setCookieKey] = responseHeaders[setCookieKey].map((cookie) => {
         let updatedCookie = cookie.replace(/SameSite=(Lax|Strict)/gi, 'SameSite=None');
         if (!/SameSite=/i.test(updatedCookie)) {
           updatedCookie += '; SameSite=None';
