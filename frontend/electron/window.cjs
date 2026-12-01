@@ -1,5 +1,4 @@
 const { BrowserWindow, ipcMain, nativeTheme } = require('electron');
-const path = require('path');
 
 function registerWindowIpcHandlers() {
   ipcMain.on('window:minimize', (event) => {
