@@ -4,11 +4,13 @@ import checker from 'vite-plugin-checker';
 
 const getBackendTarget = (env: Record<string, string>): string => {
   let target =
+    env.VITE_API_BASE_URL ||
     env.VITE_WEB_API_URL ||
     env.VITE_BACKEND_URL ||
     env.PUBLIC_WEB_API_URL ||
     env.WEB_API_URL ||
     env.PUBLIC_BACKEND_URL ||
+    process.env.VITE_API_BASE_URL ||
     process.env.VITE_WEB_API_URL ||
     process.env.VITE_BACKEND_URL ||
     process.env.PUBLIC_WEB_API_URL ||
