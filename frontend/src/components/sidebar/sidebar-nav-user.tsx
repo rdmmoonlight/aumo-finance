@@ -20,7 +20,7 @@ import {
 import { baseApi } from '@/lib/apiClient';
 import { store } from '@/lib/store';
 import { ChevronsUpDown, LogOut, Settings, User } from 'lucide-react';
-import { useGetProfileQuery, useLogoutMutation } from '../features/auth/api/authApi';
+import { useGetProfileQuery, useLogoutMutation } from '@/features/auth/api/authApi';
 
 export function SidebarNavUser() {
   const { state } = useSidebar();
