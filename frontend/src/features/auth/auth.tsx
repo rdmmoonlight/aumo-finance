@@ -218,7 +218,7 @@ function AuthFormInner({
         }),
       );
 
-      if (result.isError || result.error || !result.data?.success) {
+      if (result.error || !result.data?.success) {
         const errorData = result.error as AuthErrorPayload | undefined;
         const status = errorData?.status;
         let msg =
@@ -277,7 +277,7 @@ function AuthFormInner({
         }),
       );
 
-      if (result.isError || result.error || !result.data?.success) {
+      if (result.error || !result.data?.success) {
         const errorData = result.error as AuthErrorPayload | undefined;
         setApiErr(errorData?.data?.message || "Gagal verifikasi Google.");
         return;
