@@ -28,7 +28,7 @@ import {
   PanelLeftClose,
   Settings,
 } from 'lucide-react';
-import { SidebarNavUser } from './SidebarNavUser';
+import { SidebarNavUser } from './sidebar-nav-user';
 
 export function DashboardSidebarCollapse() {
   const { toggleSidebar, state } = useSidebar();
