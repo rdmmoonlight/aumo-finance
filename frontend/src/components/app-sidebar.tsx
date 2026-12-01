@@ -39,7 +39,6 @@ import {
   PanelLeftClose,
   Settings,
   User,
-  Wrench,
 } from 'lucide-react';
 import { useGetProfileQuery, useLogoutMutation } from '../features/auth/api/authApi';
 
