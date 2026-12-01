@@ -1,44 +1,13 @@
-const { app, BrowserWindow, session, protocol, net, ipcMain } = require('electron');
+const { app, BrowserWindow, session, ipcMain } = require('electron');
 const path = require('path');
-const fs = require('fs');
-const { pathToFileURL } = require('url');
+const { registerAppScheme, registerAppProtocolHandler } = require('./protocol.cjs');
 const { checkForUpdatesInBackground } = require('./updater.cjs');
 
 const PARTITION_NAME = 'persist:aumo-finance';
-const DIST_DIR = path.resolve(__dirname, '../dist');
 const isDev = !app.isPackaged;
 
-const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.cjs': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.json': 'application/json; charset=utf-8',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-};
-
-// 1. Daftarkan custom scheme 'app' agar Cookie, LocalStorage, & Fetch API bekerja normal di production
-protocol.registerSchemesAsPrivileged([
-  {
-    scheme: 'app',
-    privileges: {
-      standard: true,
-      secure: true,
-      supportFetchAPI: true,
-      corsEnabled: true,
-      allowServiceWorkers: true,
-    },
-  },
-]);
+// 1. Daftarkan custom scheme 'app' sebelum app ready
+registerAppScheme();
 
 // Pastikan folder penyimpanan userData (cookie, localStorage, cache) konsisten
 app.setPath('userData', path.join(app.getPath('appData'), 'AumoFinance'));
@@ -92,49 +61,29 @@ function createWindow() {
     mainWindow.webContents.send('window:maximized-change', false);
   });
 
+  mainWindow.webContents.on(
+    'did-fail-load',
+    (_event, errorCode, errorDescription, validatedURL) => {
+      console.error('[Electron did-fail-load]', {
+        errorCode,
+        errorDescription,
+        validatedURL,
+      });
+    }
+  );
+
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[Electron render-process-gone]', details);
+  });
+
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173');
-    mainWindow.webContents.openDevTools();
   } else {
     mainWindow.loadURL('app://aumo-finance/index.html');
   }
-}
 
-function registerAppProtocolHandler() {
-  protocol.handle('app', async (request) => {
-    const url = new URL(request.url);
-    let relativePath = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-
-    if (!relativePath) {
-      relativePath = 'index.html';
-    }
-
-    const candidatePath = path.resolve(DIST_DIR, relativePath);
-    const isInsideDist =
-      candidatePath.startsWith(DIST_DIR + path.sep) || candidatePath === DIST_DIR;
-
-    let targetPath =
-      isInsideDist && fs.existsSync(candidatePath)
-        ? candidatePath
-        : path.join(DIST_DIR, 'index.html');
-
-    if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
-      targetPath = path.join(targetPath, 'index.html');
-    }
-
-    if (!fs.existsSync(targetPath)) {
-      return net.fetch(pathToFileURL(path.join(DIST_DIR, 'index.html')).toString());
-    }
-
-    const ext = path.extname(targetPath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    const data = await fs.promises.readFile(targetPath);
-
-    return new Response(data, {
-      status: 200,
-      headers: { 'Content-Type': contentType },
-    });
-  });
+  // Aktifkan sementara untuk melihat error/network saat build production; hapus jika sudah normal
+  mainWindow.webContents.openDevTools({ mode: 'detach' });
 }
 
 app.whenReady().then(() => {
