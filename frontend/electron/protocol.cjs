@@ -22,6 +22,13 @@ const MIME_TYPES = {
   '.ttf': 'font/ttf',
 };
 
+function textResponse(status, body) {
+  return new Response(body, {
+    status,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
+
 function registerAppScheme() {
   protocol.registerSchemesAsPrivileged([
     {
@@ -37,58 +44,81 @@ function registerAppScheme() {
   ]);
 }
 
-async function handleAppRequest(request) {
-  const url = new URL(request.url);
-  let relativePath = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+function createAppRequestHandler(log) {
+  return async function handleAppRequest(request) {
+    try {
+      const url = new URL(request.url);
+      let relativePath = decodeURIComponent(url.pathname).replace(/^\/+/, '');
 
-  if (!relativePath) {
-    relativePath = 'index.html';
-  }
+      if (!relativePath) {
+        relativePath = 'index.html';
+      }
 
-  const candidatePath = path.resolve(DIST_DIR, relativePath);
-  const isInsideDist = candidatePath.startsWith(DIST_DIR + path.sep) || candidatePath === DIST_DIR;
+      const candidatePath = path.resolve(DIST_DIR, relativePath);
+      const isInsideDist =
+        candidatePath.startsWith(DIST_DIR + path.sep) || candidatePath === DIST_DIR;
 
-  if (!isInsideDist) {
-    return new Response('Forbidden', { status: 403 });
-  }
+      if (!isInsideDist) {
+        log('warn', '[app://] 403 di luar dist:', request.url);
+        return textResponse(403, 'Forbidden');
+      }
 
-  let targetPath = candidatePath;
-  if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
-    targetPath = path.join(targetPath, 'index.html');
-  }
+      let targetPath = candidatePath;
+      if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
+        targetPath = path.join(targetPath, 'index.html');
+      }
 
-  if (!fs.existsSync(targetPath)) {
-    const hasFileExtension = Boolean(path.extname(relativePath));
-    if (hasFileExtension) {
-      return new Response('Not Found', { status: 404 });
+      if (!fs.existsSync(targetPath)) {
+        const hasFileExtension = Boolean(path.extname(relativePath));
+        if (hasFileExtension) {
+          log('warn', '[app://] 404 file tidak ada:', request.url, '->', targetPath);
+          return textResponse(404, 'Not Found');
+        }
+        targetPath = path.join(DIST_DIR, 'index.html');
+      }
+
+      if (!fs.existsSync(targetPath)) {
+        log('error', '[app://] index.html tidak ditemukan di', targetPath);
+        return textResponse(500, `index.html not found at ${targetPath}`);
+      }
+
+      const ext = path.extname(targetPath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      const data = await fs.promises.readFile(targetPath);
+
+      return new Response(data, {
+        status: 200,
+        headers: { 'Content-Type': contentType },
+      });
+    } catch (err) {
+      log('error', '[app://] handler gagal:', request.url, err && err.stack ? err.stack : err);
+      return textResponse(500, `Internal error: ${err && err.message ? err.message : err}`);
     }
-    targetPath = path.join(DIST_DIR, 'index.html');
-  }
-
-  if (!fs.existsSync(targetPath)) {
-    return new Response(`index.html not found at ${targetPath}`, { status: 500 });
-  }
-
-  const ext = path.extname(targetPath).toLowerCase();
-  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-  const data = await fs.promises.readFile(targetPath);
-
-  return new Response(data, {
-    status: 200,
-    headers: { 'Content-Type': contentType },
-  });
+  };
 }
 
-function registerAppProtocolHandler(targetSession) {
-  // Daftarkan di custom partition session (wajib karena BrowserWindow pakai partition!)
-  if (targetSession && !targetSession.protocol.isProtocolHandled('app')) {
-    targetSession.protocol.handle('app', handleAppRequest);
+async function registerOn(target, label, handler, log) {
+  try {
+    // Aman untuk versi Electron yang mengembalikan boolean maupun Promise<boolean>
+    const alreadyHandled = await Promise.resolve(target.isProtocolHandled('app'));
+    if (!alreadyHandled) {
+      target.handle('app', handler);
+    }
+    log('info', `[app://] handler aktif di ${label}`);
+  } catch (err) {
+    log('error', `[app://] gagal mendaftarkan handler di ${label}:`, err && err.stack ? err.stack : err);
   }
+}
 
-  // Daftarkan juga di default protocol sebagai fallback
-  if (!protocol.isProtocolHandled('app')) {
-    protocol.handle('app', handleAppRequest);
+// WAJIB dipanggil (dan di-await) sebelum BrowserWindow dibuat.
+// Handler harus terdaftar di session partisi yang dipakai jendela, bukan hanya di session default.
+async function registerAppProtocolHandler(targetSession, log = console.error) {
+  const handler = createAppRequestHandler(log);
+
+  if (targetSession) {
+    await registerOn(targetSession.protocol, 'session partisi', handler, log);
   }
+  await registerOn(protocol, 'session default', handler, log);
 }
 
 module.exports = {
