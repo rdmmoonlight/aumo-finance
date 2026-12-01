@@ -1,18 +1,18 @@
-const { app, dialog, net } = require('electron');
-const fs = require('fs');
+const { app, net, dialog } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const { spawn } = require('child_process');
 
 const GITHUB_OWNER = 'rdmmoonlight';
 const GITHUB_REPO = 'aumo-finance';
 
-// Mengubah "v26.11.2.EL" atau "26.11.2" menjadi array angka [26, 11, 2]
 function parseCalVer(versionStr) {
-  const clean = versionStr.replace(/^v/i, '').replace(/\.EL$/i, '');
+  const clean = String(versionStr || '')
+    .replace(/^v/i, '')
+    .replace(/\.EL$/i, '');
   return clean.split('.').map((num) => parseInt(num, 10) || 0);
 }
 
-// Mengembalikan true jika remoteVersion > currentVersion
 function isNewerVersion(remoteStr, currentStr) {
   const remote = parseCalVer(remoteStr);
   const current = parseCalVer(currentStr);
@@ -27,7 +27,6 @@ function isNewerVersion(remoteStr, currentStr) {
   return false;
 }
 
-// Mengunduh file installer .exe di background
 function downloadFile(url, destPath) {
   return new Promise((resolve, reject) => {
     const request = net.request(url);
@@ -35,13 +34,12 @@ function downloadFile(url, destPath) {
 
     request.on('response', (response) => {
       if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
-        // Ikuti redirect S3/CDN GitHub
         downloadFile(response.headers.location, destPath).then(resolve).catch(reject);
         return;
       }
 
       if (response.statusCode !== 200) {
-        reject(new Error(`Gagal mengunduh update: HTTP ${response.statusCode}`));
+        reject(new Error(`HTTP ${response.statusCode}`));
         return;
       }
 
@@ -62,9 +60,9 @@ function downloadFile(url, destPath) {
   });
 }
 
-async function checkForUpdatesInBackground() {
-  // Jangan jalankan saat mode development
-  if (!app.isPackaged) return;
+async function checkForUpdatesInBackground(options = {}) {
+  const { isDev = !app.isPackaged } = options;
+  if (isDev) return;
 
   try {
     const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=30`;
@@ -78,22 +76,21 @@ async function checkForUpdatesInBackground() {
     if (!response.ok) return;
 
     const releases = await response.json();
-
-    // Cari rilis pertama (terbaru) yang bukan draft/prerelease dan berakhiran .EL
     const latestElRelease = releases.find(
-      (rel) => !rel.draft && !rel.prerelease && typeof rel.tag_name === 'string' && rel.tag_name.endsWith('.EL')
+      (rel) =>
+        !rel.draft &&
+        !rel.prerelease &&
+        typeof rel.tag_name === 'string' &&
+        rel.tag_name.endsWith('.EL')
     );
 
     if (!latestElRelease) return;
 
-    const currentVersion = app.getVersion(); // Contoh: "26.11.1"
-    const latestTag = latestElRelease.tag_name; // Contoh: "v26.11.2.EL"
+    const currentVersion = app.getVersion();
+    const latestTag = latestElRelease.tag_name;
 
-    if (!isNewerVersion(latestTag, currentVersion)) {
-      return; // Aplikasi sudah versi terbaru
-    }
+    if (!isNewerVersion(latestTag, currentVersion)) return;
 
-    // Cari file installer .exe di aset rilis GitHub
     const exeAsset = latestElRelease.assets?.find((asset) =>
       asset.name.toLowerCase().endsWith('.exe')
     );
@@ -101,11 +98,8 @@ async function checkForUpdatesInBackground() {
     if (!exeAsset) return;
 
     const tempInstallerPath = path.join(app.getPath('temp'), exeAsset.name);
-
-    // Unduh diam-diam di background
     await downloadFile(exeAsset.browser_download_url, tempInstallerPath);
 
-    // Beri tahu user setelah file siap diinstal
     const { response: buttonIndex } = await dialog.showMessageBox({
       type: 'info',
       title: 'Pembaruan Tersedia',
@@ -117,7 +111,6 @@ async function checkForUpdatesInBackground() {
     });
 
     if (buttonIndex === 0) {
-      // Jalankan installer NSIS dalam mode silent/otomatis lalu tutup aplikasi
       spawn(tempInstallerPath, ['/S'], {
         detached: true,
         stdio: 'ignore',
@@ -126,9 +119,10 @@ async function checkForUpdatesInBackground() {
       app.quit();
     }
   } catch (err) {
-    // Gagal cek update (misalnya offline) diabaikan secara diam-diam agar tidak mengganggu user
     console.error('[Updater] Background update check failed:', err.message);
   }
 }
 
-module.exports = { checkForUpdatesInBackground };
+module.exports = {
+  checkForUpdatesInBackground,
+};

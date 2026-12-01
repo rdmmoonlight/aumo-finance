@@ -1,5 +1,7 @@
 // src/router.tsx
 import { createBrowserRouter, createHashRouter, type RouteObject } from 'react-router';
+import { Outlet } from 'react-router';
+import { ElectronTitlebar } from '@/components/electron-titlebar';
 
 // Import komponen halaman & layout Anda
 import AuthenticatedLayout from '@/components/authenticated-layout';
@@ -36,65 +38,87 @@ import AdjustedTrialBalancePage from '@/features/reports/trial-balances/adjusted
 import PostClosingTrialBalancePage from '@/features/reports/trial-balances/post-closing-page';
 import UnadjustedTrialBalancePage from '@/features/reports/trial-balances/unadjusted-page';
 
+function DesktopShellLayout() {
+  const isElectron = typeof window !== 'undefined' && Boolean(window.electronWindow);
+
+  if (!isElectron) {
+    return <Outlet />;
+  }
+
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden">
+      <ElectronTitlebar />
+      <div className="min-h-0 flex-1 overflow-auto">
+        <Outlet />
+      </div>
+    </div>
+  );
+}
+
 const routes: RouteObject[] = [
   {
-    path: '/',
-    element: <LandingPage />,
-  },
-  {
-    path: '/auth',
+    element: <DesktopShellLayout />,
     children: [
-      { path: 'auth', element: <AuthPage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'register', element: <RegisterPage /> },
-    ],
-  },
-  {
-    // Pathless layout route pengganti _authenticated.tsx
-    element: <AuthenticatedLayout />,
-    children: [
-      { path: 'about', element: <AboutPage /> },
-      { path: 'chart-of-accounts', element: <ChartOfAccountsPage /> },
-      { path: 'dashboard', element: <DashboardPage /> },
-      { path: 'home', element: <HomePage /> },
-      { path: 'journal-entry', element: <JournalEntryPage /> },
-      { path: 'periods', element: <PeriodsPage /> },
-      { path: 'settings', element: <SettingsPage /> },
       {
-        path: 'reports',
+        path: '/',
+        element: <LandingPage />,
+      },
+      {
+        path: '/auth',
         children: [
-          { index: true, element: <ReportsIndex /> },
-          { path: 'worksheet', element: <WorksheetPage /> },
+          { path: 'auth', element: <AuthPage /> },
+          { path: 'login', element: <LoginPage /> },
+          { path: 'register', element: <RegisterPage /> },
+        ],
+      },
+      {
+        // Pathless layout route pengganti _authenticated.tsx
+        element: <AuthenticatedLayout />,
+        children: [
+          { path: 'about', element: <AboutPage /> },
+          { path: 'chart-of-accounts', element: <ChartOfAccountsPage /> },
+          { path: 'dashboard', element: <DashboardPage /> },
+          { path: 'home', element: <HomePage /> },
+          { path: 'journal-entry', element: <JournalEntryPage /> },
+          { path: 'periods', element: <PeriodsPage /> },
+          { path: 'settings', element: <SettingsPage /> },
           {
-            path: 'financial-statements',
+            path: 'reports',
             children: [
-              { path: 'income-statement', element: <IncomeStatementPage /> },
-              { path: 'retained-earnings', element: <RetainedEarningsPage /> },
-              { path: 'statement-of-cash-flow', element: <CashFlowPage /> },
-              { path: 'statement-of-financial-position', element: <FinancialPositionPage /> },
-            ],
-          },
-          {
-            path: 'general-ledgers',
-            children: [
-              { path: 'permanent', element: <PermanentLedgerPage /> },
-              { path: 'temporary', element: <TemporaryLedgerPage /> },
-            ],
-          },
-          {
-            path: 'journals',
-            children: [
-              { path: 'adjusting', element: <AdjustingJournalPage /> },
-              { path: 'closing', element: <ClosingJournalPage /> },
-              { path: 'general', element: <GeneralJournalPage /> },
-            ],
-          },
-          {
-            path: 'trial-balances',
-            children: [
-              { path: 'adjusted', element: <AdjustedTrialBalancePage /> },
-              { path: 'post-closing', element: <PostClosingTrialBalancePage /> },
-              { path: 'unadjusted', element: <UnadjustedTrialBalancePage /> },
+              { index: true, element: <ReportsIndex /> },
+              { path: 'worksheet', element: <WorksheetPage /> },
+              {
+                path: 'financial-statements',
+                children: [
+                  { path: 'income-statement', element: <IncomeStatementPage /> },
+                  { path: 'retained-earnings', element: <RetainedEarningsPage /> },
+                  { path: 'statement-of-cash-flow', element: <CashFlowPage /> },
+                  { path: 'statement-of-financial-position', element: <FinancialPositionPage /> },
+                ],
+              },
+              {
+                path: 'general-ledgers',
+                children: [
+                  { path: 'permanent', element: <PermanentLedgerPage /> },
+                  { path: 'temporary', element: <TemporaryLedgerPage /> },
+                ],
+              },
+              {
+                path: 'journals',
+                children: [
+                  { path: 'adjusting', element: <AdjustingJournalPage /> },
+                  { path: 'closing', element: <ClosingJournalPage /> },
+                  { path: 'general', element: <GeneralJournalPage /> },
+                ],
+              },
+              {
+                path: 'trial-balances',
+                children: [
+                  { path: 'adjusted', element: <AdjustedTrialBalancePage /> },
+                  { path: 'post-closing', element: <PostClosingTrialBalancePage /> },
+                  { path: 'unadjusted', element: <UnadjustedTrialBalancePage /> },
+                ],
+              },
             ],
           },
         ],
@@ -116,4 +140,3 @@ const isHashRouterRequired = (): boolean => {
 export const router = isHashRouterRequired()
   ? createHashRouter(routes)
   : createBrowserRouter(routes);
-

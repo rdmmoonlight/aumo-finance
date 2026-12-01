@@ -1,13 +1,30 @@
-const { app, BrowserWindow, session, protocol, net, dialog } = require('electron');
+const { app, BrowserWindow, session, protocol, net, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
-const { spawn } = require('child_process');
+const { checkForUpdatesInBackground } = require('./updater.cjs');
 
-const GITHUB_OWNER = 'rdmmoonlight';
-const GITHUB_REPO = 'aumo-finance';
 const PARTITION_NAME = 'persist:aumo-finance';
+const DIST_DIR = path.resolve(__dirname, '../dist');
 const isDev = !app.isPackaged;
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.cjs': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json; charset=utf-8',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+};
 
 // 1. Daftarkan custom scheme 'app' agar Cookie, LocalStorage, & Fetch API bekerja normal di production
 protocol.registerSchemesAsPrivileged([
@@ -26,126 +43,38 @@ protocol.registerSchemesAsPrivileged([
 // Pastikan folder penyimpanan userData (cookie, localStorage, cache) konsisten
 app.setPath('userData', path.join(app.getPath('appData'), 'AumoFinance'));
 
-// --- Helper Auto-Update CalVer (.EL) ---
-function parseCalVer(versionStr) {
-  const clean = versionStr.replace(/^v/i, '').replace(/\.EL$/i, '');
-  return clean.split('.').map((num) => parseInt(num, 10) || 0);
-}
+function registerWindowIpcHandlers() {
+  ipcMain.on('window:minimize', (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.minimize();
+  });
 
-function isNewerVersion(remoteStr, currentStr) {
-  const remote = parseCalVer(remoteStr);
-  const current = parseCalVer(currentStr);
-  const len = Math.max(remote.length, current.length);
+  ipcMain.on('window:toggle-maximize', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return;
+    if (win.isMaximized()) {
+      win.unmaximize();
+    } else {
+      win.maximize();
+    }
+  });
 
-  for (let i = 0; i < len; i++) {
-    const r = remote[i] || 0;
-    const c = current[i] || 0;
-    if (r > c) return true;
-    if (r < c) return false;
-  }
-  return false;
-}
+  ipcMain.on('window:close', (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.close();
+  });
 
-function downloadFile(url, destPath) {
-  return new Promise((resolve, reject) => {
-    const request = net.request(url);
-    request.setHeader('User-Agent', 'AumoFinance-Desktop-Updater');
-
-    request.on('response', (response) => {
-      if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
-        downloadFile(response.headers.location, destPath).then(resolve).catch(reject);
-        return;
-      }
-
-      if (response.statusCode !== 200) {
-        reject(new Error(`HTTP ${response.statusCode}`));
-        return;
-      }
-
-      const fileStream = fs.createWriteStream(destPath);
-      response.on('data', (chunk) => fileStream.write(chunk));
-      response.on('end', () => {
-        fileStream.end();
-        fileStream.on('finish', () => resolve(destPath));
-      });
-      response.on('error', (err) => {
-        fs.unlink(destPath, () => {});
-        reject(err);
-      });
-    });
-
-    request.on('error', reject);
-    request.end();
+  ipcMain.handle('window:is-maximized', (event) => {
+    return BrowserWindow.fromWebContents(event.sender)?.isMaximized() ?? false;
   });
 }
 
-async function checkForUpdatesInBackground() {
-  if (isDev) return;
-
-  try {
-    const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=30`;
-    const response = await net.fetch(apiUrl, {
-      headers: {
-        'User-Agent': 'AumoFinance-Desktop-Updater',
-        Accept: 'application/vnd.github+json',
-      },
-    });
-
-    if (!response.ok) return;
-
-    const releases = await response.json();
-    const latestElRelease = releases.find(
-      (rel) =>
-        !rel.draft &&
-        !rel.prerelease &&
-        typeof rel.tag_name === 'string' &&
-        rel.tag_name.endsWith('.EL')
-    );
-
-    if (!latestElRelease) return;
-
-    const currentVersion = app.getVersion();
-    const latestTag = latestElRelease.tag_name;
-
-    if (!isNewerVersion(latestTag, currentVersion)) return;
-
-    const exeAsset = latestElRelease.assets?.find((asset) =>
-      asset.name.toLowerCase().endsWith('.exe')
-    );
-
-    if (!exeAsset) return;
-
-    const tempInstallerPath = path.join(app.getPath('temp'), exeAsset.name);
-    await downloadFile(exeAsset.browser_download_url, tempInstallerPath);
-
-    const { response: buttonIndex } = await dialog.showMessageBox({
-      type: 'info',
-      title: 'Pembaruan Tersedia',
-      message: `Aumo Finance versi ${latestTag} sudah siap dipasang.`,
-      detail: `Versi saat ini: v${currentVersion}.EL\nAplikasi akan menutup dan memasang pembaruan secara otomatis.`,
-      buttons: ['Install & Restart Sekarang', 'Nanti Saja'],
-      defaultId: 0,
-      cancelId: 1,
-    });
-
-    if (buttonIndex === 0) {
-      spawn(tempInstallerPath, ['/S'], {
-        detached: true,
-        stdio: 'ignore',
-      }).unref();
-
-      app.quit();
-    }
-  } catch (err) {
-    console.error('[Updater] Background update check failed:', err.message);
-  }
-}
-
-// --- Main Window ---
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
+    minWidth: 960,
+    minHeight: 600,
+    frame: false,
+    titleBarStyle: 'hidden',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -153,6 +82,14 @@ function createWindow() {
       nodeIntegration: false,
       partition: PARTITION_NAME,
     },
+  });
+
+  mainWindow.on('maximize', () => {
+    mainWindow.webContents.send('window:maximized-change', true);
+  });
+
+  mainWindow.on('unmaximize', () => {
+    mainWindow.webContents.send('window:maximized-change', false);
   });
 
   if (isDev) {
@@ -163,23 +100,51 @@ function createWindow() {
   }
 }
 
+function registerAppProtocolHandler() {
+  protocol.handle('app', async (request) => {
+    const url = new URL(request.url);
+    let relativePath = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+
+    if (!relativePath) {
+      relativePath = 'index.html';
+    }
+
+    const candidatePath = path.resolve(DIST_DIR, relativePath);
+    const isInsideDist =
+      candidatePath.startsWith(DIST_DIR + path.sep) || candidatePath === DIST_DIR;
+
+    let targetPath =
+      isInsideDist && fs.existsSync(candidatePath)
+        ? candidatePath
+        : path.join(DIST_DIR, 'index.html');
+
+    if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
+      targetPath = path.join(targetPath, 'index.html');
+    }
+
+    if (!fs.existsSync(targetPath)) {
+      return net.fetch(pathToFileURL(path.join(DIST_DIR, 'index.html')).toString());
+    }
+
+    const ext = path.extname(targetPath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const data = await fs.promises.readFile(targetPath);
+
+    return new Response(data, {
+      status: 200,
+      headers: { 'Content-Type': contentType },
+    });
+  });
+}
+
 app.whenReady().then(() => {
   const customSession = session.fromPartition(PARTITION_NAME);
 
-  // Tangani protokol 'app://' ke folder hasil build '../dist'
   if (!isDev) {
-    protocol.handle('app', (request) => {
-      const url = new URL(request.url);
-      let relativePath = decodeURIComponent(url.pathname);
-
-      if (relativePath === '/' || relativePath === '') {
-        relativePath = '/index.html';
-      }
-
-      const filePath = path.join(__dirname, '../dist', relativePath);
-      return net.fetch(pathToFileURL(filePath).toString());
-    });
+    registerAppProtocolHandler();
   }
+
+  registerWindowIpcHandlers();
 
   // Izinkan cookie lintas-domain dari backend (HTTPS) agar tidak diblokir kebijakan SameSite
   customSession.webRequest.onHeadersReceived((details, callback) => {
@@ -205,12 +170,15 @@ app.whenReady().then(() => {
 
   // Cek update 5 detik setelah startup, lalu ulangi setiap 4 jam di background
   setTimeout(() => {
-    checkForUpdatesInBackground();
+    checkForUpdatesInBackground({ isDev });
   }, 5000);
 
-  setInterval(() => {
-    checkForUpdatesInBackground();
-  }, 4 * 60 * 60 * 1000);
+  setInterval(
+    () => {
+      checkForUpdatesInBackground({ isDev });
+    },
+    4 * 60 * 60 * 1000
+  );
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
