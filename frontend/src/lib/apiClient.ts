@@ -32,12 +32,38 @@ export const getApiBaseUrl = getBackendTarget;
 
 let isRedirecting = false;
 
+const AUTH_EXEMPT_PATHS = new Set([
+  "/auth/login",
+  "/auth/google-login",
+  "/auth/me",
+]);
+
+function normalizeRequestPath(requestUrl: string): string {
+  const withoutQuery = requestUrl.split("?")[0]?.split("#")[0] || "";
+  return withoutQuery.replace(/^\/api\/v1(?=\/|$)/, "") || "/";
+}
+
+function isAuthExemptEndpoint(requestUrl: string, method: string): boolean {
+  const normalizedPath = normalizeRequestPath(requestUrl);
+  if (!AUTH_EXEMPT_PATHS.has(normalizedPath)) {
+    return false;
+  }
+  if (
+    normalizedPath === "/auth/login" ||
+    normalizedPath === "/auth/google-login"
+  ) {
+    return method.toUpperCase() === "POST";
+  }
+  return true;
+}
+
 const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
   const requestUrl = typeof args === "string" ? args : args.url;
+  const method = typeof args === "string" ? "GET" : args.method || "GET";
 
   if (!requestUrl || !requestUrl.startsWith("/")) {
     throw new Error(
@@ -62,7 +88,6 @@ const baseQueryWithReauth: BaseQueryFn<
   const result = await dynamicBaseQuery(args, api, extraOptions);
 
   if (result.error) {
-    const method = typeof args === "string" ? "GET" : args.method || "GET";
     console.warn(
       `⚠ [RTK Query ${result.error.status}]: ${method} ${requestUrl}`,
       result.error,
@@ -72,7 +97,8 @@ const baseQueryWithReauth: BaseQueryFn<
   if (
     result.error?.status === 401 &&
     typeof window !== "undefined" &&
-    !isRedirecting
+    !isRedirecting &&
+    !isAuthExemptEndpoint(requestUrl, method)
   ) {
     const isFileProtocol = window.location.protocol === "file:";
     const currentPath = isFileProtocol

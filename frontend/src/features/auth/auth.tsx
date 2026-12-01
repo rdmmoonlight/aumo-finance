@@ -1,17 +1,15 @@
 "use client";
 
+import { useSearchParams } from "@/lib/router-compat";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useGoogleLogin } from "@react-oauth/google";
-import { useSearchParams } from "@/lib/router-compat";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { useDispatch } from "react-redux";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { baseApi } from "@/lib/apiClient";
 import { store } from "@/lib/store";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
 import { authApi } from "./api/authApi";
@@ -25,6 +23,15 @@ import type {
 // Disuntikkan saat build oleh Rsbuild (variabel berawalan PUBLIC_).
 export const GOOGLE_CLIENT_ID: string =
   import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || "";
+
+interface AuthErrorPayload {
+  status?: number | string;
+  data?: {
+    message?: string;
+    title?: string;
+    lockoutEnd?: string;
+  };
+}
 
 export function GoogleIcon(
   props: React.ComponentProps<"svg">,
@@ -103,7 +110,6 @@ function AuthFormInner({
   onSuccess,
 }: AuthPageProps): React.JSX.Element {
   const searchParams = useSearchParams();
-  const dispatch = useDispatch();
 
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [showPass, setShowPass] = useState(false);
@@ -147,7 +153,12 @@ function AuthFormInner({
             subscribe: false,
           }),
         );
-        if (isMounted && "data" in result && result.data?.success) {
+        if (
+          isMounted &&
+          !result.isError &&
+          !result.error &&
+          result.data?.success
+        ) {
           if (onSuccessRef.current) {
             onSuccessRef.current();
           } else {
@@ -198,7 +209,6 @@ function AuthFormInner({
     setApiErr("");
     setIsPending(true);
     try {
-      dispatch(baseApi.util.resetApiState());
       const result = await store.dispatch(
         authApi.endpoints.login.initiate({
           email: values.email,
@@ -207,8 +217,9 @@ function AuthFormInner({
           isMobileClient: false,
         }),
       );
-      if ("error" in result) {
-        const errorData = result.error as any;
+
+      if (result.isError || result.error || !result.data?.success) {
+        const errorData = result.error as AuthErrorPayload | undefined;
         const status = errorData?.status;
         let msg =
           errorData?.data?.message ||
@@ -216,6 +227,7 @@ function AuthFormInner({
           (status === "FETCH_ERROR"
             ? "Gagal terhubung ke server backend."
             : "Email atau password salah.");
+
         if (mode === "login") {
           if (status === 429) {
             throttle.lockNow();
@@ -232,7 +244,10 @@ function AuthFormInner({
         setApiErr(msg);
         return;
       }
-      if (mode === "login") throttle.registerSuccess();
+
+      if (mode === "login") {
+        throttle.registerSuccess();
+      }
       if (values.keepMe) {
         localStorage.setItem("aumo_saved_email", values.email);
       } else {
@@ -255,18 +270,19 @@ function AuthFormInner({
     setApiErr("");
     setIsPending(true);
     try {
-      dispatch(baseApi.util.resetApiState());
       const result = await store.dispatch(
         authApi.endpoints.googleLogin.initiate({
           idToken,
           isMobileClient: false,
         }),
       );
-      if ("error" in result) {
-        const errorData = result.error as any;
+
+      if (result.isError || result.error || !result.data?.success) {
+        const errorData = result.error as AuthErrorPayload | undefined;
         setApiErr(errorData?.data?.message || "Gagal verifikasi Google.");
         return;
       }
+
       if (onSuccess) {
         onSuccess();
       } else {
