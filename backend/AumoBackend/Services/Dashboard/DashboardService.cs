@@ -7,7 +7,7 @@ using AumoBackend.DTOs;
 using AumoBackend.Helpers;
 using Microsoft.EntityFrameworkCore;
 
-public class DashboardService : IDashboardService
+public partial class DashboardService : IDashboardService
 {
     private readonly AppDbContext? db;
 
@@ -50,113 +50,10 @@ public class DashboardService : IDashboardService
             .Select(l => new { l.AccountId, l.Debit, l.Credit })
             .ToListAsync();
 
-        // 1. Kas & Bank
-        var cashBankAccounts = await this.db.ChartOfAccounts
-            .Where(a => a.UserId == userId && a.IsActive && a.Role == "CashAndEquivalents")
-            .OrderBy(a => a.ReferenceNumber)
-            .Select(a => new { a.Id, a.ReferenceNumber, a.AccountName })
-            .ToListAsync();
-
-        var monthlyCashBreakdown = cashBankAccounts.Select(a =>
-        {
-            var bal = monthlyLines.Where(l => l.AccountId == a.Id).Sum(l => l.Debit - l.Credit);
-            bool isBank = a.AccountName.Contains("Bank", StringComparison.OrdinalIgnoreCase) || a.AccountName.Contains("Rekening", StringComparison.OrdinalIgnoreCase);
-            return new CashAccountItemDto { AccountId = a.Id.ToString(CultureInfo.InvariantCulture), ReferenceNumber = a.ReferenceNumber.ToString(CultureInfo.InvariantCulture), AccountName = a.AccountName, Balance = bal, IsBank = isBank };
-        }).ToList();
-
-        var annualCashBreakdown = cashBankAccounts.Select(a =>
-        {
-            var bal = annualLines.Where(l => l.AccountId == a.Id).Sum(l => l.Debit - l.Credit);
-            bool isBank = a.AccountName.Contains("Bank", StringComparison.OrdinalIgnoreCase) || a.AccountName.Contains("Rekening", StringComparison.OrdinalIgnoreCase);
-            return new CashAccountItemDto { AccountId = a.Id.ToString(CultureInfo.InvariantCulture), ReferenceNumber = a.ReferenceNumber.ToString(CultureInfo.InvariantCulture), AccountName = a.AccountName, Balance = bal, IsBank = isBank };
-        }).ToList();
-
-        var cumulativeCashBreakdown = cashBankAccounts.Select(a =>
-        {
-            var bal = cumulativeLines.Where(l => l.AccountId == a.Id).Sum(l => l.Debit - l.Credit);
-            bool isBank = a.AccountName.Contains("Bank", StringComparison.OrdinalIgnoreCase) || a.AccountName.Contains("Rekening", StringComparison.OrdinalIgnoreCase);
-            return new CashAccountItemDto { AccountId = a.Id.ToString(CultureInfo.InvariantCulture), ReferenceNumber = a.ReferenceNumber.ToString(CultureInfo.InvariantCulture), AccountName = a.AccountName, Balance = bal, IsBank = isBank };
-        }).ToList();
-
-        var totalCashOnHandMonthly = monthlyCashBreakdown.Where(x => !x.IsBank).Sum(x => x.Balance);
-        var totalBankBalanceMonthly = monthlyCashBreakdown.Where(x => x.IsBank).Sum(x => x.Balance);
-        var totalAssetsMonthly = monthlyCashBreakdown.Sum(x => x.Balance);
-
-        var totalCashOnHandAnnual = annualCashBreakdown.Where(x => !x.IsBank).Sum(x => x.Balance);
-        var totalBankBalanceAnnual = annualCashBreakdown.Where(x => x.IsBank).Sum(x => x.Balance);
-        var totalAssetsAnnual = annualCashBreakdown.Sum(x => x.Balance);
-
-        var totalCashOnHand = isAnnual ? totalCashOnHandAnnual : totalCashOnHandMonthly;
-        var totalBankBalance = isAnnual ? totalBankBalanceAnnual : totalBankBalanceMonthly;
-        var totalAssets = isAnnual ? totalAssetsAnnual : totalAssetsMonthly;
-
-        // 2. Pendapatan & Beban
-        var incomeTypes = new[] { "OperatingIncome", "Income", "Revenue" };
-        var incomeIds = await this.db.ChartOfAccounts.Where(a => a.UserId == userId && a.IsActive && incomeTypes.Contains(a.Type)).Select(a => a.Id).ToListAsync();
-        var totalIncome = periodLines.Where(l => incomeIds.Contains(l.AccountId)).Sum(l => l.Credit - l.Debit);
-
-        var expenseTypes = new[] { "OperatingExpenses", "Expense", "Expenses" };
-        var expenseAccountsMeta = await this.db.ChartOfAccounts
-            .Where(a => a.UserId == userId && a.IsActive && expenseTypes.Contains(a.Type))
-            .OrderBy(a => a.ReferenceNumber)
-            .Select(a => new { a.Id, a.ReferenceNumber, a.AccountName })
-            .ToListAsync();
-
-        var expenseBreakdown = expenseAccountsMeta
-            .Select(a => new ExpenseAccountItemDto
-            {
-                AccountId = a.Id.ToString(CultureInfo.InvariantCulture),
-                ReferenceNumber = a.ReferenceNumber.ToString(CultureInfo.InvariantCulture),
-                AccountName = a.AccountName,
-                Balance = periodLines.Where(l => l.AccountId == a.Id).Sum(l => l.Debit - l.Credit),
-            })
-            .Where(a => a.Balance != 0)
-            .ToList();
-
-        var totalExpense = expenseBreakdown.Where(x => x.Balance > 0).Sum(x => x.Balance);
-        var netIncome = totalIncome - totalExpense;
-
-        // 3. Liabilities & Equity
-        var liabilityTypes = new[] { "Liabilities", "Liability" };
-        var liabilityIds = await this.db.ChartOfAccounts.Where(a => a.UserId == userId && a.IsActive && liabilityTypes.Contains(a.Type)).Select(a => a.Id).ToListAsync();
-
-        var totalLiabilitiesMonthly = monthlyLines.Where(l => liabilityIds.Contains(l.AccountId)).Sum(l => l.Credit - l.Debit);
-        var totalLiabilitiesAnnual = annualLines.Where(l => liabilityIds.Contains(l.AccountId)).Sum(l => l.Credit - l.Debit);
-        var totalLiabilities = isAnnual ? totalLiabilitiesAnnual : totalLiabilitiesMonthly;
-        var totalLiabilitiesCumulative = cumulativeLines.Where(l => liabilityIds.Contains(l.AccountId)).Sum(l => l.Credit - l.Debit);
-
-        var equityIds = await this.db.ChartOfAccounts.Where(a => a.UserId == userId && a.IsActive && a.Type == "Equity").Select(a => a.Id).ToListAsync();
-        var totalEquity = cumulativeLines.Where(l => equityIds.Contains(l.AccountId)).Sum(l => l.Credit - l.Debit);
-
-        // 4. Chart Trend Data
-        var trendData = isAnnual
-            ? Enumerable.Range(1, 12).Select(m =>
-            {
-                var monthLines = periodLines.Where(l => l.EntryDate.Month == m);
-                var rev = monthLines.Where(l => incomeIds.Contains(l.AccountId)).Sum(l => l.Credit - l.Debit);
-                var exp = monthLines.Where(l => expenseAccountsMeta.Select(e => e.Id).Contains(l.AccountId)).Sum(l => l.Debit - l.Credit);
-                return new ChartTrendItemDto
-                {
-                    Label = new DateTime(2000, m, 1).ToString("MMM", CultureInfo.InvariantCulture),
-                    Revenue = rev,
-                    Expense = exp,
-                    Net = rev - exp,
-                };
-            }).ToList()
-            : periodLines.GroupBy(l => l.EntryDate.Date).OrderBy(g => g.Key).Select(g =>
-            {
-                var rev = g.Where(l => incomeIds.Contains(l.AccountId)).Sum(l => l.Credit - l.Debit);
-                var exp = g.Where(l => expenseAccountsMeta.Select(e => e.Id).Contains(l.AccountId)).Sum(l => l.Debit - l.Credit);
-                return new ChartTrendItemDto
-                {
-                    Label = g.Key.ToString("dd MMM", CultureInfo.InvariantCulture),
-                    Revenue = rev,
-                    Expense = exp,
-                    Net = rev - exp,
-                };
-            }).ToList();
-
-        var activeCashBreakdown = isAnnual ? annualCashBreakdown : monthlyCashBreakdown;
+        var cashSummary = await this.BuildCashBankSummaryAsync(userId, isAnnual, monthlyLines, annualLines, cumulativeLines);
+        var pnlSummary = await this.BuildIncomeExpenseSummaryAsync(userId, periodLines);
+        var positionSummary = await this.BuildLiabilitiesEquitySummaryAsync(userId, isAnnual, monthlyLines, annualLines, cumulativeLines);
+        var trendData = BuildChartTrend(isAnnual, periodLines, pnlSummary.IncomeIds, pnlSummary.ExpenseAccountIds);
 
         return new DashboardDataDto
         {
@@ -165,38 +62,38 @@ public class DashboardService : IDashboardService
             SelectedPeriodName = displayPeriodName,
             IsPeriodClosed = activePeriod?.IsClosed ?? false,
 
-            TotalAssets = totalAssets,
-            TotalCashOnHand = totalCashOnHand,
-            TotalBankBalance = totalBankBalance,
-            TotalLiabilities = totalLiabilities,
+            TotalAssets = cashSummary.TotalAssets,
+            TotalCashOnHand = cashSummary.TotalCashOnHand,
+            TotalBankBalance = cashSummary.TotalBankBalance,
+            TotalLiabilities = positionSummary.TotalLiabilities,
 
-            TotalAssetsMonthly = totalAssetsMonthly,
-            TotalAssetsAnnual = totalAssetsAnnual,
-            TotalCashOnHandMonthly = totalCashOnHandMonthly,
-            TotalCashOnHandAnnual = totalCashOnHandAnnual,
-            TotalBankBalanceMonthly = totalBankBalanceMonthly,
-            TotalBankBalanceAnnual = totalBankBalanceAnnual,
-            TotalLiabilitiesMonthly = totalLiabilitiesMonthly,
-            TotalLiabilitiesAnnual = totalLiabilitiesAnnual,
+            TotalAssetsMonthly = cashSummary.TotalAssetsMonthly,
+            TotalAssetsAnnual = cashSummary.TotalAssetsAnnual,
+            TotalCashOnHandMonthly = cashSummary.TotalCashOnHandMonthly,
+            TotalCashOnHandAnnual = cashSummary.TotalCashOnHandAnnual,
+            TotalBankBalanceMonthly = cashSummary.TotalBankBalanceMonthly,
+            TotalBankBalanceAnnual = cashSummary.TotalBankBalanceAnnual,
+            TotalLiabilitiesMonthly = positionSummary.TotalLiabilitiesMonthly,
+            TotalLiabilitiesAnnual = positionSummary.TotalLiabilitiesAnnual,
 
-            TotalAssetsCumulative = cumulativeCashBreakdown.Sum(x => x.Balance),
-            TotalCashOnHandCumulative = cumulativeCashBreakdown.Where(x => !x.IsBank).Sum(x => x.Balance),
-            TotalBankBalanceCumulative = cumulativeCashBreakdown.Where(x => x.IsBank).Sum(x => x.Balance),
-            TotalLiabilitiesCumulative = totalLiabilitiesCumulative,
+            TotalAssetsCumulative = cashSummary.TotalAssetsCumulative,
+            TotalCashOnHandCumulative = cashSummary.TotalCashOnHandCumulative,
+            TotalBankBalanceCumulative = cashSummary.TotalBankBalanceCumulative,
+            TotalLiabilitiesCumulative = positionSummary.TotalLiabilitiesCumulative,
 
-            TotalEquity = totalEquity,
-            TotalRevenue = totalIncome,
-            TotalExpenses = totalExpense,
-            NetIncome = netIncome,
+            TotalEquity = positionSummary.TotalEquity,
+            TotalRevenue = pnlSummary.TotalRevenue,
+            TotalExpenses = pnlSummary.TotalExpenses,
+            NetIncome = pnlSummary.NetIncome,
 
-            CashAccounts = activeCashBreakdown.Where(x => !x.IsBank).ToList(),
-            BankAccounts = activeCashBreakdown.Where(x => x.IsBank).ToList(),
-            CashAccountsMonthly = monthlyCashBreakdown.Where(x => !x.IsBank).ToList(),
-            BankAccountsMonthly = monthlyCashBreakdown.Where(x => x.IsBank).ToList(),
-            CashAccountsAnnual = annualCashBreakdown.Where(x => !x.IsBank).ToList(),
-            BankAccountsAnnual = annualCashBreakdown.Where(x => x.IsBank).ToList(),
+            CashAccounts = cashSummary.ActiveCashBreakdown.Where(x => !x.IsBank).ToList(),
+            BankAccounts = cashSummary.ActiveCashBreakdown.Where(x => x.IsBank).ToList(),
+            CashAccountsMonthly = cashSummary.MonthlyCashBreakdown.Where(x => !x.IsBank).ToList(),
+            BankAccountsMonthly = cashSummary.MonthlyCashBreakdown.Where(x => x.IsBank).ToList(),
+            CashAccountsAnnual = cashSummary.AnnualCashBreakdown.Where(x => !x.IsBank).ToList(),
+            BankAccountsAnnual = cashSummary.AnnualCashBreakdown.Where(x => x.IsBank).ToList(),
 
-            ExpenseAccountsList = expenseBreakdown,
+            ExpenseAccountsList = pnlSummary.ExpenseBreakdown,
             ChartTrend = trendData,
             RecentEntries = new List<AumoBackend.DTOs.RecentActivityDto>(),
         };

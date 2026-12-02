@@ -3,7 +3,6 @@ namespace AumoBackend.Services.Reports.Journals;
 using AumoBackend.Domain;
 using AumoBackend.DTOs.Reports;
 using AumoBackend.Helpers;
-using AumoBackend.Models;
 using AumoBackend.Services.JournalEntry;
 using Microsoft.EntityFrameworkCore;
 
