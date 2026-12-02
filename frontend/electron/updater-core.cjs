@@ -1,5 +1,4 @@
 const { net, BrowserWindow, app } = require('electron');
-const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 
@@ -82,13 +81,16 @@ async function downloadFile(url, destPath) {
   const fileStream = fs.createWriteStream(destPath);
   try {
     const reader = response.body.getReader();
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!fileStream.write(Buffer.from(value))) {
-        await new Promise((resolve) => fileStream.once('drain', resolve));
-      }
-    }
+    const pump = () =>
+      reader.read().then(({ done, value }) => {
+        if (done) return;
+        if (!fileStream.write(Buffer.from(value))) {
+          return new Promise((resolve) => fileStream.once('drain', resolve)).then(pump);
+        }
+        return pump();
+      });
+
+    await pump();
     await new Promise((resolve, reject) => {
       fileStream.end((err) => (err ? reject(err) : resolve()));
     });

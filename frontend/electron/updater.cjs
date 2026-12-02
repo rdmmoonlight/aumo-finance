@@ -6,7 +6,7 @@ const {
   pickInstallerAsset,
   downloadFile,
   launchInstallerAndRestart,
-} = require('./updater-core');
+} = require('./updater-core.cjs');
 
 let isCheckingUpdate = false;
 
