@@ -2,7 +2,7 @@
 
 import { AppFooter } from '@/components/app-footer';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
-import { AppTopBar } from '@/components/app-topbar';
+import { AppTopBar } from '#/components/topbar/app-topbar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { authApi } from '@/features/auth/api/authApi';
