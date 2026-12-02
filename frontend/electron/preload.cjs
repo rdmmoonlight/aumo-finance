@@ -12,3 +12,7 @@ contextBridge.exposeInMainWorld('electronWindow', {
     return () => ipcRenderer.removeListener('window:maximized-change', subscription);
   },
 });
+
+contextBridge.exposeInMainWorld('electronUpdater', {
+  checkForUpdates: () => ipcRenderer.invoke('updater:check-manual'),
+});

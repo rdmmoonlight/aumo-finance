@@ -1,14 +1,17 @@
 /// <reference types="vite/client" />
 
-interface ImportMetaEnv {
-  readonly PUBLIC_BACKEND_URL: string;
+export type UpdaterCheckStatus =
+  'skipped' | 'busy' | 'up-to-date' | 'installing' | 'postponed' | 'error';
+
+export interface UpdaterCheckResult {
+  status: UpdaterCheckStatus;
+  message?: string;
+  currentVersion?: string;
+  latestVersion?: string;
+  version?: string;
 }
 
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-}
-
-interface ElectronWindowAPI {
+export interface ElectronWindowAPI {
   minimize: () => void;
   toggleMaximize: () => void;
   close: () => void;
@@ -16,6 +19,21 @@ interface ElectronWindowAPI {
   onMaximizedChange: (callback: (isMaximized: boolean) => void) => () => void;
 }
 
-interface Window {
-  electronWindow?: ElectronWindowAPI;
+export interface ElectronUpdaterAPI {
+  checkForUpdates: () => Promise<UpdaterCheckResult>;
+}
+
+declare global {
+  interface ImportMetaEnv {
+    readonly PUBLIC_BACKEND_URL: string;
+  }
+
+  interface ImportMeta {
+    readonly env: ImportMetaEnv;
+  }
+
+  interface Window {
+    electronWindow?: ElectronWindowAPI;
+    electronUpdater?: ElectronUpdaterAPI;
+  }
 }

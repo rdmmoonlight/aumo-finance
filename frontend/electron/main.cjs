@@ -14,8 +14,7 @@ const PRELOAD_PATH = path.join(__dirname, 'preload.cjs');
 const isDev = !app.isPackaged;
 // Aktifkan DevTools otomatis di build produksi: set AUMO_DEBUG=1 atau jalankan dengan --debug.
 // DevTools juga selalu bisa dibuka dengan F12 atau Ctrl+Shift+I.
-const AUTO_DEVTOOLS =
-  isDev || process.env.AUMO_DEBUG === '1' || process.argv.includes('--debug');
+const AUTO_DEVTOOLS = isDev || process.env.AUMO_DEBUG === '1' || process.argv.includes('--debug');
 
 // 1. Daftarkan custom scheme 'app' sebelum app ready
 registerAppScheme();
@@ -46,9 +45,7 @@ function configureSessionHeaders(customSession) {
       }
     }
 
-    const setCookieKey = Object.keys(responseHeaders).find(
-      (k) => k.toLowerCase() === 'set-cookie'
-    );
+    const setCookieKey = Object.keys(responseHeaders).find((k) => k.toLowerCase() === 'set-cookie');
 
     if (setCookieKey && Array.isArray(responseHeaders[setCookieKey])) {
       responseHeaders[setCookieKey] = responseHeaders[setCookieKey].map((cookie) => {
@@ -94,6 +91,7 @@ app.whenReady().then(async () => {
     await registerAppProtocolHandler(customSession, log);
   }
 
+  registerUpdaterIpc();
   registerWindowIpcHandlers();
   configureSessionHeaders(customSession);
   openMainWindow();

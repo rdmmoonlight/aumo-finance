@@ -1,10 +1,12 @@
-const { app, net, dialog, BrowserWindow } = require('electron');
+const { app, net, dialog, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 
 const GITHUB_OWNER = 'rdmmoonlight';
 const GITHUB_REPO = 'aumo-finance';
+
+let isCheckingUpdate = false;
 
 function parseCalVer(versionStr) {
   const clean = String(versionStr || '')
@@ -28,69 +30,37 @@ function isNewerVersion(remoteStr, currentStr) {
   return false;
 }
 
-function downloadFile(url, destPath, redirectCount = 0) {
-  return new Promise((resolve, reject) => {
-    if (redirectCount > 5) {
-      reject(new Error('Too many redirects'));
-      return;
-    }
-
-    const request = net.request(url);
-    request.setHeader('User-Agent', 'AumoFinance-Desktop-Updater');
-
-    request.on('response', (response) => {
-      if (
-        response.statusCode >= 300 &&
-        response.statusCode < 400 &&
-        response.headers.location
-      ) {
-        request.abort();
-        downloadFile(response.headers.location, destPath, redirectCount + 1)
-          .then(resolve)
-          .catch(reject);
-        return;
-      }
-
-      if (response.statusCode !== 200) {
-        reject(new Error(`HTTP ${response.statusCode}`));
-        return;
-      }
-
-      const fileStream = fs.createWriteStream(destPath);
-      let settled = false;
-
-      const fail = (err) => {
-        if (settled) return;
-        settled = true;
-        fileStream.destroy();
-        fs.unlink(destPath, () => {});
-        reject(err);
-      };
-
-      response.on('data', (chunk) => {
-        if (!fileStream.write(chunk)) {
-          response.pause();
-          fileStream.once('drain', () => response.resume());
-        }
-      });
-
-      response.on('end', () => {
-        if (settled) return;
-        fileStream.end();
-      });
-
-      response.on('error', fail);
-      fileStream.on('error', fail);
-      fileStream.on('finish', () => {
-        if (settled) return;
-        settled = true;
-        resolve(destPath);
-      });
-    });
-
-    request.on('error', reject);
-    request.end();
+async function downloadFile(url, destPath) {
+  const response = await net.fetch(url, {
+    redirect: 'follow',
+    headers: {
+      'User-Agent': 'AumoFinance-Desktop-Updater',
+    },
   });
+
+  if (!response.ok || !response.body) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  const fileStream = fs.createWriteStream(destPath);
+  try {
+    const reader = response.body.getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!fileStream.write(Buffer.from(value))) {
+        await new Promise((resolve) => fileStream.once('drain', resolve));
+      }
+    }
+    await new Promise((resolve, reject) => {
+      fileStream.end((err) => (err ? reject(err) : resolve()));
+    });
+    return destPath;
+  } catch (err) {
+    fileStream.destroy();
+    fs.unlink(destPath, () => {});
+    throw err;
+  }
 }
 
 function pickInstallerAsset(assets = []) {
@@ -99,36 +69,71 @@ function pickInstallerAsset(assets = []) {
   );
   if (exeAssets.length === 0) return null;
 
-  return (
-    exeAssets.find((a) => /setup|installer/i.test(a.name)) ||
-    exeAssets[0]
-  );
+  return exeAssets.find((a) => /setup|installer/i.test(a.name)) || exeAssets[0];
 }
 
-function launchInstallerAndQuit(installerPath) {
-  const child = spawn(installerPath, ['/S'], {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true,
-  });
+function launchInstallerAndRestart(installerPath) {
+  const appExePath = process.execPath;
 
-  child.on('error', (err) => {
-    console.error('[Updater] Failed to launch installer:', err.message);
-  });
+  if (process.platform === 'win32') {
+    const psCommand = [
+      `Start-Process -FilePath "${installerPath.replace(/"/g, '""')}" -ArgumentList "/S" -PassThru -Wait`,
+      `Start-Sleep -Seconds 2`,
+      `Start-Process -FilePath "${appExePath.replace(/"/g, '""')}"`,
+    ].join('; ');
 
-  child.unref();
+    const child = spawn(
+      'powershell.exe',
+      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', psCommand],
+      {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+      }
+    );
 
-  // Beri jeda singkat agar child process installer ter-spawn sebelum app keluar
+    child.on('error', (err) => {
+      console.error('[Updater] Failed to launch installer/restarter:', err.message);
+    });
+
+    child.unref();
+  } else {
+    const child = spawn(installerPath, [], {
+      detached: true,
+      stdio: 'ignore',
+    });
+    child.on('error', (err) => {
+      console.error('[Updater] Failed to launch installer:', err.message);
+    });
+    child.unref();
+  }
+
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) {
+      win.destroy();
+    }
+  }
+
   setTimeout(() => {
     app.exit(0);
-  }, 500);
+  }, 400);
 }
 
-async function checkForUpdatesInBackground(options = {}) {
-  const { isDev = !app.isPackaged } = options;
-  if (isDev) return;
+async function checkForUpdates(options = {}) {
+  const { manual = false, isDev = !app.isPackaged } = options;
+
+  if (!manual && isDev) {
+    return { status: 'skipped', message: 'Mode pengembangan.' };
+  }
+
+  if (isCheckingUpdate) {
+    return { status: 'busy', message: 'Pengecekan pembaruan sedang berjalan.' };
+  }
+
+  isCheckingUpdate = true;
 
   try {
+    const currentVersion = app.getVersion();
     const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=30`;
     const response = await net.fetch(apiUrl, {
       headers: {
@@ -137,10 +142,14 @@ async function checkForUpdatesInBackground(options = {}) {
       },
     });
 
-    if (!response.ok) return;
+    if (!response.ok) {
+      throw new Error(`GitHub API error: HTTP ${response.status}`);
+    }
 
     const releases = await response.json();
-    if (!Array.isArray(releases)) return;
+    if (!Array.isArray(releases)) {
+      throw new Error('Format respons rilis tidak valid.');
+    }
 
     const latestElRelease = releases.find(
       (rel) =>
@@ -151,15 +160,21 @@ async function checkForUpdatesInBackground(options = {}) {
         rel.tag_name.endsWith('.EL')
     );
 
-    if (!latestElRelease) return;
+    const latestTag = latestElRelease?.tag_name;
 
-    const currentVersion = app.getVersion();
-    const latestTag = latestElRelease.tag_name;
-
-    if (!isNewerVersion(latestTag, currentVersion)) return;
+    if (!latestElRelease || !isNewerVersion(latestTag, currentVersion)) {
+      return {
+        status: 'up-to-date',
+        currentVersion,
+        latestVersion: latestTag || currentVersion,
+        message: `Aplikasi sudah menggunakan versi terbaru (v${currentVersion}.EL).`,
+      };
+    }
 
     const exeAsset = pickInstallerAsset(latestElRelease.assets);
-    if (!exeAsset || !exeAsset.browser_download_url) return;
+    if (!exeAsset || !exeAsset.browser_download_url) {
+      throw new Error(`Installer (.exe) tidak ditemukan pada rilis ${latestTag}.`);
+    }
 
     const safeFileName = path.basename(exeAsset.name);
     const tempInstallerPath = path.join(app.getPath('temp'), safeFileName);
@@ -171,7 +186,7 @@ async function checkForUpdatesInBackground(options = {}) {
       type: 'info',
       title: 'Pembaruan Tersedia',
       message: `Aumo Finance versi ${latestTag} sudah siap dipasang.`,
-      detail: `Versi saat ini: v${currentVersion}.EL\nAplikasi akan menutup dan memasang pembaruan secara otomatis.`,
+      detail: `Versi saat ini: v${currentVersion}.EL\nAplikasi akan menutup, memasang pembaruan, lalu membuka kembali secara otomatis.`,
       buttons: ['Install, Lalu Restart Sekarang', 'Nanti Saja'],
       defaultId: 0,
       cancelId: 1,
@@ -182,13 +197,43 @@ async function checkForUpdatesInBackground(options = {}) {
       : await dialog.showMessageBox(dialogOptions);
 
     if (buttonIndex === 0) {
-      launchInstallerAndQuit(tempInstallerPath);
+      launchInstallerAndRestart(tempInstallerPath);
+      return {
+        status: 'installing',
+        version: latestTag,
+        message: `Memasang pembaruan ${latestTag}...`,
+      };
     }
+
+    return {
+      status: 'postponed',
+      version: latestTag,
+      message: `Pembaruan ${latestTag} ditunda.`,
+    };
   } catch (err) {
-    console.error('[Updater] Background update check failed:', err.message);
+    console.error('[Updater] Update check failed:', err.message);
+    return {
+      status: 'error',
+      message: err.message || 'Gagal memeriksa pembaruan.',
+    };
+  } finally {
+    isCheckingUpdate = false;
   }
 }
 
+function checkForUpdatesInBackground(options = {}) {
+  return checkForUpdates({ ...options, manual: false });
+}
+
+function registerUpdaterIpc() {
+  ipcMain.removeHandler('updater:check-manual');
+  ipcMain.handle('updater:check-manual', async () => {
+    return checkForUpdates({ manual: true });
+  });
+}
+
 module.exports = {
+  checkForUpdates,
   checkForUpdatesInBackground,
+  registerUpdaterIpc,
 };

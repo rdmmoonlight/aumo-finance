@@ -10,7 +10,7 @@ export function AppFooter() {
         </p>
 
         {/* Link Navigasi About & API Reference */}
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground my-0.5">
+        <div className="flex items-center gap-3 text-label-small text-muted-foreground my-0.5">
           <Link
             to="/about"
             className="hover:text-foreground transition-colors underline-offset-4 hover:underline"
@@ -29,7 +29,7 @@ export function AppFooter() {
         </div>
 
         {/* Label kecil (11px) */}
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-label-small text-muted-foreground">
           by <span className="font-medium text-foreground">rdmmoonlight</span>
         </p>
       </div>
