@@ -103,13 +103,19 @@ async function downloadFile(url, destPath) {
 }
 
 function launchInstallerAndRestart(installerPath) {
-  const appExePath = process.execPath;
+  const installDir = path.dirname(process.execPath);
+  const exeName = path.basename(process.execPath);
+  const targetExePath = path.join(installDir, exeName);
 
   if (process.platform === 'win32') {
+    const escapedInstaller = installerPath.replace(/"/g, '""');
+    const escapedTargetExe = targetExePath.replace(/"/g, '""');
+
     const psCommand = [
-      `Start-Process -FilePath "${installerPath.replace(/"/g, '""')}" -ArgumentList "/S" -PassThru -Wait`,
-      `Start-Sleep -Seconds 2`,
-      `Start-Process -FilePath "${appExePath.replace(/"/g, '""')}"`,
+      `$p = Start-Process -FilePath "${escapedInstaller}" -ArgumentList "/S" -PassThru`,
+      `if ($null -ne $p) { $p.WaitForExit() }`,
+      `Start-Sleep -Milliseconds 1500`,
+      `if (Test-Path "${escapedTargetExe}") { Start-Process -FilePath "${escapedTargetExe}" }`,
     ].join('; ');
 
     const child = spawn(
@@ -145,8 +151,8 @@ function launchInstallerAndRestart(installerPath) {
   }
 
   setTimeout(() => {
-    app.exit(0);
-  }, 400);
+    app.quit();
+  }, 300);
 }
 
 module.exports = {
