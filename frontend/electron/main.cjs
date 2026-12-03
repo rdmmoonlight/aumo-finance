@@ -2,7 +2,11 @@ const path = require('path');
 const { app, BrowserWindow, session } = require('electron');
 const { createLogger, escapeHtml } = require('./logger.cjs');
 const { registerAppScheme, registerAppProtocolHandler } = require('./protocol.cjs');
-const { checkForUpdatesInBackground, registerUpdaterIpc } = require('./updater.cjs');
+const {
+  checkForUpdatesInBackground,
+  registerUpdaterIpc,
+  registerAppReleaseIpc,
+} = require('./updater.cjs');
 const { registerWindowIpcHandlers, createMainWindow } = require('./window.cjs');
 
 const PARTITION_NAME = 'persist:aumo-finance';
@@ -12,14 +16,10 @@ const API_ORIGIN = 'https://aumo.onrender.com';
 const APP_ORIGIN = 'app://aumo-finance';
 const PRELOAD_PATH = path.join(__dirname, 'preload.cjs');
 const isDev = !app.isPackaged;
-// Aktifkan DevTools otomatis di build produksi: set AUMO_DEBUG=1 atau jalankan dengan --debug.
-// DevTools juga selalu bisa dibuka dengan F12 atau Ctrl+Shift+I.
 const AUTO_DEVTOOLS = isDev || process.env.AUMO_DEBUG === '1' || process.argv.includes('--debug');
 
-// 1. Daftarkan custom scheme 'app' sebelum app ready
 registerAppScheme();
 
-// Pastikan folder penyimpanan userData (cookie, localStorage, cache) konsisten
 const userDataDir = path.join(app.getPath('appData'), 'AumoFinance');
 app.setPath('userData', userDataDir);
 
@@ -29,7 +29,6 @@ process.on('uncaughtException', (err) => log('error', '[uncaughtException]', err
 process.on('unhandledRejection', (reason) => log('error', '[unhandledRejection]', reason));
 
 function configureSessionHeaders(customSession) {
-  // Izinkan cookie lintas-domain dari backend (HTTPS) & lengkapi header CORS jika belum ada
   customSession.webRequest.onHeadersReceived((details, callback) => {
     const responseHeaders = { ...details.responseHeaders };
 
@@ -87,16 +86,15 @@ app.whenReady().then(async () => {
   const customSession = session.fromPartition(PARTITION_NAME);
 
   if (!isDev) {
-    // Harus selesai sebelum window dibuat, dan terdaftar di session partisi
     await registerAppProtocolHandler(customSession, log);
   }
 
   registerUpdaterIpc();
+  registerAppReleaseIpc();
   registerWindowIpcHandlers();
   configureSessionHeaders(customSession);
   openMainWindow();
 
-  // Cek update 5 detik setelah startup, lalu ulangi setiap 4 jam di background
   setTimeout(() => {
     checkForUpdatesInBackground({ isDev });
   }, 5000);
