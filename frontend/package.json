@@ -1,6 +1,6 @@
 {
   "name": "aumo-web",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -47,8 +47,8 @@
     }
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.9.1",
     "@fluentui/react-components": "^9.50.0",
+    "@hookform/resolvers": "^5.9.1",
     "@react-oauth/google": "^0.12.1",
     "@reduxjs/toolkit": "^2.12.0",
     "class-variance-authority": "^0.7.1",
