@@ -5,6 +5,7 @@ import type { UpdateNotice } from './titlebar-types';
 export function useElectronTitlebar() {
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
   const [updateNotice, setUpdateNotice] = useState<UpdateNotice>(null);
 
@@ -55,7 +56,11 @@ export function useElectronTitlebar() {
 
   const openAbout = () => {
     setIsMenuOpen(false);
-    navigate('/features/about/about-page');
+    setIsAboutOpen(true);
+  };
+
+  const closeAbout = () => {
+    setIsAboutOpen(false);
   };
 
   const minimizeWindow = () => windowApi?.minimize();
@@ -107,6 +112,7 @@ export function useElectronTitlebar() {
     canCheckUpdate: Boolean(updaterApi?.checkForUpdates),
     isMaximized,
     isMenuOpen,
+    isAboutOpen,
     isCheckingUpdate,
     updateNotice,
     menuRef,
@@ -115,6 +121,7 @@ export function useElectronTitlebar() {
     goForward,
     reloadPage,
     openAbout,
+    closeAbout,
     minimizeWindow,
     toggleMaximizeWindow,
     closeWindow,
