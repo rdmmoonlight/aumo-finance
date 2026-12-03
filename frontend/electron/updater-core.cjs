@@ -1,5 +1,6 @@
 const { net, BrowserWindow, app, ipcMain } = require('electron');
 const fs = require('fs');
+const path = require('path');
 const { spawn } = require('child_process');
 
 const GITHUB_OWNER = 'rdmmoonlight';
@@ -110,12 +111,21 @@ function launchInstallerAndRestart(installerPath) {
   const targetExePath = process.execPath;
 
   if (process.platform === 'win32') {
+    const logPath = path.join(app.getPath('userData'), 'updater-restart.log');
+    const log = (msg) =>
+      `Add-Content -LiteralPath ${psQuote(logPath)} -Value ("[{0}] {1}" -f (Get-Date -Format s), ${psQuote(msg)})`;
+
+    // Tunggu aplikasi berhenti, pasang senyap, lalu buka kembali. Setiap langkah dicatat ke log.
     const psCommand = [
+      `$ErrorActionPreference = 'Continue'`,
+      log('menunggu aplikasi berhenti'),
       `Wait-Process -Id ${process.pid} -Timeout 30 -ErrorAction SilentlyContinue`,
-      `Start-Sleep -Milliseconds 1500`,
+      `Start-Sleep -Milliseconds 2000`,
+      log('menjalankan installer'),
       `$p = Start-Process -FilePath ${psQuote(installerPath)} -ArgumentList '/S' -PassThru -Wait`,
-      `Start-Sleep -Milliseconds 1500`,
-      `if (Test-Path ${psQuote(targetExePath)}) { Start-Process -FilePath ${psQuote(targetExePath)} }`,
+      `Add-Content -LiteralPath ${psQuote(logPath)} -Value ("[{0}] installer selesai, exit code {1}" -f (Get-Date -Format s), $p.ExitCode)`,
+      `Start-Sleep -Milliseconds 2000`,
+      `if (Test-Path -LiteralPath ${psQuote(targetExePath)}) { Start-Process -FilePath ${psQuote(targetExePath)} -WindowStyle Normal; ${log('aplikasi dibuka kembali')} } else { ${log('exe tidak ditemukan setelah install')} }`,
     ].join('; ');
 
     const child = spawn(
