@@ -1,0 +1,171 @@
+/* =========================================
+   BASE RESET, SELECTION & SCROLLBAR
+   ========================================= */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+    background-color: #0e0e10;
+    color-scheme: dark;
+
+    /* Selection Default */
+    --selection-bg: #000000;
+    --selection-fg: #ffffff;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+    letter-spacing: -0.011em;
+  }
+
+  /* Force font & icon color di dark mode / auth */
+  .dark,
+  .dark body,
+  .dark input,
+  .dark textarea,
+  .dark select,
+  .dark button {
+    color: #ffffff;
+  }
+
+  /* Placeholder input di dark mode */
+  .dark ::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  /* Selection System */
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+  ::-moz-selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+
+  /* Explicit light islands inside dark mode */
+  .light
+    :is(
+      .bg-white,
+      .bg-zinc-50,
+      .bg-zinc-100,
+      .bg-gray-50,
+      .bg-gray-100,
+      .bg-slate-50
+    ) {
+    color: #000000;
+  }
+
+  :is(
+    .bg-white,
+    .bg-zinc-50,
+    .bg-zinc-100,
+    .bg-gray-50,
+    .bg-gray-100,
+    .bg-slate-50
+  )::selection,
+  :is(
+      .bg-white,
+      .bg-zinc-50,
+      .bg-zinc-100,
+      .bg-gray-50,
+      .bg-gray-100,
+      .bg-slate-50
+    )
+    *::selection {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  :is(
+    .bg-white,
+    .bg-zinc-50,
+    .bg-zinc-100,
+    .bg-gray-50,
+    .bg-gray-100,
+    .bg-slate-50
+  )::-moz-selection,
+  :is(
+      .bg-white,
+      .bg-zinc-50,
+      .bg-zinc-100,
+      .bg-gray-50,
+      .bg-gray-100,
+      .bg-slate-50
+    )
+    *::-moz-selection {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  /* Light mode selection override */
+  .light,
+  .light
+    :is(
+      .bg-card,
+      .bg-popover,
+      .bg-background,
+      .bg-muted,
+      input,
+      textarea,
+      select
+    ) {
+    --selection-bg: #ffffff;
+    --selection-fg: #000000;
+  }
+
+  .light
+    :is(
+      .bg-card,
+      .bg-popover,
+      .bg-background,
+      .bg-muted,
+      input,
+      textarea,
+      select
+    )::selection,
+  .light
+    :is(
+      .bg-card,
+      .bg-popover,
+      .bg-background,
+      .bg-muted,
+      input,
+      textarea,
+      select
+    )
+    *::selection {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  /* Scrollbar System */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+    background-clip: padding-box;
+    border: 1px solid transparent;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
