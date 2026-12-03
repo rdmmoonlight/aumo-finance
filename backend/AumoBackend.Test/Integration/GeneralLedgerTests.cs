@@ -3,6 +3,7 @@ namespace AumoBackend.Test.Integration;
 using AumoBackend.DTOs.Reports;
 using AumoBackend.Services.JournalEntry;
 using AumoBackend.Services.Reports.GeneralLedgers;
+using Microsoft.EntityFrameworkCore;
 
 [Collection(PostgresCollection.Name)]
 public class GeneralLedgerTests(PostgresFixture fixture)
@@ -88,5 +89,64 @@ public class GeneralLedgerTests(PostgresFixture fixture)
         var result = await new GeneralLedgersService(db).GetPermanentLedgersAsync(u.UserId);
 
         Assert.False(result.Success);
+    }
+
+    [Fact]
+    public async Task PermanentLedger_UnchangedJournals_DoNotRebuildStaging()
+    {
+        await using var db = fixture.CreateDb();
+        var u = await SeededUser.CreateAsync(db);
+        var entries = new JournalEntryService(db, new TransactionNumberService(db), TestPosting.For(db));
+        await entries.CreateAsync(u.UserId, Journal(SeededUser.Utc(2026, 1, 5), u.CashId, u.EquityId, 100m));
+
+        await new GeneralLedgersService(db).GetPermanentLedgersAsync(u.UserId);
+        var before = await db.GeneralLedgerPermanentAccounts.AsNoTracking()
+            .Where(x => x.UserId == u.UserId).OrderBy(x => x.Id).Select(x => x.Id).ToListAsync();
+
+        await new GeneralLedgersService(db).GetPermanentLedgersAsync(u.UserId);
+        var after = await db.GeneralLedgerPermanentAccounts.AsNoTracking()
+            .Where(x => x.UserId == u.UserId).OrderBy(x => x.Id).Select(x => x.Id).ToListAsync();
+
+        Assert.Equal(2, before.Count);
+        Assert.Equal(before, after);
+    }
+
+    [Fact]
+    public async Task PermanentLedger_AmountChangedWithSameLineCount_IsRebuilt()
+    {
+        await using var db = fixture.CreateDb();
+        var u = await SeededUser.CreateAsync(db);
+        var entries = new JournalEntryService(db, new TransactionNumberService(db), TestPosting.For(db));
+        await entries.CreateAsync(u.UserId, Journal(SeededUser.Utc(2026, 1, 5), u.CashId, u.EquityId, 100m));
+
+        var first = await new GeneralLedgersService(db).GetPermanentLedgersAsync(u.UserId);
+        Assert.Equal(100m, first.Data!.Accounts.Single(a => a.AccountId == u.CashId).EndingBalance);
+
+        // Jumlah baris tetap sama; hanya nominal yang berubah.
+        await db.GeneralJournals.Where(l => l.UserId == u.UserId && l.AccountId == u.CashId)
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.Debit, 250m));
+        await db.GeneralJournals.Where(l => l.UserId == u.UserId && l.AccountId == u.EquityId)
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.Credit, 250m));
+
+        var second = await new GeneralLedgersService(db).GetPermanentLedgersAsync(u.UserId);
+
+        Assert.Equal(250m, second.Data!.Accounts.Single(a => a.AccountId == u.CashId).EndingBalance);
+        Assert.Equal(250m, second.Data.Accounts.Single(a => a.AccountId == u.EquityId).EndingBalance);
+    }
+
+    [Fact]
+    public async Task PermanentLedger_NewJournalAfterFirstRead_IsRebuilt()
+    {
+        await using var db = fixture.CreateDb();
+        var u = await SeededUser.CreateAsync(db);
+        var entries = new JournalEntryService(db, new TransactionNumberService(db), TestPosting.For(db));
+        await entries.CreateAsync(u.UserId, Journal(SeededUser.Utc(2026, 1, 5), u.CashId, u.EquityId, 100m));
+        await new GeneralLedgersService(db).GetPermanentLedgersAsync(u.UserId);
+
+        await entries.CreateAsync(u.UserId, Journal(SeededUser.Utc(2026, 1, 9), u.CashId, u.EquityId, 50m));
+        var result = await new GeneralLedgersService(db).GetPermanentLedgersAsync(u.UserId);
+
+        var cash = result.Data!.Accounts.Single(a => a.AccountId == u.CashId);
+        Assert.Equal(new[] { 100m, 150m }, cash.Lines.Select(l => l.RunningBalance).ToArray());
     }
 }
