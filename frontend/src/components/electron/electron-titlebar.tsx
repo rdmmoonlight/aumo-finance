@@ -12,6 +12,7 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertCircle,
+  Info,
 } from 'lucide-react';
 import { useElectronTitlebar } from './use-electron-titlebar';
 
@@ -31,6 +32,7 @@ export function ElectronTitlebar() {
     goBack,
     goForward,
     reloadPage,
+    openAbout,
     minimizeWindow,
     toggleMaximizeWindow,
     closeWindow,
@@ -88,7 +90,7 @@ export function ElectronTitlebar() {
 
           <Divider vertical className="mx-1 h-4" />
 
-          {/* Dropdown Menu Setting > Cek Update */}
+          {/* Dropdown Menu Setting > Cek Update & About */}
           <div ref={menuRef} className="relative">
             <Button
               type="button"
@@ -128,6 +130,22 @@ export function ElectronTitlebar() {
                     <span>{isCheckingUpdate ? 'Mengecek Update...' : 'Cek Update'}</span>
                   </span>
                   <span className="text-[10px] text-muted-foreground">Manual</span>
+                </Button>
+
+                <Divider className="my-1" />
+
+                <Button
+                  type="button"
+                  appearance="subtle"
+                  size="small"
+                  role="menuitem"
+                  onClick={openAbout}
+                  className="flex h-auto w-full items-center justify-between rounded-sm px-2 py-1.5 text-left text-xs font-normal"
+                >
+                  <span className="flex items-center gap-2">
+                    <Info className="h-3.5 w-3.5" />
+                    <span>About</span>
+                  </span>
                 </Button>
 
                 {updateNotice && (
