@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { CreatePeriodForm } from "#/features/periods/components/open-new-period-form";
-import { PeriodsAlerts } from "#/features/periods/components/periods-alerts";
-import { PeriodsListCard } from "#/features/periods/components/periods-table";
-import { usePeriodsPage } from "#/features/periods/hooks/use-periods-page";
+import { CreatePeriodForm } from '@/features/periods/components/create-period-form';
+import { PeriodsAlerts } from '@/features/periods/components/periods-alerts';
+import { PeriodsListCard } from '@/features/periods/components/periods-table';
+import { usePeriodsPage } from '@/features/periods/hooks/use-periods-page';
 
 export default function PeriodsPage() {
   const {
@@ -42,7 +42,7 @@ export default function PeriodsPage() {
         onClearSuccess={() => setSuccessMessage(null)}
       />
 
-      {viewMode === "list" ? (
+      {viewMode === 'list' ? (
         <div className="grid grid-cols-12 gap-5 items-start">
           <div className="col-span-12 lg:col-span-6 xl:col-span-5 w-full lg:w-[calc(100%+7cm)]">
             <PeriodsListCard
@@ -57,7 +57,7 @@ export default function PeriodsPage() {
               onSelectPeriod={handleSelectPeriod}
               onClosePeriod={handleClosePeriod}
               onClearSelection={handleClearSelection}
-              onOpenCreate={() => setViewMode("create")}
+              onOpenCreate={() => setViewMode('create')}
             />
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function PeriodsPage() {
             setRetainedCode={form.setRetainedCode}
             setRetainedName={form.setRetainedName}
             onSubmit={handleCreateSubmit}
-            onCancel={() => setViewMode("list")}
+            onCancel={() => setViewMode('list')}
           />
         </div>
       )}

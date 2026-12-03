@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { CreatePeriodHeader } from "./CreatePeriodHeader";
-import { PeriodSelectionCard } from "./PeriodSelectionCard";
-import { PermanentAccountsSetupCard } from "./PermanentAccountsSetupCard";
-import type { CreatePeriodFormProps } from "#/features/periods/types";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
+import type { CreatePeriodFormProps } from '@/features/periods/types';
 import {
   createPeriodSchema,
   type CreatePeriodFormValues,
   type CreatePeriodOutputValues,
-} from "@/lib/validations/period";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+} from '@/lib/validations/period';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useMemo } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { CreatePeriodHeader } from './create-period-header';
+import { PeriodSelectionCard } from './period-selection-card';
+import { PermanentAccountsSetupCard } from './permanent-accounts-setup-card';
 
 export function CreatePeriodForm({
   openInfo,
@@ -29,30 +29,26 @@ export function CreatePeriodForm({
       month: new Date().getMonth() + 1,
       year: new Date().getFullYear(),
       setupMode: (openInfo?.hasExistingPermanentAccounts
-        ? "LoadExisting"
-        : "CreateNew") as CreatePeriodFormValues["setupMode"],
-      cashAccountId: "",
-      bankAccountId: "",
-      retainedId: "",
-      cashAccountCode: "",
-      cashAccountName: "",
-      cashBalance: "",
-      bankAccountCode: "",
-      bankAccountName: "",
-      bankBalance: "",
-      retainedCode: "",
-      retainedName: "",
+        ? 'LoadExisting'
+        : 'CreateNew') as CreatePeriodFormValues['setupMode'],
+      cashAccountId: '',
+      bankAccountId: '',
+      retainedId: '',
+      cashAccountCode: '',
+      cashAccountName: '',
+      cashBalance: '',
+      bankAccountCode: '',
+      bankAccountName: '',
+      bankBalance: '',
+      retainedCode: '',
+      retainedName: '',
       ...defaultValues,
       ...initialValues,
     }),
-    [openInfo, defaultValues, initialValues],
+    [openInfo, defaultValues, initialValues]
   );
 
-  const methods = useForm<
-    CreatePeriodFormValues,
-    any,
-    CreatePeriodOutputValues
-  >({
+  const methods = useForm<CreatePeriodFormValues, any, CreatePeriodOutputValues>({
     resolver: zodResolver(createPeriodSchema),
     defaultValues: mergedDefaults,
   });
@@ -60,9 +56,9 @@ export function CreatePeriodForm({
   useEffect(() => {
     if (openInfo) {
       if (openInfo.hasExistingPermanentAccounts) {
-        methods.setValue("setupMode", "LoadExisting", { shouldValidate: true });
+        methods.setValue('setupMode', 'LoadExisting', { shouldValidate: true });
       } else {
-        methods.setValue("setupMode", "CreateNew", { shouldValidate: true });
+        methods.setValue('setupMode', 'CreateNew', { shouldValidate: true });
       }
     }
   }, [openInfo, methods]);
@@ -73,15 +69,9 @@ export function CreatePeriodForm({
     <div className="max-w-4xl mx-auto space-y-6">
       <CreatePeriodHeader onCancel={onCancel} />
       <FormProvider {...methods}>
-        <form
-          onSubmit={methods.handleSubmit(onSubmit as any)}
-          className="space-y-6"
-        >
+        <form onSubmit={methods.handleSubmit(onSubmit as any)} className="space-y-6">
           <PeriodSelectionCard />
-          <PermanentAccountsSetupCard
-            openInfo={openInfo}
-            isLoadingOpenInfo={isLoadingOpenInfo}
-          />
+          <PermanentAccountsSetupCard openInfo={openInfo} isLoadingOpenInfo={isLoadingOpenInfo} />
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -96,7 +86,7 @@ export function CreatePeriodForm({
               disabled={submitting}
               className="bg-white text-black text-sm font-medium hover:bg-zinc-200"
             >
-              {submitting ? "Creating..." : "Submit Period"}
+              {submitting ? 'Creating...' : 'Submit Period'}
             </Button>
           </div>
         </form>
