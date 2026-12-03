@@ -1,6 +1,5 @@
 const { net, BrowserWindow, app } = require('electron');
 const fs = require('fs');
-const path = require('path');
 const { spawn } = require('child_process');
 
 const GITHUB_OWNER = 'rdmmoonlight';
