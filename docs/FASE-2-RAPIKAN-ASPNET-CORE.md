@@ -53,12 +53,12 @@ Diperiksa terhadap kode pada 2026-11-08.
 | 2.2  | Kode selesai, menunggu CI hijau | Proyek uji + 104 kasus uji ditulis; belum pernah dijalankan (lingkungan penulis tanpa .NET/NuGet)        |
 | 2.3  | Selesai                         | `AppDbContext` masih dipakai di 10 berkas `Controllers/`                                                 |
 | 2.4  | Selesai kode (6 dari 6 butir)   | Butir 1–6 selesai kode; menunggu CI hijau sebelum dinyatakan selesai                                     |
-| 2.5  | Sebagian (butir 1 sampai 6)     | Pintu posting, kunci periode, dan `ClosePeriod` selesai kode; ledger dan pecah `CreatePeriodAsync` belum |
+| 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
 | 2.6  | Belum dimulai                   | Struktur lapisan belum disusun                                                                           |
 | 2.7  | Belum dimulai                   | Batas modul belum ditetapkan                                                                             |
 | 2.8  | Belum dimulai                   |                                                                                                          |
 
-Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu mulai Fase 2.3.
+Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu mulai Fase 2.6.
 
 ---
 
@@ -201,13 +201,24 @@ Tujuan: alur jelas dan mudah diuji.
 
 **Ledger**
 
-- [ ] Pisahkan perhitungan ledger dari akses database menjadi fungsi murni: `BuildLedger(lines, accounts) → baris ledger`.
-- [ ] `GeneralLedgersService` hanya mengambil data, memanggil fungsi murni, lalu menyimpan.
-- [ ] Putuskan strategi: tetap dibangun ulang per periode (sederhana) atau diperbarui saat posting. Pilihan awal yang disarankan: tetap bangun ulang, tetapi dipicu dari satu tempat dan dengan penanda kedaluwarsa yang diuji.
+- [x] Pisahkan perhitungan ledger dari akses database menjadi fungsi murni: `BuildLedger(lines, accounts) → baris ledger`.
+  - `Domain/GeneralLedgerBuilder.cs`: `BuildLedger(IEnumerable<LedgerSourceLine>, IReadOnlyDictionary<int, string?> accountTypes)` mengembalikan `LedgerRow` (kelompok `Permanent` atau `Temporary`, saldo berjalan per akun). Tanpa EF Core, ASP.NET, maupun DTO.
+  - Aturan urutan: akun menurut `AccountId`; dalam akun menurut tanggal, `JournalEntryId`, `LineOrder`, lalu `LineId`. Saldo berjalan mengikuti saldo normal (`AccountType.IsDebitNormal`). Baris pada akun yang jenisnya tidak dikenal tidak masuk buku besar (sama seperti sebelumnya).
+  - `BeginningBalance(...)` (saldo awal akun dari baris pertama) ikut dipindahkan ke fungsi murni.
+- [x] `GeneralLedgersService` hanya mengambil data, memanggil fungsi murni, lalu menyimpan.
+  - `LoadLedgerSourceAsync` (ambil jurnal periode dan jenis akun), `GeneralLedgerBuilder.BuildLedger` (hitung), `RebuildAsync` (hapus staging lama, simpan hasil, satu transaksi).
+  - Dua pemetaan `MapToGrouped` yang identik digabung menjadi satu (`TemporaryLedgerDto` mewarisi `PermanentLedgerDto`).
+- [x] Putuskan strategi: tetap dibangun ulang per periode (sederhana) atau diperbarui saat posting.
+  - **Keputusan: tetap dibangun ulang per periode, dipicu dari satu tempat (`EnsureFreshAsync`), dengan penanda kedaluwarsa berupa perbandingan nilai.** Staging dianggap kedaluwarsa bila hasil `BuildLedger` atas jurnal periode berbeda dari isi staging pada satu nilai pun (`GeneralLedgerBuilder.IsStale`): jumlah baris, akun, tanggal, keterangan, nominal, kelompok, atau saldo berjalan.
+  - Penanda lama hanya membandingkan jumlah baris. Perubahan nominal, akun, atau tanggal dengan jumlah baris tetap sama tidak terdeteksi, dan baris pada akun berjenis tidak dikenal membuat pembangunan ulang terjadi di setiap pembacaan.
+  - Pemanggil `RefreshGeneralLedgersAsync` (endpoint `refresh` dan pemilihan periode) tetap membangun ulang tanpa syarat. Pembacaan laporan hanya lewat `EnsureFreshAsync`.
+  - Tes: `GeneralLedgerBuilderTests` (fungsi murni dan `IsStale`, tanpa database) dan tiga tes baru di `GeneralLedgerTests` (jurnal tidak berubah tidak membangun ulang; nominal berubah dengan jumlah baris sama dibangun ulang; jurnal baru dibangun ulang).
 
 **Periode**
 
-- [ ] Pecah `CreatePeriodAsync` menjadi: validasi, mode "muat data lama", mode "setup baru", pembuatan saldo awal.
+- [x] Pecah `CreatePeriodAsync` menjadi: validasi, mode "muat data lama", mode "setup baru", pembuatan saldo awal.
+  - `CreatePeriodAsync` kini hanya merangkai dua langkah: `ValidateNewPeriodAsync` (periode sudah ada, periode sebelumnya wajib ditutup, pemilihan periode sebelumnya untuk mode "muat data lama") lalu `CreatePeriodInTransactionAsync` (transaksi).
+  - Mode "muat data lama" (`CreatePeriodFromExistingAsync`), mode "setup baru" (`CreatePeriodWithNewAccountsAsync`), dan saldo awal (`AddOpeningBalanceJournalAsync`) sudah berada di berkas sendiri sejak fase sebelumnya. Pesan kesalahan dan urutan langkah tidak berubah.
 
 Selesai bila: pencarian `GeneralJournals.Add` dan `GeneralJournals.Remove` di luar satu kelas tidak menemukan apa pun; tes membuktikan jurnal di periode tertutup ditolak di semua jalur.
 
@@ -286,6 +297,7 @@ Isi bagian ini bila ada perubahan yang terlihat dari luar.
 | 2026-11-24 | Menutup periode kini ditolak bila neraca saldo setelah penyesuaian tidak seimbang, dengan pesan `Cannot close <periode>: the trial balance is not balanced (debit X vs credit Y). Check the journals of this period.` | Keputusan `ClosePeriod`. Sebelumnya hanya diperiksa status periode dan periode lebih awal. Ketidakseimbangan dapat muncul, misalnya, bila akun yang sudah berjurnal dinonaktifkan |
 | 2026-11-24 | Menutup periode yang punya laba/rugi bersih ditolak bila tidak ada akun Retained Earnings aktif                                                                                                                       | Laba bersih tidak punya tujuan penutupan. Sebelumnya lolos dan neraca saldo pasca-penutupan tidak seimbang                                                                        |
 | 2026-11-24 | Saat periode ditutup, snapshot neraca saldo pasca-penutupan langsung disimpan (sebelumnya baru dibuat saat laporan dibuka). `ClosePeriodAsync` kini berjalan dalam satu transaksi                                     | Jurnal penutup dibentuk dan diperiksa saat penutupan, bukan saat dilihat. Respons sukses tidak berubah                                                                            |
+| 2026-12-03 | Buku besar kini dibangun ulang bila isi staging berbeda dari hasil perhitungan jurnal periode (nominal, akun, tanggal, keterangan, saldo berjalan), bukan hanya bila jumlah baris berbeda; tidak lagi dibangun ulang pada setiap pembacaan bila periode hanya punya akun permanen (atau hanya sementara), atau punya akun berjenis tidak dikenal | Penanda kedaluwarsa yang tepat. Isi respons API tidak berubah; hanya data yang usang kini selalu diperbarui |
 
 ## 6. Pertanyaan Keputusan
 
@@ -295,7 +307,7 @@ Putuskan saat mencapai fasenya, lalu catat jawabannya di sini.
 | :-: | :--------------------------------------------------------------------------------- | :--: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |  1  | Apakah import jurnal boleh masuk ke periode tertutup? _(saat ini tidak diperiksa)_ | 2.5  | Tidak boleh, sama dengan jurnal biasa. Modul `Tools` (import) sudah dihapus; bila dibangun lagi, import wajib lewat `IJournalPostingService.PostAsync` yang menolak tanggal di periode tertutup.                                                    |
 |  2  | Apa syarat menutup periode (neraca seimbang, jurnal penutup, ledger segar)?        | 2.5  | Neraca saldo setelah penyesuaian wajib seimbang, jurnal penutup dibuat dan diperiksa seimbang saat penutupan, serta laba/rugi bersih wajib punya akun Retained Earnings aktif. Ledger segar bukan syarat. Rincian di Fase 2.5, butir `ClosePeriod`. |
-|  3  | Ledger dibangun ulang per periode atau diperbarui saat posting?                    | 2.5  |                                                                                                                                                                                                                                                     |
+|  3  | Ledger dibangun ulang per periode atau diperbarui saat posting?                    | 2.5  | Dibangun ulang per periode, dipicu dari satu tempat (`EnsureFreshAsync`). Penanda kedaluwarsa: hasil `GeneralLedgerBuilder.BuildLedger` dibandingkan dengan isi staging (`IsStale`). Rincian di Fase 2.5, butir Ledger. |
 |  4  | Presisi dan pembulatan nominal (jumlah desimal)?                                   | 2.4  | Maksimal 2 angka di belakang koma dan 16 digit di depan koma, selaras dengan `DECIMAL(18,2)` serta `PrecisionScale(18, 2, true)` pada validator. Nominal yang melebihi presisi akan **ditolak** (tidak dibulatkan).                                 |
 |  5  | `NeondbContext` digabung atau tetap terpisah?                                      | 2.7  |                                                                                                                                                                                                                                                     |
 |  6  | Perlu proyek terpisah per lapisan, atau cukup folder?                              | 2.6  |                                                                                                                                                                                                                                                     |
