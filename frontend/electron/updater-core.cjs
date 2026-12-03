@@ -1,4 +1,4 @@
-const { net, BrowserWindow, app } = require('electron');
+const { net, BrowserWindow, app, ipcMain } = require('electron');
 const fs = require('fs');
 const { spawn } = require('child_process');
 
@@ -110,8 +110,6 @@ function launchInstallerAndRestart(installerPath) {
   const targetExePath = process.execPath;
 
   if (process.platform === 'win32') {
-    // Skrip menunggu proses aplikasi benar-benar berhenti, memasang secara senyap,
-    // lalu membuka kembali aplikasi dari lokasi yang sama.
     const psCommand = [
       `Wait-Process -Id ${process.pid} -Timeout 30 -ErrorAction SilentlyContinue`,
       `Start-Sleep -Milliseconds 1500`,
@@ -156,10 +154,60 @@ function launchInstallerAndRestart(installerPath) {
     app.quit();
   }, 300);
 
-  // Pastikan proses benar-benar berhenti agar installer tidak terblokir.
   setTimeout(() => {
     app.exit(0);
   }, 3000);
+}
+
+function registerAppReleaseIpc() {
+  ipcMain.handle('app:get-version', () => app.getVersion());
+
+  ipcMain.handle('app:check-github-release', async () => {
+    const currentVersion = app.getVersion();
+
+    try {
+      const latestRelease = await fetchLatestElRelease();
+      if (!latestRelease) {
+        return {
+          status: 'up-to-date',
+          currentVersion,
+          latestVersion: null,
+          releaseUrl: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`,
+          message: 'Belum ada rilis (.EL) di GitHub Releases.',
+        };
+      }
+
+      const latestVersion = String(latestRelease.tag_name).trim();
+      const releaseUrl =
+        latestRelease.html_url || `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
+
+      if (isNewerVersion(latestVersion, currentVersion)) {
+        return {
+          status: 'update-available',
+          currentVersion,
+          latestVersion,
+          releaseUrl,
+          message: `Rilis baru ${latestVersion} tersedia di GitHub.`,
+        };
+      }
+
+      return {
+        status: 'up-to-date',
+        currentVersion,
+        latestVersion,
+        releaseUrl,
+        message: 'AumoFinance sudah menggunakan versi terbaru.',
+      };
+    } catch (err) {
+      return {
+        status: 'error',
+        currentVersion,
+        latestVersion: null,
+        releaseUrl: null,
+        message: err instanceof Error ? err.message : 'Gagal memeriksa rilis GitHub.',
+      };
+    }
+  });
 }
 
 module.exports = {
@@ -169,4 +217,5 @@ module.exports = {
   pickInstallerAsset,
   downloadFile,
   launchInstallerAndRestart,
+  registerAppReleaseIpc,
 };
