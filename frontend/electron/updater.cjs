@@ -6,6 +6,7 @@ const {
   pickInstallerAsset,
   downloadFile,
   launchInstallerAndRestart,
+  registerAppReleaseIpc,
 } = require('./updater-core.cjs');
 
 let isCheckingUpdate = false;
@@ -102,4 +103,5 @@ module.exports = {
   checkForUpdates,
   checkForUpdatesInBackground,
   registerUpdaterIpc,
+  registerAppReleaseIpc,
 };
