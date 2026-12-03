@@ -15,6 +15,12 @@ public partial class GeneralLedgersService
             return new BaseServiceResult { Success = false, Message = "No period is currently selected." };
         }
 
+        return await this.RebuildAsync(userId, selectedPeriod);
+    }
+
+    // Hapus staging periode, hitung ulang lewat fungsi murni, lalu simpan. Satu transaksi.
+    private async Task<BaseServiceResult> RebuildAsync(Guid userId, Models.Period selectedPeriod)
+    {
         var strategy = this.db.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
         {
@@ -24,14 +30,7 @@ public partial class GeneralLedgersService
             {
                 await this.ClearLedgerDataForPeriodAsync(userId, selectedPeriod.Id);
 
-                var start = DateTime.SpecifyKind(selectedPeriod.StartDate.Date, DateTimeKind.Utc);
-                var end = DateTime.SpecifyKind(selectedPeriod.EndDate.Date.AddDays(1).AddTicks(-1), DateTimeKind.Utc);
-
-                var lines = await this.db.GeneralJournals.AsNoTracking()
-                    .Include(l => l.Account)
-                    .Where(l => l.UserId == userId && l.EntryDate >= start && l.EntryDate <= end)
-                    .OrderBy(l => l.AccountId).ThenBy(l => l.EntryDate).ThenBy(l => l.JournalEntryId).ThenBy(l => l.LineOrder)
-                    .ToListAsync();
+                var (lines, accountTypes) = await this.LoadLedgerSourceAsync(userId, selectedPeriod);
 
                 if (lines.Count == 0)
                 {
@@ -39,44 +38,16 @@ public partial class GeneralLedgersService
                     return new BaseServiceResult { Success = true, Message = $"General Ledger refreshed for period {selectedPeriod.PeriodName} (0 transactions found)." };
                 }
 
-                var permanents = new List<GeneralLedgerPermanentAccount>();
-                var temporaries = new List<GeneralLedgerTemporaryAccount>();
-
-                foreach (var g in lines.GroupBy(l => l.AccountId))
+                foreach (var row in GeneralLedgerBuilder.BuildLedger(lines, accountTypes))
                 {
-                    var acc = g.First().Account;
-                    if (acc == null)
+                    if (row.Bucket == LedgerBucket.Permanent)
                     {
-                        continue;
+                        this.db.GeneralLedgerPermanentAccounts.Add(new GeneralLedgerPermanentAccount { UserId = userId, PeriodId = selectedPeriod.Id, AccountId = row.AccountId, JournalEntryId = row.JournalEntryId, JournalEntryLineId = row.LineId, EntryDate = row.EntryDate, TransactionNumber = row.TransactionNumber, LineDescription = row.LineDescription, Debit = row.Debit, Credit = row.Credit, RunningBalance = row.RunningBalance });
                     }
-
-                    decimal running = 0;
-                    bool isPermanent = AccountType.IsPermanent(AccountType.Normalize(acc.Type));
-                    bool isTemporary = AccountType.IsTemporary(AccountType.Normalize(acc.Type));
-                    bool isDebitNormal = IsDebitNormal(acc.Type);
-
-                    foreach (var line in g)
+                    else
                     {
-                        running += isDebitNormal ? (line.Debit - line.Credit) : (line.Credit - line.Debit);
-                        if (isPermanent)
-                        {
-                            permanents.Add(new GeneralLedgerPermanentAccount { UserId = userId, PeriodId = selectedPeriod.Id, AccountId = line.AccountId, JournalEntryId = line.JournalEntryId, JournalEntryLineId = line.LineId, EntryDate = line.EntryDate, TransactionNumber = line.TransactionNumber, LineDescription = line.LineDescription, Debit = line.Debit, Credit = line.Credit, RunningBalance = running });
-                        }
-                        else if (isTemporary)
-                        {
-                            temporaries.Add(new GeneralLedgerTemporaryAccount { UserId = userId, PeriodId = selectedPeriod.Id, AccountId = line.AccountId, JournalEntryId = line.JournalEntryId, JournalEntryLineId = line.LineId, EntryDate = line.EntryDate, TransactionNumber = line.TransactionNumber, LineDescription = line.LineDescription, Debit = line.Debit, Credit = line.Credit, RunningBalance = running });
-                        }
+                        this.db.GeneralLedgerTemporaryAccounts.Add(new GeneralLedgerTemporaryAccount { UserId = userId, PeriodId = selectedPeriod.Id, AccountId = row.AccountId, JournalEntryId = row.JournalEntryId, JournalEntryLineId = row.LineId, EntryDate = row.EntryDate, TransactionNumber = row.TransactionNumber, LineDescription = row.LineDescription, Debit = row.Debit, Credit = row.Credit, RunningBalance = row.RunningBalance });
                     }
-                }
-
-                foreach (var permanent in permanents)
-                {
-                    this.db.GeneralLedgerPermanentAccounts.Add(permanent);
-                }
-
-                foreach (var temporary in temporaries)
-                {
-                    this.db.GeneralLedgerTemporaryAccounts.Add(temporary);
                 }
 
                 await this.db.SaveChangesAsync();

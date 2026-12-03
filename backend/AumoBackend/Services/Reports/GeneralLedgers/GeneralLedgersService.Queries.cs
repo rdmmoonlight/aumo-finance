@@ -17,17 +17,11 @@ public partial class GeneralLedgersService : IGeneralLedgersService
             return new BaseServiceResult<PermanentLedgerGroupedResponse> { Success = false, Message = "No accounting period selected." };
         }
 
-        // 1. Cek apakah data staging perlu di-refresh (jika kosong ATAU ada data jurnal terbaru)
-        bool needsRefresh = !await this.HasStagingDataAsync(userId, period.Id, isPermanent: true)
-                           || await this.IsLedgerStaleAsync(userId, period);
-
-        if (needsRefresh)
+        // Staging dibangun ulang hanya bila berbeda dari hasil perhitungan jurnal periode (satu pemicu).
+        var fresh = await this.EnsureFreshAsync(userId, period);
+        if (!fresh.Success)
         {
-            var r = await this.RefreshGeneralLedgersAsync(userId);
-            if (!r.Success)
-            {
-                return new BaseServiceResult<PermanentLedgerGroupedResponse> { Success = false, Message = r.Message };
-            }
+            return new BaseServiceResult<PermanentLedgerGroupedResponse> { Success = false, Message = fresh.Message };
         }
 
         var flat = await this.FetchPermanentDtosAsync(userId, period.Id);
@@ -48,17 +42,11 @@ public partial class GeneralLedgersService : IGeneralLedgersService
             return new BaseServiceResult<TemporaryLedgerGroupedResponse> { Success = false, Message = "No accounting period selected." };
         }
 
-        // 1. Cek apakah data staging perlu di-refresh (jika kosong ATAU ada data jurnal terbaru)
-        bool needsRefresh = !await this.HasStagingDataAsync(userId, period.Id, isPermanent: false)
-                           || await this.IsLedgerStaleAsync(userId, period);
-
-        if (needsRefresh)
+        // Staging dibangun ulang hanya bila berbeda dari hasil perhitungan jurnal periode (satu pemicu).
+        var fresh = await this.EnsureFreshAsync(userId, period);
+        if (!fresh.Success)
         {
-            var r = await this.RefreshGeneralLedgersAsync(userId);
-            if (!r.Success)
-            {
-                return new BaseServiceResult<TemporaryLedgerGroupedResponse> { Success = false, Message = r.Message };
-            }
+            return new BaseServiceResult<TemporaryLedgerGroupedResponse> { Success = false, Message = fresh.Message };
         }
 
         var flat = await this.FetchTemporaryDtosAsync(userId, period.Id);
@@ -93,7 +81,8 @@ public partial class GeneralLedgersService : IGeneralLedgersService
            .Select(x => new TemporaryLedgerDto { Id = (int)x.Id, AccountId = x.AccountId, AccountName = x.Account!.AccountName, AccountReferenceNumber = x.Account.ReferenceNumber, AccountType = x.Account.Type ?? string.Empty, JournalEntryId = x.JournalEntryId, JournalEntryLineId = x.JournalEntryLineId, EntryDate = x.EntryDate, TransactionNumber = x.TransactionNumber ?? string.Empty, LineDescription = x.LineDescription ?? string.Empty, Debit = x.Debit, Credit = x.Credit, RunningBalance = x.RunningBalance })
            .ToListAsync();
 
-    private static List<LedgerAccountResponse> MapToGrouped(List<PermanentLedgerDto> flat)
+    // TemporaryLedgerDto mewarisi PermanentLedgerDto, sehingga satu pemetaan melayani keduanya.
+    private static List<LedgerAccountResponse> MapToGrouped(IEnumerable<PermanentLedgerDto> flat)
     {
         return flat.GroupBy(x => x.AccountId).Select(g =>
         {
@@ -104,47 +93,7 @@ public partial class GeneralLedgersService : IGeneralLedgersService
             if (ordered.Count > 0)
             {
                 var f = ordered.First();
-                var effect = isDebitNormal ? (f.Debit - f.Credit) : (f.Credit - f.Debit);
-                beginning = f.RunningBalance - effect;
-            }
-
-            return new LedgerAccountResponse
-            {
-                AccountId = first.AccountId,
-                ReferenceNumber = first.AccountReferenceNumber,
-                AccountName = first.AccountName,
-                AccountType = first.AccountType,
-                Type = first.AccountType,
-                NormalBalanceIsDebit = isDebitNormal,
-                BeginningBalance = beginning,
-                EndingBalance = ordered.LastOrDefault()?.RunningBalance ?? beginning,
-                Lines = ordered.Select(x => new LedgerLineResponse
-                {
-                    JournalEntryId = x.JournalEntryId,
-                    TransactionNumber = x.TransactionNumber,
-                    EntryDate = x.EntryDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                    Description = x.LineDescription,
-                    Debit = x.Debit,
-                    Credit = x.Credit,
-                    RunningBalance = x.RunningBalance
-                }).ToList(),
-            };
-        }).OrderBy(x => x.ReferenceNumber).ToList();
-    }
-
-    private static List<LedgerAccountResponse> MapToGrouped(List<TemporaryLedgerDto> flat)
-    {
-        return flat.GroupBy(x => x.AccountId).Select(g =>
-        {
-            var first = g.First();
-            bool isDebitNormal = IsDebitNormal(first.AccountType);
-            var ordered = g.OrderBy(x => x.EntryDate).ThenBy(x => x.Id).ToList();
-            decimal beginning = 0;
-            if (ordered.Count > 0)
-            {
-                var f = ordered.First();
-                var effect = isDebitNormal ? (f.Debit - f.Credit) : (f.Credit - f.Debit);
-                beginning = f.RunningBalance - effect;
+                beginning = GeneralLedgerBuilder.BeginningBalance(isDebitNormal, f.Debit, f.Credit, f.RunningBalance);
             }
 
             return new LedgerAccountResponse
