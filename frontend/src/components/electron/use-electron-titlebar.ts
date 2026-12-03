@@ -53,6 +53,11 @@ export function useElectronTitlebar() {
   const goForward = () => navigate(1);
   const reloadPage = () => window.location.reload();
 
+  const openAbout = () => {
+    setIsMenuOpen(false);
+    navigate('/features/about/about-page');
+  };
+
   const minimizeWindow = () => windowApi?.minimize();
   const toggleMaximizeWindow = () => windowApi?.toggleMaximize();
   const closeWindow = () => windowApi?.close();
@@ -109,6 +114,7 @@ export function useElectronTitlebar() {
     goBack,
     goForward,
     reloadPage,
+    openAbout,
     minimizeWindow,
     toggleMaximizeWindow,
     closeWindow,
