@@ -16,3 +16,8 @@ contextBridge.exposeInMainWorld('electronWindow', {
 contextBridge.exposeInMainWorld('electronUpdater', {
   checkForUpdates: () => ipcRenderer.invoke('updater:check-manual'),
 });
+
+contextBridge.exposeInMainWorld('electronApp', {
+  getVersion: () => ipcRenderer.invoke('app:get-version'),
+  checkGithubRelease: () => ipcRenderer.invoke('app:check-github-release'),
+});
