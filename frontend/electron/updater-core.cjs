@@ -1,5 +1,6 @@
 const { net, BrowserWindow, app } = require('electron');
 const fs = require('fs');
+const path = require('path');
 const { spawn } = require('child_process');
 
 const GITHUB_OWNER = 'rdmmoonlight';
@@ -102,20 +103,22 @@ async function downloadFile(url, destPath) {
   }
 }
 
+function psQuote(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
 function launchInstallerAndRestart(installerPath) {
-  const installDir = path.dirname(process.execPath);
-  const exeName = path.basename(process.execPath);
-  const targetExePath = path.join(installDir, exeName);
+  const targetExePath = process.execPath;
 
   if (process.platform === 'win32') {
-    const escapedInstaller = installerPath.replace(/"/g, '""');
-    const escapedTargetExe = targetExePath.replace(/"/g, '""');
-
+    // Skrip menunggu proses aplikasi benar-benar berhenti, memasang secara senyap,
+    // lalu membuka kembali aplikasi dari lokasi yang sama.
     const psCommand = [
-      `$p = Start-Process -FilePath "${escapedInstaller}" -ArgumentList "/S" -PassThru`,
-      `if ($null -ne $p) { $p.WaitForExit() }`,
+      `Wait-Process -Id ${process.pid} -Timeout 30 -ErrorAction SilentlyContinue`,
       `Start-Sleep -Milliseconds 1500`,
-      `if (Test-Path "${escapedTargetExe}") { Start-Process -FilePath "${escapedTargetExe}" }`,
+      `$p = Start-Process -FilePath ${psQuote(installerPath)} -ArgumentList '/S' -PassThru -Wait`,
+      `Start-Sleep -Milliseconds 1500`,
+      `if (Test-Path ${psQuote(targetExePath)}) { Start-Process -FilePath ${psQuote(targetExePath)} }`,
     ].join('; ');
 
     const child = spawn(
@@ -153,6 +156,11 @@ function launchInstallerAndRestart(installerPath) {
   setTimeout(() => {
     app.quit();
   }, 300);
+
+  // Pastikan proses benar-benar berhenti agar installer tidak terblokir.
+  setTimeout(() => {
+    app.exit(0);
+  }, 3000);
 }
 
 module.exports = {
