@@ -1,17 +1,16 @@
 // src/router.tsx
-import { createBrowserRouter, createHashRouter, type RouteObject } from 'react-router';
-import { Outlet } from 'react-router';
-import { ElectronTitlebar } from '@/components/electron-titlebar';
+import { ElectronTitlebar } from '@/components/electron/electron-titlebar';
+import { createBrowserRouter, createHashRouter, Outlet, type RouteObject } from 'react-router';
 
 // Import komponen halaman & layout Anda
-import AuthenticatedLayout from '@/components/authenticated-layout';
 import LandingPage from '#/features/landing/landing-page';
+import AuthenticatedLayout from '@/components/authenticated-layout';
 
 // Import halaman Auth & Authenticated lainnya sesuai path proyek Anda
+import AboutPage from '@/features/about/about-page';
 import AuthPage from '@/features/auth/auth';
 import LoginPage from '@/features/auth/login-page';
 import RegisterPage from '@/features/auth/register-page';
-import AboutPage from '@/features/about/about-page';
 import ChartOfAccountsPage from '@/features/chart-of-accounts/chart-of-accounts-page';
 import DashboardPage from '@/features/dashboard/dashboard-page';
 import HomePage from '@/features/home/home-page';
@@ -20,12 +19,12 @@ import PeriodsPage from '@/features/periods/periods-page';
 import SettingsPage from '@/features/settings/settings-page';
 
 // Import halaman Reports
-import ReportsIndex from '@/features/reports/reports-page/reports-page';
-import WorksheetPage from '@/features/reports/worksheet/worksheet-page';
 import IncomeStatementPage from '@/features/reports/financial-statements/income-statement-page';
 import RetainedEarningsPage from '@/features/reports/financial-statements/retained-earnings-page';
 import CashFlowPage from '@/features/reports/financial-statements/statement-of-cash-flow-page';
 import FinancialPositionPage from '@/features/reports/financial-statements/statement-of-financial-position-page';
+import ReportsIndex from '@/features/reports/reports-page/reports-page';
+import WorksheetPage from '@/features/reports/worksheet/worksheet-page';
 
 import PermanentLedgerPage from '@/features/reports/general-ledgers/permanent-page';
 import TemporaryLedgerPage from '@/features/reports/general-ledgers/temporary-page';
