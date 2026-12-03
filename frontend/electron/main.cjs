@@ -1,3 +1,4 @@
+const path = require('path');
 const { app, BrowserWindow, session } = require('electron');
 const { createLogger, escapeHtml } = require('./logger.cjs');
 const { registerAppScheme, registerAppProtocolHandler } = require('./protocol.cjs');
