@@ -2,7 +2,7 @@ const { app, BrowserWindow, session } = require('electron');
 const path = require('path');
 const { createLogger, escapeHtml } = require('./logger.cjs');
 const { registerAppScheme, registerAppProtocolHandler } = require('./protocol.cjs');
-const { checkForUpdatesInBackground } = require('./updater.cjs');
+const { checkForUpdatesInBackground, registerUpdaterIpc } = require('./updater.cjs');
 const { registerWindowIpcHandlers, createMainWindow } = require('./window.cjs');
 
 const PARTITION_NAME = 'persist:aumo-finance';
