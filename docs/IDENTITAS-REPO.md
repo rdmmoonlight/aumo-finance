@@ -49,7 +49,7 @@ Mencatat transaksi dan menghasilkan laporan sesuai siklus akuntansi:
 
 ## Layanan Pendukung
 
-- Database: PostgreSQL (Neon), konteks `NeondbContext`
+- Database: PostgreSQL (Neon), konteks `AppDbContext`
 - Penyimpanan avatar: Neon Bucket (kompatibel S3)
 - Cache: Redis
 - Job latar belakang: Hangfire (PostgreSQL)

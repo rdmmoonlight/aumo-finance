@@ -14,7 +14,7 @@ Lingkup: `backend/AumoBackend` (±12.450 baris C# di luar migrasi). Perilaku API
 | 4   | Kunci periode tidak seragam: jurnal biasa memakai `PeriodLock.IsDateLocked` (berdasarkan tanggal), hapus jurnal penyesuaian hanya memeriksa periode terpilih, import tidak memeriksa kunci periode | `JournalEntryController`, `JournalsController`, `ToolsService`     | Entri dapat masuk atau terhapus di periode tertutup lewat jalur tertentu       |
 | 5   | `PeriodLock` memakai refleksi (`GetProperties`) padahal tipe `Period` sudah jelas; letaknya di `Models/ChartOfAccountsModel.cs`                                                                    | `Models/ChartOfAccountsModel.cs`                                   | Rapuh, lambat, sulit dibaca                                                    |
 | 6   | Controller mengakses database langsung: JournalEntry (17 pemanggilan), ChartOfAccounts (13), Periods (9), Dashboard (8), Journals (5)                                                              | `Controllers/`                                                     | Logika bisnis bercampur dengan lapisan API                                     |
-| 7   | Dua DbContext: `AppDbContext` dan `NeondbContext` (hanya 3 tabel neraca saldo)                                                                                                                     | `Data/`, `Models/NeondbContext.cs`                                 | Batas data tidak jelas                                                         |
+| 7   | `NeondbContext` sudah tidak ada; hanya `AppDbContext` yang tersisa (selesai)| `Data/`| Batas data tidak jelas                                                         |
 | 8   | Ledger dibangun ulang penuh per periode (hapus lalu isi) di dalam service laporan; aturan akun permanen/sementara berada di service yang sama                                                      | `Services/Reports/GeneralLedgers/GeneralLedgersService.cs`         | Perhitungan sulit diuji tanpa database                                         |
 | 9   | `CreatePeriodAsync` ±260 baris dalam satu metode (dua mode setup, transaksi, saldo awal)                                                                                                           | `Services/Periods/PeriodsService.cs`                               | Service gemuk                                                                  |
 | 10  | Belum ada proyek uji: `AumoBackend.Test` hanya berisi `test.txt`; paket xunit dan Moq berada di proyek utama                                                                                       | `backend/AumoBackend.Test/`, `AumoBackend.csproj`                  | Tidak ada jaring pengaman; paket uji ikut ke produksi                          |
@@ -247,11 +247,8 @@ Tujuan: dua modul dengan batas jelas dalam satu solution.
 | Core Akuntansi       | ChartOfAccounts, JournalEntry, Periods, Reports, Tools (import)  |
 | Pembaca lintas modul | Home, Dashboard (hanya membaca, lewat antarmuka Core)            |
 
-- [ ] Susun folder per modul di setiap lapisan (mis. `Application/Administrator/`, `Application/Accounting/`).
 - [ ] Core Akuntansi hanya mengenal pengguna lewat `ICurrentUser` (satu `Guid`), tidak memanggil `AuthService` atau `SettingsService`.
 - [ ] Administrator tidak membaca tabel akuntansi.
-- [ ] Putuskan nasib `NeondbContext`: gabungkan 3 tabel neraca saldo ke `AppDbContext`, atau tetapkan alasan tertulis mengapa harus terpisah.
-- [ ] Larang referensi silang lewat tes arsitektur.
 
 Selesai bila: tabel dependensi antar-modul hanya satu arah (Core → antarmuka identitas pengguna).
 
@@ -303,5 +300,4 @@ Putuskan saat mencapai fasenya, lalu catat jawabannya di sini.
 |  2  | Apa syarat menutup periode (neraca seimbang, jurnal penutup, ledger segar)?        | 2.5  | Neraca saldo setelah penyesuaian wajib seimbang, jurnal penutup dibuat dan diperiksa seimbang saat penutupan, serta laba/rugi bersih wajib punya akun Retained Earnings aktif. Ledger segar bukan syarat. Rincian di Fase 2.5, butir `ClosePeriod`. |
 |  3  | Ledger dibangun ulang per periode atau diperbarui saat posting?                    | 2.5  | Dibangun ulang per periode, dipicu dari satu tempat (`EnsureFreshAsync`). Penanda kedaluwarsa: hasil `GeneralLedgerBuilder.BuildLedger` dibandingkan dengan isi staging (`IsStale`). Rincian di Fase 2.5, butir Ledger. |
 |  4  | Presisi dan pembulatan nominal (jumlah desimal)?                                   | 2.4  | Maksimal 2 angka di belakang koma dan 16 digit di depan koma, selaras dengan `DECIMAL(18,2)` serta `PrecisionScale(18, 2, true)` pada validator. Nominal yang melebihi presisi akan **ditolak** (tidak dibulatkan).                                 |
-|  5  | `NeondbContext` digabung atau tetap terpisah?                                      | 2.7  |                                                                                                                                                                                                                                                     |
 |  6  | Perlu proyek terpisah per lapisan, atau cukup folder?                              | 2.6  | Cukup folder dalam satu proyek; Fase 2.6 dibatalkan, susunan folder saat ini dipertahankan. |
