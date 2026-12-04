@@ -1,6 +1,6 @@
 namespace AumoBackend.Services.Periods;
 
-using AumoBackend.Data;
+using AumoBackend.Infrastructure.Data;
 using AumoBackend.Domain;
 using AumoBackend.DTOs;
 using AumoBackend.Helpers;

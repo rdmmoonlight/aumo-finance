@@ -1,6 +1,6 @@
 namespace AumoBackend.Test.Integration;
 
-using AumoBackend.Data;
+using AumoBackend.Infrastructure.Data;
 using AumoBackend.Models;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;

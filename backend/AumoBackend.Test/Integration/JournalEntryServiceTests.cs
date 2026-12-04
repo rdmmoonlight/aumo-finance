@@ -19,7 +19,7 @@ public class JournalEntryServiceTests(PostgresFixture fixture)
         },
     };
 
-    private static JournalEntryService Service(AumoBackend.Data.AppDbContext db) =>
+    private static JournalEntryService Service(AumoBackend.Infrastructure.Data.AppDbContext db) =>
         new(db, new TransactionNumberService(db), TestPosting.For(db));
 
     [Fact]

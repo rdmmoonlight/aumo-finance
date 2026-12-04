@@ -1,7 +1,7 @@
 namespace AumoBackend.Services.Reports.Journals;
 
 using System.Globalization;
-using AumoBackend.Data;
+using AumoBackend.Infrastructure.Data;
 using AumoBackend.DTOs.Reports;
 using AumoBackend.Helpers;
 using AumoBackend.Services.JournalEntry;

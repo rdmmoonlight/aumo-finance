@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace AumoBackend.Services.ChartOfAccounts;
 
-using AumoBackend.Data;
+using AumoBackend.Infrastructure.Data;
 using AumoBackend.DTOs;
 using AumoBackend.Helpers;
 using AumoBackend.Models;

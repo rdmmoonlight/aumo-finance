@@ -2,7 +2,7 @@ namespace AumoBackend;
 
 using System.Globalization;
 using System.Security.Claims;
-using AumoBackend.Data;
+using AumoBackend.Infrastructure.Data;
 using AumoBackend.Extensions;
 using AumoBackend.Middlewares;
 using AumoBackend.Models;

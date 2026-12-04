@@ -1,4 +1,4 @@
-using AumoBackend.Data;
+using AumoBackend.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace AumoBackend.Helpers;

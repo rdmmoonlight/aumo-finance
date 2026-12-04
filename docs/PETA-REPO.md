@@ -45,7 +45,7 @@ Satu kontainer menjalankan Nginx dan ASP.NET Core, dikelola Supervisord.
 | `Models/`                  | Entitas database dan model (akun, jurnal, buku besar, neraca saldo, periode, sesi, perangkat tepercaya)                                                     |
 | `DTOs/`, `ViewModels/`     | Objek transfer data                                                                                                                                         |
 | `Validators/`              | Validasi (FluentValidation)                                                                                                                                 |
-| `Data/`, `Migrations/`     | Konteks database dan migrasi EF Core                                                                                                                        |
+| `Infrastructure/Data/`, `Infrastructure/Migrations/` | Konteks database dan migrasi EF Core                                                                                                                        |
 | `Extensions/`              | Registrasi layanan (database, identity, versi API)                                                                                                          |
 | `Helpers/`, `Middlewares/` | Utilitas dan filter (otorisasi dasbor Hangfire)                                                                                                             |
 | `Program.cs`               | Titik masuk dan konfigurasi pipeline                                                                                                                        |

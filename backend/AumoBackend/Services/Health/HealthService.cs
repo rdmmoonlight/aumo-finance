@@ -1,6 +1,6 @@
 namespace AumoBackend.Services.Health;
 
-using AumoBackend.Data;
+using AumoBackend.Infrastructure.Data;
 using AumoBackend.DTOs;
 
 public class HealthService : IHealthService
