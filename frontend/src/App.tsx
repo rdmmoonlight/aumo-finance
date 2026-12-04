@@ -1,7 +1,6 @@
 // src/App.tsx
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { ReduxProvider } from '@/components/redux-provider';
-import { ThemeProvider } from '@/components/theme-provider';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { RouterProvider } from 'react-router';
 import { router } from './router';
 
@@ -10,11 +9,9 @@ export default function App() {
 
   return (
     <GoogleOAuthProvider clientId={googleClientId}>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <ReduxProvider>
-          <RouterProvider router={router} />
-        </ReduxProvider>
-      </ThemeProvider>
+      <ReduxProvider>
+        <RouterProvider router={router} />
+      </ReduxProvider>
     </GoogleOAuthProvider>
   );
 }
