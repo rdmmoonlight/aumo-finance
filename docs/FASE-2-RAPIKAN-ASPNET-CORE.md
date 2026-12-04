@@ -37,7 +37,7 @@ Lingkup: `backend/AumoBackend` (±12.450 baris C# di luar migrasi). Perilaku API
 | 2.3  | Hapus logika ganda (Controller → Service)                 | Sedang | Sedang |
 | 2.4  | Pusatkan aturan domain akuntansi                          | Sedang | Sedang |
 | 2.5  | Jelaskan alur posting, kunci periode, dan ledger          | Sedang | Besar  |
-| 2.6  | Susun lapisan Domain / Application / Infrastructure / Api | Sedang | Besar  |
+| 2.6  | ~~Susun lapisan Domain / Application / Infrastructure / Api~~ (dibatalkan) | -      | -      |
 | 2.7  | Tetapkan batas modul Administrator dan Core Akuntansi     | Sedang | Sedang |
 | 2.8  | Penguatan akhir                                           | Rendah | Sedang |
 
@@ -54,11 +54,11 @@ Diperiksa terhadap kode pada 2026-11-08.
 | 2.3  | Selesai                         | `AppDbContext` masih dipakai di 10 berkas `Controllers/`                                                 |
 | 2.4  | Selesai kode (6 dari 6 butir)   | Butir 1–6 selesai kode; menunggu CI hijau sebelum dinyatakan selesai                                     |
 | 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
-| 2.6  | Belum dimulai                   | Struktur lapisan belum disusun                                                                           |
+| 2.6  | Dibatalkan                      | Susunan folder saat ini sudah memadai; tidak ada pemindahan folder                                       |
 | 2.7  | Belum dimulai                   | Batas modul belum ditetapkan                                                                             |
 | 2.8  | Belum dimulai                   |                                                                                                          |
 
-Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu mulai Fase 2.6.
+Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.7.
 
 ---
 
@@ -222,26 +222,20 @@ Tujuan: alur jelas dan mudah diuji.
 
 Selesai bila: pencarian `GeneralJournals.Add` dan `GeneralJournals.Remove` di luar satu kelas tidak menemukan apa pun; tes membuktikan jurnal di periode tertutup ditolak di semua jalur.
 
-## Fase 2.6 — Susun Lapisan
+## Fase 2.6 — Susun Lapisan (Dibatalkan)
 
-Tujuan: pemisahan jelas, masih dalam satu proyek.
+Keputusan akhir: fase ini tidak dilaksanakan. Susunan folder `backend/AumoBackend/` saat ini sudah baik, sehingga pemindahan ke `Application/`, `Infrastructure/`, dan `Api/` tidak diperlukan.
 
-```
-backend/AumoBackend/
-├── Domain/            aturan dan objek akuntansi (tanpa EF Core, tanpa ASP.NET)
-├── Application/       kasus penggunaan, antarmuka layanan, DTO
-├── Infrastructure/    EF Core (AppDbContext, Migrations), penyimpanan avatar, email, pasar data
-├── Api/               Controllers, Middlewares, Program, konfigurasi
-└── Program.cs
-```
+Alasan:
 
-- [ ] Pindahkan folder satu per satu (Domain dulu, lalu Infrastructure, lalu Application, terakhir Api). Satu pemindahan per commit.
-- [ ] `Models/` dipecah: entitas persistensi ke `Infrastructure`, objek aturan ke `Domain`, model respons ke `Application`.
-- [ ] `ViewModels/` dan `DTOs/` ditinjau: satu bentuk saja untuk respons.
-- [ ] Jaga aturan dependensi dengan tes arsitektur (mis. NetArchTest) atau pemeriksaan namespace di CI.
-- [ ] Putuskan proyek terpisah (`.Domain`, `.Application`) hanya jika aturan dependensi sering dilanggar. Bila belum terjadi, tetap satu proyek.
+- Folder `Domain/` sudah ada dan bebas dari EF Core serta ASP.NET.
+- Pemindahan folder dan namespace berisiko besar (migrasi EF Core, banyak berkas bergantung pada namespace lama) dengan manfaat yang kecil.
+- Satu proyek dengan folder yang jelas sudah cukup untuk ukuran kode saat ini.
 
-Selesai bila: `Domain` tidak memiliki `using` ke EF Core atau ASP.NET; tes arsitektur hijau.
+Dampak pada fase lain:
+
+- Fase 2.7 dan 2.8 tetap berlaku dan tidak bergantung pada Fase 2.6.
+- Kriteria "Domain murni" pada bagian 4 tetap dipertahankan.
 
 ## Fase 2.7 — Batas Modul Administrator dan Core Akuntansi
 
@@ -310,4 +304,4 @@ Putuskan saat mencapai fasenya, lalu catat jawabannya di sini.
 |  3  | Ledger dibangun ulang per periode atau diperbarui saat posting?                    | 2.5  | Dibangun ulang per periode, dipicu dari satu tempat (`EnsureFreshAsync`). Penanda kedaluwarsa: hasil `GeneralLedgerBuilder.BuildLedger` dibandingkan dengan isi staging (`IsStale`). Rincian di Fase 2.5, butir Ledger. |
 |  4  | Presisi dan pembulatan nominal (jumlah desimal)?                                   | 2.4  | Maksimal 2 angka di belakang koma dan 16 digit di depan koma, selaras dengan `DECIMAL(18,2)` serta `PrecisionScale(18, 2, true)` pada validator. Nominal yang melebihi presisi akan **ditolak** (tidak dibulatkan).                                 |
 |  5  | `NeondbContext` digabung atau tetap terpisah?                                      | 2.7  |                                                                                                                                                                                                                                                     |
-|  6  | Perlu proyek terpisah per lapisan, atau cukup folder?                              | 2.6  |                                                                                                                                                                                                                                                     |
+|  6  | Perlu proyek terpisah per lapisan, atau cukup folder?                              | 2.6  | Cukup folder dalam satu proyek; Fase 2.6 dibatalkan, susunan folder saat ini dipertahankan. |
