@@ -5,6 +5,6 @@
 @import './tokens.css';
 @import './base.css';
 @import './utilities.css';
-@import './styles/fonts.css';
+@import './fonts.css';
 
 @custom-variant dark (&:is(.dark *));
