@@ -62,7 +62,6 @@ export function ElectronTitlebarSettingsMenu({
               <RefreshCw className={`h-3.5 w-3.5 ${isCheckingUpdate ? 'animate-spin' : ''}`} />
               <span>{isCheckingUpdate ? 'Mengecek Update...' : 'Cek Update'}</span>
             </span>
-            <span className="text-[10px] text-muted-foreground">Manual</span>
           </Button>
 
           <Divider className="my-1" />
