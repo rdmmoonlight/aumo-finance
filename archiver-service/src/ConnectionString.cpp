@@ -1,4 +1,4 @@
-#include "connection-string.hpp"
+#include "ConnectionString.hpp"
 
 #include <Poco/Environment.h>
 
