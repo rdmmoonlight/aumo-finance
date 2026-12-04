@@ -236,9 +236,6 @@ backend/AumoBackend/
 ```
 
 - [ ] Pindahkan folder satu per satu (Domain dulu, lalu Infrastructure, lalu Application, terakhir Api). Satu pemindahan per commit.
-  * Domain: sudah ada, bebas EF Core/ASP.NET (selesai).
-  * Infrastructure: `Data/` dan `Migrations/` dipindah ke `Infrastructure/` beserta namespace (selesai; sisa: penyimpanan avatar, email, pasar data).
-  * Application dan Api: belum.
 - [ ] `Models/` dipecah: entitas persistensi ke `Infrastructure`, objek aturan ke `Domain`, model respons ke `Application`.
 - [ ] `ViewModels/` dan `DTOs/` ditinjau: satu bentuk saja untuk respons.
 - [ ] Jaga aturan dependensi dengan tes arsitektur (mis. NetArchTest) atau pemeriksaan namespace di CI.

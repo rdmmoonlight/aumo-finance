@@ -1,6 +1,6 @@
 namespace AumoBackend.Test.Integration;
 
-using AumoBackend.Infrastructure.Data;
+using AumoBackend.Data;
 using AumoBackend.Domain;
 using AumoBackend.DTOs.Reports;
 using AumoBackend.Models;

@@ -1,7 +1,7 @@
 namespace AumoBackend.Services.JournalEntry;
 
 using System.Data;
-using AumoBackend.Infrastructure.Data;
+using AumoBackend.Data;
 using Microsoft.EntityFrameworkCore;
 
 public class TransactionNumberService(AppDbContext db) : ITransactionNumberService

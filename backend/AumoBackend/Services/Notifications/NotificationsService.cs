@@ -1,6 +1,6 @@
 namespace AumoBackend.Services.Notifications;
 
-using AumoBackend.Infrastructure.Data;
+using AumoBackend.Data;
 using AumoBackend.DTOs;
 using Microsoft.EntityFrameworkCore;
 

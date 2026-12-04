@@ -1,6 +1,6 @@
 namespace AumoBackend.Services.Reports.FinancialStatements;
 
-using AumoBackend.Infrastructure.Data;
+using AumoBackend.Data;
 using AumoBackend.Helpers;
 using AumoBackend.Models;
 using AumoBackend.Services.Reports.Worksheet;

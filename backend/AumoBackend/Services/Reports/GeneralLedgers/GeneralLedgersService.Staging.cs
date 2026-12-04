@@ -1,6 +1,6 @@
 namespace AumoBackend.Services.Reports.GeneralLedgers;
 
-using AumoBackend.Infrastructure.Data;
+using AumoBackend.Data;
 using AumoBackend.Domain;
 using AumoBackend.DTOs;
 using AumoBackend.Helpers;

@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace AumoBackend.Services.Dashboard;
 
-using AumoBackend.Infrastructure.Data;
+using AumoBackend.Data;
 using AumoBackend.DTOs;
 using AumoBackend.Helpers;
 using Microsoft.EntityFrameworkCore;
