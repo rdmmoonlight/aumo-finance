@@ -1,7 +1,7 @@
 namespace AumoBackend.Services.Reports.GeneralLedgers;
 
-using AumoBackend.DTOs;
 using AumoBackend.DTOs.Reports;
+using AumoBackend.Models;
 
 public interface IGeneralLedgersService
 {

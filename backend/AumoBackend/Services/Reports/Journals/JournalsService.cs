@@ -12,19 +12,22 @@ public partial class JournalsService : IJournalsService
 {
     private readonly AppDbContext _db;
     private readonly ITrialBalancesService _trialBalancesService;
+    private readonly IJournalPostingService _posting;
     private readonly ITransactionNumberService _transactionNumberService;
 
     public JournalsService(
-    AppDbContext db,
-    ITrialBalancesService trialBalancesService,
-    ITransactionNumberService transactionNumberService)
+        AppDbContext db,
+        ITrialBalancesService trialBalancesService,
+        IJournalPostingService posting,
+        ITransactionNumberService transactionNumberService)
     {
         _db = db;
         _trialBalancesService = trialBalancesService;
+        _posting = posting;
         _transactionNumberService = transactionNumberService;
     }
 
-    public async Task<JournalReportResult> GetJournalAsync(Guid userId, string journalType)
+    async Task<JournalReportResult> IJournalsService.GetJournalAsync(Guid userId, string journalType)
     {
         var period = await SelectedPeriodHelper.GetSelectedPeriodAsync(_db, userId);
         if (period == null)

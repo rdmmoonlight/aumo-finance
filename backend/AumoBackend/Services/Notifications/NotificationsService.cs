@@ -1,7 +1,7 @@
 namespace AumoBackend.Services.Notifications;
 
 using AumoBackend.Data;
-using AumoBackend.DTOs;
+using AumoBackend.Models;
 using Microsoft.EntityFrameworkCore;
 
 public class NotificationsService : INotificationsService
