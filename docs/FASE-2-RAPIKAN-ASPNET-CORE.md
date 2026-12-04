@@ -25,8 +25,8 @@ Lingkup: `backend/AumoBackend` (±12.450 baris C# di luar migrasi). Perilaku API
 1. Satu langkah = satu commit (atau satu PR kecil). Build harus hijau sebelum lanjut.
 2. Perilaku API tetap. Respons, kode status, dan pesan tidak diubah, kecuali dicatat di bagian "Catatan Perubahan Perilaku" di bawah.
 3. Tulis tes **sebelum** memindahkan logika (tes karakterisasi), bukan sesudahnya.
-4. Aturan dependensi arah masuk: `Api → Application → Domain`; `Infrastructure → Application/Domain`. `Domain` tidak mengenal EF Core, ASP.NET, maupun DTO.
-5. Pisahkan lewat folder dan namespace lebih dulu. Proyek terpisah hanya jika aturan dependensi sulit dijaga.
+4. `Domain` tidak mengenal EF Core, ASP.NET, maupun DTO.
+5. Struktur folder dipertahankan dalam satu proyek; tidak ada pemisahan lapisan atau modul (Fase 2.6 dan 2.7 dibatalkan).
 
 ## 3. Urutan Fase (dari termudah)
 
@@ -38,7 +38,7 @@ Lingkup: `backend/AumoBackend` (±12.450 baris C# di luar migrasi). Perilaku API
 | 2.4  | Pusatkan aturan domain akuntansi                          | Sedang | Sedang |
 | 2.5  | Jelaskan alur posting, kunci periode, dan ledger          | Sedang | Besar  |
 | 2.6  | ~~Susun lapisan Domain / Application / Infrastructure / Api~~ (dibatalkan) | -      | -      |
-| 2.7  | Tetapkan batas modul Administrator dan Core Akuntansi     | Sedang | Sedang |
+| 2.7  | ~~Tetapkan batas modul Administrator dan Core Akuntansi~~ (dibatalkan) | -      | -      |
 | 2.8  | Penguatan akhir                                           | Rendah | Sedang |
 
 ---
@@ -55,10 +55,10 @@ Diperiksa terhadap kode pada 2026-11-08.
 | 2.4  | Selesai kode (6 dari 6 butir)   | Butir 1–6 selesai kode; menunggu CI hijau sebelum dinyatakan selesai                                     |
 | 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
 | 2.6  | Dibatalkan                      | Susunan folder saat ini sudah memadai; tidak ada pemindahan folder                                       |
-| 2.7  | Belum dimulai                   | Batas modul belum ditetapkan                                                                             |
+| 2.7  | Dibatalkan                      | Tidak ada pemisahan modul; struktur layanan per fitur sudah memadai                                      |
 | 2.8  | Belum dimulai                   |                                                                                                          |
 
-Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.7.
+Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.8.
 
 ---
 
@@ -237,20 +237,14 @@ Dampak pada fase lain:
 - Fase 2.7 dan 2.8 tetap berlaku dan tidak bergantung pada Fase 2.6.
 - Kriteria "Domain murni" pada bagian 4 tetap dipertahankan.
 
-## Fase 2.7 — Batas Modul Administrator dan Core Akuntansi
+## Fase 2.7 — Batas Modul Administrator dan Core Akuntansi (Dibatalkan)
 
-Tujuan: dua modul dengan batas jelas dalam satu solution.
+Keputusan akhir: fase ini tidak dilaksanakan. Pemisahan modul tidak diperlukan karena kode memang tidak disusun per modul. Layanan sudah dikelompokkan per fitur di `Services/` (Auth/Identity, ChartOfAccounts, JournalEntry, Periods, Reports, dan seterusnya), dan itu sudah memadai.
 
-| Modul                | Isi                                                              |
-| -------------------- | ---------------------------------------------------------------- |
-| Administrator        | Auth, Identity, Settings, Notifications, Avatars/Storage, Health |
-| Core Akuntansi       | ChartOfAccounts, JournalEntry, Periods, Reports, Tools (import)  |
-| Pembaca lintas modul | Home, Dashboard (hanya membaca, lewat antarmuka Core)            |
+Dampak pada fase lain:
 
-- [ ] Core Akuntansi hanya mengenal pengguna lewat `ICurrentUser` (satu `Guid`), tidak memanggil `AuthService` atau `SettingsService`.
-- [ ] Administrator tidak membaca tabel akuntansi.
-
-Selesai bila: tabel dependensi antar-modul hanya satu arah (Core → antarmuka identitas pengguna).
+- Fase 2.8 tetap berlaku dan tidak bergantung pada Fase 2.7.
+- Kriteria "Batas modul" dihapus dari bagian 4.
 
 ## Fase 2.8 — Penguatan Akhir
 
@@ -268,7 +262,6 @@ Selesai bila: tabel dependensi antar-modul hanya satu arah (Core → antarmuka i
 | Satu pintu posting    | `GeneralJournals.Add/Remove` hanya di satu kelas                                    |
 | Kunci periode seragam | Semua jalur menolak tanggal di periode tertutup, dibuktikan tes                     |
 | Domain murni          | `Domain/` bebas dari EF Core dan ASP.NET                                            |
-| Batas modul           | Administrator dan Core Akuntansi tidak saling menyentuh data                        |
 | Testabilitas          | Aturan domain punya tes unit tanpa database; alur utama punya tes integrasi         |
 | CI                    | `dotnet build` dan `dotnet test` hijau                                              |
 
