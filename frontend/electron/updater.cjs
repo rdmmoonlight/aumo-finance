@@ -1,4 +1,5 @@
 const { app, dialog, BrowserWindow, ipcMain } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const {
   isNewerVersion,
@@ -47,6 +48,11 @@ async function checkForUpdates(options = {}) {
     const tempInstallerPath = path.join(app.getPath('temp'), safeFileName);
 
     await downloadFile(exeAsset.browser_download_url, tempInstallerPath);
+
+    const stat = fs.statSync(tempInstallerPath);
+    if (!stat.isFile() || stat.size <= 0) {
+      throw new Error('File installer yang diunduh kosong atau tidak valid.');
+    }
 
     const parentWindow = BrowserWindow.getFocusedWindow();
     const dialogOptions = {
