@@ -1,4 +1,5 @@
 // src/router.tsx
+import { useState } from 'react';
 import { ElectronTitlebar } from '@/components/electron/electron-titlebar';
 import { createBrowserRouter, createHashRouter, Outlet, type RouteObject } from 'react-router';
 
@@ -37,6 +38,12 @@ import AdjustedTrialBalancePage from '@/features/reports/trial-balances/adjusted
 import PostClosingTrialBalancePage from '@/features/reports/trial-balances/post-closing-page';
 import UnadjustedTrialBalancePage from '@/features/reports/trial-balances/unadjusted-page';
 
+function AboutRouteElement() {
+  const [open, setOpen] = useState(true);
+
+  return <AboutModal open={open} onClose={() => setOpen(false)} />;
+}
+
 function DesktopShellLayout() {
   const isElectron = typeof window !== 'undefined' && Boolean(window.electronWindow);
 
@@ -74,7 +81,7 @@ const routes: RouteObject[] = [
         // Pathless layout route pengganti _authenticated.tsx
         element: <AuthenticatedLayout />,
         children: [
-          { path: 'about', element: <AboutModal /> },
+          { path: 'about', element: <AboutRouteElement /> },
           { path: 'chart-of-accounts', element: <ChartOfAccountsPage /> },
           { path: 'dashboard', element: <DashboardPage /> },
           { path: 'home', element: <HomePage /> },
