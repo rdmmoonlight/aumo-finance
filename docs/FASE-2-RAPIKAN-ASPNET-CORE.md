@@ -56,7 +56,7 @@ Diperiksa terhadap kode pada 2026-11-08.
 | 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
 | 2.6  | Dibatalkan                      | Susunan folder saat ini sudah memadai; tidak ada pemindahan folder                                       |
 | 2.7  | Dibatalkan                      | Tidak ada pemisahan modul; struktur layanan per fitur sudah memadai                                      |
-| 2.8  | Belum dimulai                   |                                                                                                          |
+| 2.8  | Sebagian (1 dari 5 butir)       | Butir 1 selesai: penanganan kesalahan global                                                      |
 
 Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.8.
 
@@ -248,7 +248,7 @@ Dampak pada fase lain:
 
 ## Fase 2.8 — Penguatan Akhir
 
-- [ ] Penanganan kesalahan global (`ProblemDetails`/exception handler) agar pengecualian domain dipetakan ke 400/409/404 di satu tempat.
+- [x] Penanganan kesalahan global (`ProblemDetails`/exception handler) agar pengecualian domain dipetakan ke 400/409/404 di satu tempat. Diimplementasikan lewat `Middlewares/GlobalExceptionHandler.cs` (`IExceptionHandler`) dan tabel pemetaan tunggal `Middlewares/ApiExceptionMap.cs`: `DomainRuleViolation` → 400, `KeyNotFoundException` → 404, `DbUpdateConcurrencyException` → 409, lainnya → 500. Bentuk badan respons tetap `{ success, message }`. Tes: `Unit/GlobalExceptionHandlerTests.cs`.
 - [ ] Kendala database sebagai lapis kedua: `CHECK (Debit >= 0 AND Credit >= 0)`, indeks unik nomor transaksi per pengguna.
 - [ ] Kontrol konkurensi pada periode dan nomor transaksi.
 - [ ] Tes integrasi untuk alur utama: buka periode → jurnal → ledger → neraca saldo → tutup periode.

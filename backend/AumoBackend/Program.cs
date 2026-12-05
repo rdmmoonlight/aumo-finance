@@ -23,9 +23,6 @@ public partial class Program
     [LoggerMessage(EventId = 1001, Level = LogLevel.Error, Message = "Failed to run automatic database migration or seeding.")]
     private static partial void LogMigrationFailed(Microsoft.Extensions.Logging.ILogger logger, Exception exception);
 
-    [LoggerMessage(EventId = 1002, Level = LogLevel.Error, Message = "Unhandled exception on {Path}")]
-    private static partial void LogUnhandledException(Microsoft.Extensions.Logging.ILogger logger, Exception exception, PathString path);
-
     public static async Task Main(string[] args)
     {
         // Bootstrap Logger dengan ANSI Theme agar log saat startup di Render langsung berwarna
@@ -127,6 +124,8 @@ public partial class Program
                 });
             });
 
+            builder.Services.AddExceptionHandler<AumoBackend.Middlewares.GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
             builder.Services.AddHealthChecks();
             var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [];
             builder.Services.AddCors(options =>
@@ -192,23 +191,8 @@ public partial class Program
                 }
             }
 
-            if (app.Environment.IsDevelopment()) app.UseDeveloperExceptionPage();
-            else
-            {
-                app.UseHsts();
-                app.UseExceptionHandler(exceptionHandlerApp =>
-                {
-                    exceptionHandlerApp.Run(async context =>
-                    {
-                        var logger = context.RequestServices.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
-                        var exceptionHandlerFeature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
-                        if (exceptionHandlerFeature?.Error is { } error) LogUnhandledException(logger, error, context.Request.Path);
-                        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                        context.Response.ContentType = "application/json";
-                        await context.Response.WriteAsJsonAsync(new { success = false, message = "A server error occurred. Please try again in a moment." });
-                    });
-                });
-            }
+            if (!app.Environment.IsDevelopment()) app.UseHsts();
+            app.UseExceptionHandler();
 
             app.UseStaticFiles();
 
