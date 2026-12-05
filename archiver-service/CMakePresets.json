@@ -1,11 +1,11 @@
 {
-  "version": 3,
+  "version": 6,
   "configurePresets": [
     {
       "name": "windows-mingw-debug",
-      "displayName": "Windows MinGW GCC (Debug)",
+      "displayName": "Windows MinGW GCC (Debug + vcpkg)",
       "generator": "MinGW Makefiles",
-      "binaryDir": "${sourceDir}/build",
+      "binaryDir": "${sourceDir}/build/windows-mingw-debug",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -20,14 +20,16 @@
         "CMAKE_CXX_COMPILER": "C:/msys64/mingw64/bin/g++.exe",
         "PKG_CONFIG_EXECUTABLE": "C:/msys64/mingw64/bin/pkg-config.exe",
         "CMAKE_PREFIX_PATH": "C:/msys64/mingw64",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "VCPKG_TARGET_TRIPLET": "x64-mingw-dynamic",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {
       "name": "ubuntu-debug",
-      "displayName": "Ubuntu 26.04 GCC (Debug)",
+      "displayName": "Ubuntu GCC (Debug + vcpkg)",
       "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build",
+      "binaryDir": "${sourceDir}/build/ubuntu-debug",
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -36,6 +38,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     }
