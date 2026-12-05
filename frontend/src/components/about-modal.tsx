@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, CheckCircle2, AlertCircle, Download, X } from 'lucide-react';
-import type { GithubReleaseCheckResult } from './electron-app.d';
-import { fetchLatestElectronReleaseForWeb } from './electron-release';
+import type { GithubReleaseCheckResult } from '../electron-app.d';
+import { fetchLatestElectronReleaseForWeb } from '../electron-release';
 
 type ElectronAboutModalProps = {
   open: boolean;
