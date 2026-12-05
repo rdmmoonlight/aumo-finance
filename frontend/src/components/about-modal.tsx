@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, CheckCircle2, AlertCircle, Download, X } from 'lucide-react';
-import {
-  fetchLatestElectronReleaseForWeb,
-  type GithubReleaseCheckResult,
-} from './electron-release';
+import type { GithubReleaseCheckResult } from './electron-app.d';
+import { fetchLatestElectronReleaseForWeb } from './electron-release';
 
 type ElectronAboutModalProps = {
   open: boolean;
@@ -37,7 +35,6 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
       setCheckState((prev) => ({ ...prev, checking: true }));
     }
 
-    // Mode Web: cukup cek info rilis versi Electron terbaru di GitHub
     if (!api?.checkGithubRelease) {
       const webRes = await fetchLatestElectronReleaseForWeb(versionRef.current);
       if (isCancelled?.()) return;
@@ -45,7 +42,6 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
       return;
     }
 
-    // Mode Electron: cek pembaruan aplikasi desktop via IPC
     try {
       const res = await api.checkGithubRelease();
       if (isCancelled?.()) return;
