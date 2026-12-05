@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { AboutModal } from './AboutModal';
+import { AboutModal } from '../components/about-modal';
 import { MarketIndicatorsCard } from './market-indicators-card';
 
 export default function HomeContent() {
