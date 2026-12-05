@@ -12,7 +12,7 @@ type ModalCheckState = {
   result: GithubReleaseCheckResult | null;
 };
 
-export function ElectronAboutModal({ open, onClose }: ElectronAboutModalProps) {
+export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
   const [version, setVersion] = useState<string>('0.0.0');
   const [checkState, setCheckState] = useState<ModalCheckState>({
     checking: false,
