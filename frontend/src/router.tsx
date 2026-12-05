@@ -7,7 +7,7 @@ import LandingPage from '#/features/landing/landing-page';
 import AuthenticatedLayout from '@/components/authenticated-layout';
 
 // Import halaman Auth & Authenticated lainnya sesuai path proyek Anda
-import AboutPage from '@/features/about/about-page';
+import AboutPage from '@/components/about-modal';
 import AuthPage from '@/features/auth/auth';
 import LoginPage from '@/features/auth/login-page';
 import RegisterPage from '@/features/auth/register-page';
