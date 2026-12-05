@@ -56,7 +56,7 @@ Diperiksa terhadap kode pada 2026-11-08.
 | 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
 | 2.6  | Dibatalkan                      | Susunan folder saat ini sudah memadai; tidak ada pemindahan folder                                       |
 | 2.7  | Dibatalkan                      | Tidak ada pemisahan modul; struktur layanan per fitur sudah memadai                                      |
-| 2.8  | Sebagian (3 dari 5 butir)       | Butir 1 sampai 3 selesai: kesalahan global, kendala DB, konkurensi                                                     |
+| 2.8  | Sebagian (4 dari 5 butir)       | Butir 1 sampai 4 selesai: kesalahan global, kendala DB, konkurensi, tes alur utama                                     |
 
 Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.8.
 
@@ -261,7 +261,10 @@ Dampak pada fase lain:
   - Pemeriksaan "jurnal sudah pernah dibalik" dipindah ke dalam kunci, agar dua permintaan bersamaan tidak sama-sama lolos.
   - Tidak ada perubahan skema.
   - Tes: `Integration/ConcurrencyTests.cs`.
-- [ ] Tes integrasi untuk alur utama: buka periode → jurnal → ledger → neraca saldo → tutup periode.
+- [x] Tes integrasi untuk alur utama: buka periode → jurnal → ledger → neraca saldo → tutup periode.
+  - `Integration/MainFlowTests.cs`, dimulai dari pengguna kosong (tanpa `SeededUser`), lewat layanan yang sama dengan aplikasi.
+  - Alur: `CreatePeriodAsync` (saldo awal Kas 1.000 dan Bank 500) → pilih periode → dua jurnal (penjualan 800, beban 300) → buku besar permanen (saldo berjalan Kas 1.000, 1.800, 1.500) dan sementara (laba bersih 500) → neraca saldo sebelum penyesuaian (debit = kredit = 2.300) → `ClosePeriodAsync` → neraca saldo pasca-penutupan (2.000 = 2.000, Laba Ditahan 2.000) → jurnal baru di periode tertutup ditolak.
+  - Tes kedua: periode berikutnya tidak dapat dibuka selama periode sebelumnya masih terbuka.
 - [ ] Perbarui `PETA-REPO.md` dan dokumen ini sesuai struktur akhir.
 
 ## 4. Definisi Selesai Fase 2
