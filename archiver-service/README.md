@@ -20,4 +20,3 @@ Aturan sistem arsip:
 - Idempoten; dijalankan saat start lalu tiap ARCHIVE_INTERVAL_MINUTES (default 360).
 - Koneksi: DATABASE_URL, atau ConnectionStrings__DefaultConnection (format Npgsql
   dikonversi otomatis ke libpq).
-  
