@@ -98,6 +98,7 @@ public partial class PeriodsService
             this.db.ChangeTracker.Clear();
 
             await using var transaction = await this.db.Database.BeginTransactionAsync();
+            await UserPeriodLock.AcquireAsync(this.db, userId);
 
             var periodExists = await this.db.Periods.AnyAsync(p => p.UserId == userId && p.StartDate == startDate);
             if (periodExists)

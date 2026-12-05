@@ -3,6 +3,7 @@ namespace AumoBackend.Services.JournalEntry;
 using System.Data;
 using AumoBackend.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 public class TransactionNumberService(AppDbContext db) : ITransactionNumberService
 {
@@ -17,6 +18,9 @@ public class TransactionNumberService(AppDbContext db) : ITransactionNumberServi
         }
 
         using var command = connection.CreateCommand();
+
+        // Ikut transaksi yang sedang berjalan: nomor ikut dibatalkan bila posting gagal (tidak ada nomor yang terbuang).
+        command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
         command.CommandText = @"
                 INSERT INTO ""TransactionCounters"" (""UserId"", ""CounterKey"", ""LastSequence"")
                 VALUES (@userId, @counterKey, 1)

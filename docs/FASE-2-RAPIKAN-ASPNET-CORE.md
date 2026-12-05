@@ -56,7 +56,7 @@ Diperiksa terhadap kode pada 2026-11-08.
 | 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
 | 2.6  | Dibatalkan                      | Susunan folder saat ini sudah memadai; tidak ada pemindahan folder                                       |
 | 2.7  | Dibatalkan                      | Tidak ada pemisahan modul; struktur layanan per fitur sudah memadai                                      |
-| 2.8  | Sebagian (2 dari 5 butir)       | Butir 1 dan 2 selesai: kesalahan global, kendala DB                                                     |
+| 2.8  | Sebagian (3 dari 5 butir)       | Butir 1 sampai 3 selesai: kesalahan global, kendala DB, konkurensi                                                     |
 
 Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.8.
 
@@ -254,7 +254,13 @@ Dampak pada fase lain:
   - Migrasi berhenti dengan pesan jelas (tanpa mengubah data) bila data lama melanggar salah satu aturan; periksa dulu sebelum deploy.
   - Pemulihan arsip (`ON CONFLICT DO NOTHING`) tetap aman terhadap indeks unik.
   - Tes: `Integration/GeneralJournalConstraintTests.cs`.
-- [ ] Kontrol konkurensi pada periode dan nomor transaksi.
+- [x] Kontrol konkurensi pada periode dan nomor transaksi.
+  - Kunci per pengguna `Services/UserPeriodLock.cs` (`pg_advisory_xact_lock`, dilepas saat commit atau rollback). Dipakai oleh posting, ubah, dan hapus jurnal (`JournalPostingService`), tutup periode, buat periode, jurnal pembalik, dan hitung ulang buku besar. Operasi pengguna yang sama berjalan bergantian; pengguna berbeda tidak saling menunggu.
+  - Posting kini satu transaksi: pemeriksaan kunci periode, nomor transaksi, `JournalEntryId`, dan penyimpanan baris tidak dapat disela penutupan periode oleh permintaan lain.
+  - `TransactionNumberService` ikut transaksi yang berjalan, sehingga nomor tidak terbuang bila posting dibatalkan.
+  - Pemeriksaan "jurnal sudah pernah dibalik" dipindah ke dalam kunci, agar dua permintaan bersamaan tidak sama-sama lolos.
+  - Tidak ada perubahan skema.
+  - Tes: `Integration/ConcurrencyTests.cs`.
 - [ ] Tes integrasi untuk alur utama: buka periode → jurnal → ledger → neraca saldo → tutup periode.
 - [ ] Perbarui `PETA-REPO.md` dan dokumen ini sesuai struktur akhir.
 
@@ -288,6 +294,7 @@ Isi bagian ini bila ada perubahan yang terlihat dari luar.
 | 2026-12-03 | Buku besar kini dibangun ulang bila isi staging berbeda dari hasil perhitungan jurnal periode (nominal, akun, tanggal, keterangan, saldo berjalan), bukan hanya bila jumlah baris berbeda; tidak lagi dibangun ulang pada setiap pembacaan bila periode hanya punya akun permanen (atau hanya sementara), atau punya akun berjenis tidak dikenal | Penanda kedaluwarsa yang tepat. Isi respons API tidak berubah; hanya data yang usang kini selalu diperbarui |
 | 2026-12-05 | Pengecualian yang lolos dari controller kini dipetakan di satu tempat: `DomainRuleViolation` 400, `KeyNotFoundException` 404, `DbUpdateConcurrencyException` 409 (sebelumnya 500 pada produksi). Pada Development, respons 500 memuat `detail` dan halaman pengecualian pengembang tidak dipakai lagi | Fase 2.8 butir 1. Bentuk badan respons tetap `{ success, message }`; controller yang sudah menangkap pengecualian tidak berubah |
 | 2026-12-05 | Tabel `GeneralJournal` menolak `Debit` atau `Credit` negatif, serta nomor transaksi yang sama dengan urutan baris yang sama untuk pengguna yang sama (kesalahan `DbUpdateException`, 500 di API) | Fase 2.8 butir 2: lapis kedua setelah aturan domain. Aturan domain dan generator nomor sudah mencegahnya, sehingga tidak terlihat pada alur normal |
+| 2026-12-05 | Permintaan bersamaan dari pengguna yang sama kini diproses bergantian (posting, tutup periode, buat periode, jurnal pembalik, hitung ulang buku besar). Jurnal pembalik yang diminta dua kali bersamaan: yang kedua ditolak dengan pesan yang sama seperti biasa | Fase 2.8 butir 3. Mencegah jurnal masuk ke periode yang sedang ditutup, periode atau buku besar ganda, dan nomor transaksi terbuang. Tidak ada perubahan bentuk respons |
 
 ## 6. Pertanyaan Keputusan
 

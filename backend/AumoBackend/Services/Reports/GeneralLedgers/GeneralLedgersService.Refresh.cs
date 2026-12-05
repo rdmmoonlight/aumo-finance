@@ -26,6 +26,7 @@ public partial class GeneralLedgersService
         {
             this.db.ChangeTracker.Clear();
             await using var tx = await this.db.Database.BeginTransactionAsync();
+            await UserPeriodLock.AcquireAsync(this.db, userId);
             try
             {
                 await this.ClearLedgerDataForPeriodAsync(userId, selectedPeriod.Id);

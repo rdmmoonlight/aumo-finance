@@ -24,6 +24,7 @@ public partial class PeriodsService
         {
             this.db.ChangeTracker.Clear();
             await using var transaction = await this.db.Database.BeginTransactionAsync();
+            await UserPeriodLock.AcquireAsync(this.db, userId);
 
             var entity = await this.db.Periods.FirstOrDefaultAsync(p => p.Id == periodId && p.UserId == userId);
             if (entity == null)

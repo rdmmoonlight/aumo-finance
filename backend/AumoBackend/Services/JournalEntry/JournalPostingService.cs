@@ -15,10 +15,25 @@ public sealed class JournalPostingService(AppDbContext db, ITransactionNumberSer
     private const string ClosedDateMessage = "This date falls within a closed accounting period. Choose a date in an open period.";
     private const string LockedEntryMessage = "This journal falls within a closed accounting period and cannot be changed.";
 
-    public async Task<PostedJournal> PostAsync(PostJournalCommand command, CancellationToken ct = default)
+    // Setiap operasi tulis berjalan di bawah kunci pengguna (UserPeriodLock) dalam satu transaksi: pemeriksaan kunci
+    // periode, alokasi nomor transaksi, dan penyimpanan baris tidak dapat disela penutupan periode oleh permintaan lain.
+    public Task<PostedJournal> PostAsync(PostJournalCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);
+        return UserPeriodLock.RunAsync(db, command.UserId, () => this.PostCoreAsync(command, ct), ct);
+    }
 
+    public Task<PostedJournal> ReplaceAsync(ReplaceJournalCommand command, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return UserPeriodLock.RunAsync(db, command.UserId, () => this.ReplaceCoreAsync(command, ct), ct);
+    }
+
+    public Task<int> RemoveAsync(Guid userId, int journalEntryId, CancellationToken ct = default)
+        => UserPeriodLock.RunAsync(db, userId, () => this.RemoveCoreAsync(userId, journalEntryId, ct), ct);
+
+    private async Task<PostedJournal> PostCoreAsync(PostJournalCommand command, CancellationToken ct)
+    {
         // Seluruh pemeriksaan dilakukan lebih dulu, sebelum nomor transaksi terpakai:
         // 1. aturan domain (baris, saldo seimbang), 2. akun aktif milik pengguna, 3. kunci periode menurut tanggal.
         var entry = AumoBackend.Domain.JournalEntry.Create(command.Lines);
@@ -51,10 +66,8 @@ public sealed class JournalPostingService(AppDbContext db, ITransactionNumberSer
         return new PostedJournal(journalEntryId, transactionNumber, journalType, entryDate, createdAt, null, rows);
     }
 
-    public async Task<PostedJournal> ReplaceAsync(ReplaceJournalCommand command, CancellationToken ct = default)
+    private async Task<PostedJournal> ReplaceCoreAsync(ReplaceJournalCommand command, CancellationToken ct)
     {
-        ArgumentNullException.ThrowIfNull(command);
-
         var existing = await this.LoadEntryAsync(command.UserId, command.JournalEntryId, ct);
         var header = existing[0];
 
@@ -89,7 +102,7 @@ public sealed class JournalPostingService(AppDbContext db, ITransactionNumberSer
             entryDate, header.CreatedAt, updatedAt, rows);
     }
 
-    public async Task<int> RemoveAsync(Guid userId, int journalEntryId, CancellationToken ct = default)
+    private async Task<int> RemoveCoreAsync(Guid userId, int journalEntryId, CancellationToken ct)
     {
         var existing = await this.LoadEntryAsync(userId, journalEntryId, ct);
 

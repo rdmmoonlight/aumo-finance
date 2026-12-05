@@ -51,22 +51,6 @@ public partial class JournalsService
             throw new DomainRuleViolation("Jurnal yang dibalik harus bertanggal sebelum awal periode terpilih.");
         }
 
-        // Satu jurnal sumber hanya boleh dibalik satu kali.
-        var alreadyReversed = await _db.GeneralJournals
-            .AsNoTracking()
-            .Where(g => g.UserId == userId
-                     && g.JournalType == ReversingType
-                     && g.SourceJournalEntryId != null
-                     && sourceIds.Contains(g.SourceJournalEntryId.Value))
-            .Select(g => g.SourceJournalEntryId!.Value)
-            .Distinct()
-            .ToListAsync();
-
-        if (alreadyReversed.Count > 0)
-        {
-            throw new DomainRuleViolation($"Jurnal berikut sudah pernah dibalik: {string.Join(", ", alreadyReversed)}.");
-        }
-
         var createdAt = DateTime.UtcNow;
         var sourceGroups = sourceRows.GroupBy(g => g.JournalEntryId).ToList();
 
@@ -76,6 +60,24 @@ public partial class JournalsService
         {
             _db.ChangeTracker.Clear();
             await using var tx = await _db.Database.BeginTransactionAsync();
+            await UserPeriodLock.AcquireAsync(_db, userId);
+
+            // Satu jurnal sumber hanya boleh dibalik satu kali. Diperiksa setelah kunci pengguna diambil, sehingga dua
+            // permintaan bersamaan tidak dapat sama-sama lolos.
+            var alreadyReversed = await _db.GeneralJournals
+                .AsNoTracking()
+                .Where(g => g.UserId == userId
+                         && g.JournalType == ReversingType
+                         && g.SourceJournalEntryId != null
+                         && sourceIds.Contains(g.SourceJournalEntryId.Value))
+                .Select(g => g.SourceJournalEntryId!.Value)
+                .Distinct()
+                .ToListAsync();
+
+            if (alreadyReversed.Count > 0)
+            {
+                throw new DomainRuleViolation($"Jurnal berikut sudah pernah dibalik: {string.Join(", ", alreadyReversed)}.");
+            }
 
             var posted = new List<PostedJournal>();
             foreach (var group in sourceGroups)
