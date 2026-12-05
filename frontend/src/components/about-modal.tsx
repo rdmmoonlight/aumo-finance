@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, CheckCircle2, AlertCircle, Download, X } from 'lucide-react';
-import pkg from '../package.json'; // sesuaikan path relatif ke package.json jika perlu
 import type { GithubReleaseCheckResult } from './electron/electron-app';
 
 type ElectronAboutModalProps = {
@@ -22,7 +21,7 @@ type GithubReleaseItem = {
 
 const GITHUB_OWNER = 'rdmmoonlight';
 const GITHUB_REPO = 'aumo-finance';
-const WEB_VERSION = pkg.version;
+const WEB_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.0.0';
 
 async function fetchLatestElectronReleaseForWeb(
   webVersion: string
