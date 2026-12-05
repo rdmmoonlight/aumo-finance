@@ -1,5 +1,10 @@
 {
   "name": "archiver-service",
   "version": "0.1.0",
-  "dependencies": ["poco", "libpqxx"]
+  "dependencies": [{
+      "name": "poco",
+      "features": [
+        "util"
+      ]
+    }, "libpqxx"]
 }
