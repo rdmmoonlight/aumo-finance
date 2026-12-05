@@ -1,5 +1,3 @@
-export {};
-
 export type GithubReleaseCheckResult = {
   status: 'up-to-date' | 'update-available' | 'error';
   currentVersion: string;
@@ -12,6 +10,8 @@ export type ElectronAppApi = {
   getVersion: () => Promise<string>;
   checkGithubRelease: () => Promise<GithubReleaseCheckResult>;
 };
+
+export {};
 
 declare global {
   interface Window {
