@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, CheckCircle2, AlertCircle, Download, X } from 'lucide-react';
-import type { GithubReleaseCheckResult } from './electron/electron-app';
+import {
+  fetchLatestElectronReleaseForWeb,
+  type GithubReleaseCheckResult,
+} from './electron-release';
 
 type ElectronAboutModalProps = {
   open: boolean;
@@ -12,84 +15,7 @@ type ModalCheckState = {
   result: GithubReleaseCheckResult | null;
 };
 
-type GithubReleaseItem = {
-  draft?: boolean;
-  prerelease?: boolean;
-  tag_name?: string;
-  html_url?: string;
-};
-
-const GITHUB_OWNER = 'rdmmoonlight';
-const GITHUB_REPO = 'aumo-finance';
 const WEB_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.0.0';
-
-async function fetchLatestElectronReleaseForWeb(
-  webVersion: string
-): Promise<GithubReleaseCheckResult> {
-  const defaultReleasesUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
-
-  try {
-    const response = await fetch(
-      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=30`,
-      {
-        headers: {
-          Accept: 'application/vnd.github+json',
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`GitHub API error: HTTP ${response.status}`);
-    }
-
-    const releases: unknown = await response.json();
-    if (!Array.isArray(releases)) {
-      throw new Error('Format respons rilis tidak valid.');
-    }
-
-    const latestElRelease =
-      (releases as GithubReleaseItem[]).find(
-        (rel) =>
-          rel &&
-          !rel.draft &&
-          !rel.prerelease &&
-          typeof rel.tag_name === 'string' &&
-          rel.tag_name.endsWith('.EL')
-      ) || null;
-
-    if (!latestElRelease || !latestElRelease.tag_name) {
-      return {
-        status: 'up-to-date',
-        currentVersion: webVersion,
-        latestVersion: null,
-        releaseUrl: defaultReleasesUrl,
-        message: 'Belum ada rilis versi Desktop (.EL) di GitHub Releases.',
-      };
-    }
-
-    const latestVersion = String(latestElRelease.tag_name).trim();
-    const releaseUrl = latestElRelease.html_url || defaultReleasesUrl;
-
-    return {
-      status: 'update-available',
-      currentVersion: webVersion,
-      latestVersion,
-      releaseUrl,
-      message: `Versi Desktop terbaru: ${latestVersion}`,
-    };
-  } catch (err) {
-    return {
-      status: 'error',
-      currentVersion: webVersion,
-      latestVersion: null,
-      releaseUrl: null,
-      message:
-        err instanceof Error
-          ? err.message
-          : 'Terjadi kesalahan saat memeriksa rilis Desktop di GitHub.',
-    };
-  }
-}
 
 export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
   const isElectron =
