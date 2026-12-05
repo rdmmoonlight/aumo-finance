@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, CheckCircle2, AlertCircle, Download, X } from 'lucide-react';
+import pkg from '../package.json'; // sesuaikan path relatif ke package.json jika perlu
 import type { GithubReleaseCheckResult } from './electron/electron-app';
 
 type ElectronAboutModalProps = {
@@ -12,57 +13,132 @@ type ModalCheckState = {
   result: GithubReleaseCheckResult | null;
 };
 
+type GithubReleaseItem = {
+  draft?: boolean;
+  prerelease?: boolean;
+  tag_name?: string;
+  html_url?: string;
+};
+
+const GITHUB_OWNER = 'rdmmoonlight';
+const GITHUB_REPO = 'aumo-finance';
+const WEB_VERSION = pkg.version;
+
+async function fetchLatestElectronReleaseForWeb(
+  webVersion: string
+): Promise<GithubReleaseCheckResult> {
+  const defaultReleasesUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
+
+  try {
+    const response = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases?per_page=30`,
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`GitHub API error: HTTP ${response.status}`);
+    }
+
+    const releases: unknown = await response.json();
+    if (!Array.isArray(releases)) {
+      throw new Error('Format respons rilis tidak valid.');
+    }
+
+    const latestElRelease =
+      (releases as GithubReleaseItem[]).find(
+        (rel) =>
+          rel &&
+          !rel.draft &&
+          !rel.prerelease &&
+          typeof rel.tag_name === 'string' &&
+          rel.tag_name.endsWith('.EL')
+      ) || null;
+
+    if (!latestElRelease || !latestElRelease.tag_name) {
+      return {
+        status: 'up-to-date',
+        currentVersion: webVersion,
+        latestVersion: null,
+        releaseUrl: defaultReleasesUrl,
+        message: 'Belum ada rilis versi Desktop (.EL) di GitHub Releases.',
+      };
+    }
+
+    const latestVersion = String(latestElRelease.tag_name).trim();
+    const releaseUrl = latestElRelease.html_url || defaultReleasesUrl;
+
+    return {
+      status: 'update-available',
+      currentVersion: webVersion,
+      latestVersion,
+      releaseUrl,
+      message: `Versi Desktop terbaru: ${latestVersion}`,
+    };
+  } catch (err) {
+    return {
+      status: 'error',
+      currentVersion: webVersion,
+      latestVersion: null,
+      releaseUrl: null,
+      message:
+        err instanceof Error
+          ? err.message
+          : 'Terjadi kesalahan saat memeriksa rilis Desktop di GitHub.',
+    };
+  }
+}
+
 export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
-  const [version, setVersion] = useState<string>('0.0.0');
+  const isElectron =
+    typeof window !== 'undefined' && Boolean(window.electronApp?.checkGithubRelease);
+
+  const [version, setVersion] = useState<string>(isElectron ? '0.0.0' : WEB_VERSION);
+  const versionRef = useRef(version);
+  versionRef.current = version;
+
   const [checkState, setCheckState] = useState<ModalCheckState>({
     checking: false,
     result: null,
   });
 
-  const runCheck = useCallback(
-    async (isCancelled?: () => boolean) => {
-      const api = typeof window !== 'undefined' ? window.electronApp : undefined;
+  const runCheck = useCallback(async (isCancelled?: () => boolean) => {
+    const api = typeof window !== 'undefined' ? window.electronApp : undefined;
 
-      if (!api?.checkGithubRelease) {
-        if (!isCancelled?.()) {
-          setCheckState({
-            checking: false,
-            result: {
-              status: 'error',
-              currentVersion: version,
-              latestVersion: null,
-              releaseUrl: null,
-              message: 'Bridge Electron tidak tersedia.',
-            },
-          });
-        }
-        return;
-      }
+    if (!isCancelled?.()) {
+      setCheckState((prev) => ({ ...prev, checking: true }));
+    }
 
-      if (!isCancelled?.()) {
-        setCheckState((prev) => ({ ...prev, checking: true }));
-      }
+    // Mode Web: cukup cek info rilis versi Electron terbaru di GitHub
+    if (!api?.checkGithubRelease) {
+      const webRes = await fetchLatestElectronReleaseForWeb(versionRef.current);
+      if (isCancelled?.()) return;
+      setCheckState({ checking: false, result: webRes });
+      return;
+    }
 
-      try {
-        const res = await api.checkGithubRelease();
-        if (isCancelled?.()) return;
-        setCheckState({ checking: false, result: res });
-      } catch {
-        if (isCancelled?.()) return;
-        setCheckState({
-          checking: false,
-          result: {
-            status: 'error',
-            currentVersion: version,
-            latestVersion: null,
-            releaseUrl: null,
-            message: 'Terjadi kesalahan saat memeriksa rilis GitHub.',
-          },
-        });
-      }
-    },
-    [version]
-  );
+    // Mode Electron: cek pembaruan aplikasi desktop via IPC
+    try {
+      const res = await api.checkGithubRelease();
+      if (isCancelled?.()) return;
+      setCheckState({ checking: false, result: res });
+    } catch {
+      if (isCancelled?.()) return;
+      setCheckState({
+        checking: false,
+        result: {
+          status: 'error',
+          currentVersion: versionRef.current,
+          latestVersion: null,
+          releaseUrl: null,
+          message: 'Terjadi kesalahan saat memeriksa rilis GitHub.',
+        },
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -76,6 +152,8 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
           if (!cancelled && v) setVersion(String(v));
         })
         .catch(() => {});
+    } else {
+      setVersion(WEB_VERSION);
     }
 
     runCheck(() => cancelled);
@@ -114,10 +192,10 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
             </div>
             <div>
               <h2 id="electron-about-title" className="text-lg font-semibold leading-tight">
-                Aumo Finance Desktop
+                {isElectron ? 'Aumo Finance Desktop' : 'Aumo Finance'}
               </h2>
               <p className="mt-0.5 font-mono text-xs text-slate-400">
-                Versi {version.replace(/^v/i, '')}
+                {isElectron ? 'Versi' : 'Versi Web'} {version.replace(/^v/i, '')}
               </p>
             </div>
           </div>
@@ -146,7 +224,9 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
 
             <span className="text-slate-200">
               {checking
-                ? 'Memeriksa rilis terbaru di GitHub...'
+                ? isElectron
+                  ? 'Memeriksa rilis terbaru di GitHub...'
+                  : 'Memeriksa versi Desktop terbaru di GitHub...'
                 : result?.message ?? 'Siap memeriksa rilis.'}
             </span>
           </div>
@@ -160,14 +240,14 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
                 className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
               >
                 <Download className="h-3.5 w-3.5" />
-                Unduh di GitHub Releases
+                {isElectron ? 'Unduh di GitHub Releases' : 'Unduh Versi Desktop'}
               </a>
             </div>
           )}
         </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-slate-800 pt-4 text-xs">
-          <span className="text-slate-400">Sumber pembaruan: GitHub Releases</span>
+          <span className="text-slate-400">Sumber rilis: GitHub Releases</span>
           <button
             type="button"
             disabled={checking}
