@@ -112,29 +112,39 @@ function launchInstallerAndRestart(installerPath) {
 
   if (process.platform === 'win32') {
     const logPath = path.join(app.getPath('userData'), 'updater-restart.log');
-    const log = (msg) =>
-      `Add-Content -LiteralPath ${psQuote(logPath)} -Value ("[{0}] {1}" -f (Get-Date -Format s), ${psQuote(msg)})`;
+    const scriptPath = path.join(app.getPath('temp'), `aumo-update-${Date.now()}.ps1`);
 
-    // Tunggu aplikasi berhenti, pasang senyap, lalu buka kembali. Setiap langkah dicatat ke log.
-    const psCommand = [
+    const psScript = [
       `$ErrorActionPreference = 'Continue'`,
-      log('menunggu aplikasi berhenti'),
-      `Wait-Process -Id ${process.pid} -Timeout 30 -ErrorAction SilentlyContinue`,
-      `Start-Sleep -Milliseconds 2000`,
-      log('menjalankan installer'),
-      `$p = Start-Process -FilePath ${psQuote(installerPath)} -ArgumentList '/S' -PassThru -Wait`,
-      `Add-Content -LiteralPath ${psQuote(logPath)} -Value ("[{0}] installer selesai, exit code {1}" -f (Get-Date -Format s), $p.ExitCode)`,
-      `Start-Sleep -Milliseconds 2000`,
-      `if (Test-Path -LiteralPath ${psQuote(targetExePath)}) { Start-Process -FilePath ${psQuote(targetExePath)} -WindowStyle Normal; ${log('aplikasi dibuka kembali')} } else { ${log('exe tidak ditemukan setelah install')} }`,
-    ].join('; ');
+      `$logFile = ${psQuote(logPath)}`,
+      `$installer = ${psQuote(installerPath)}`,
+      `$appExe = ${psQuote(targetExePath)}`,
+      `$targetPid = ${process.pid}`,
+      `function Write-Log([string]$m) { Add-Content -LiteralPath $logFile -Value ("[{0}] {1}" -f (Get-Date -Format s), $m) }`,
+      `Write-Log "menunggu aplikasi (PID $targetPid) berhenti"`,
+      `Wait-Process -Id $targetPid -Timeout 30 -ErrorAction SilentlyContinue`,
+      `Start-Sleep -Seconds 2`,
+      `if (-not (Test-Path -LiteralPath $installer)) { Write-Log "installer tidak ditemukan: $installer"; exit 1 }`,
+      `Write-Log "menjalankan installer: $installer"`,
+      `$p = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait`,
+      `Write-Log ("installer selesai, exit code " + $p.ExitCode)`,
+      `Start-Sleep -Seconds 2`,
+      `if (Test-Path -LiteralPath $appExe) {`,
+      `  Write-Log "membuka kembali aplikasi: $appExe"`,
+      `  Start-Process -FilePath $appExe`,
+      `} else {`,
+      `  Write-Log "exe tidak ditemukan setelah install: $appExe"`,
+      `}`,
+    ].join('\r\n');
+
+    fs.writeFileSync(scriptPath, psScript, 'utf8');
 
     const child = spawn(
       'powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', psCommand],
+      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath],
       {
         detached: true,
         stdio: 'ignore',
-        windowsHide: true,
       }
     );
 
@@ -161,12 +171,8 @@ function launchInstallerAndRestart(installerPath) {
   }
 
   setTimeout(() => {
-    app.quit();
-  }, 300);
-
-  setTimeout(() => {
     app.exit(0);
-  }, 3000);
+  }, 250);
 }
 
 function registerAppReleaseIpc() {
