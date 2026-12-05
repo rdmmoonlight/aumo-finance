@@ -56,7 +56,7 @@ Diperiksa terhadap kode pada 2026-11-08.
 | 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
 | 2.6  | Dibatalkan                      | Susunan folder saat ini sudah memadai; tidak ada pemindahan folder                                       |
 | 2.7  | Dibatalkan                      | Tidak ada pemisahan modul; struktur layanan per fitur sudah memadai                                      |
-| 2.8  | Sebagian (1 dari 5 butir)       | Butir 1 selesai: penanganan kesalahan global                                                      |
+| 2.8  | Sebagian (2 dari 5 butir)       | Butir 1 dan 2 selesai: kesalahan global, kendala DB                                                     |
 
 Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.8.
 
@@ -249,7 +249,11 @@ Dampak pada fase lain:
 ## Fase 2.8 — Penguatan Akhir
 
 - [x] Penanganan kesalahan global (`ProblemDetails`/exception handler) agar pengecualian domain dipetakan ke 400/409/404 di satu tempat. Diimplementasikan lewat `Middlewares/GlobalExceptionHandler.cs` (`IExceptionHandler`) dan tabel pemetaan tunggal `Middlewares/ApiExceptionMap.cs`: `DomainRuleViolation` → 400, `KeyNotFoundException` → 404, `DbUpdateConcurrencyException` → 409, lainnya → 500. Bentuk badan respons tetap `{ success, message }`. Tes: `Unit/GlobalExceptionHandlerTests.cs`.
-- [ ] Kendala database sebagai lapis kedua: `CHECK (Debit >= 0 AND Credit >= 0)`, indeks unik nomor transaksi per pengguna.
+- [x] Kendala database sebagai lapis kedua: `CHECK (Debit >= 0 AND Credit >= 0)`, indeks unik nomor transaksi per pengguna.
+  - Ditambahkan lewat migrasi `20261205090000_AddGeneralJournalConstraints`: `CK_GeneralJournal_Debit_Credit_NonNegative` (`"Debit" >= 0 AND "Credit" >= 0`) dan indeks unik `UX_GeneralJournal_UserId_TransactionNumber_LineOrder`. Satu nomor transaksi memuat beberapa baris, sehingga keunikan berlaku per (pengguna, nomor transaksi, urutan baris), bukan per (pengguna, nomor transaksi). Indeks ini menggantikan `IX_GeneralJournal_UserId_TransactionNumber`.
+  - Migrasi berhenti dengan pesan jelas (tanpa mengubah data) bila data lama melanggar salah satu aturan; periksa dulu sebelum deploy.
+  - Pemulihan arsip (`ON CONFLICT DO NOTHING`) tetap aman terhadap indeks unik.
+  - Tes: `Integration/GeneralJournalConstraintTests.cs`.
 - [ ] Kontrol konkurensi pada periode dan nomor transaksi.
 - [ ] Tes integrasi untuk alur utama: buka periode → jurnal → ledger → neraca saldo → tutup periode.
 - [ ] Perbarui `PETA-REPO.md` dan dokumen ini sesuai struktur akhir.
@@ -283,6 +287,7 @@ Isi bagian ini bila ada perubahan yang terlihat dari luar.
 | 2026-11-24 | Saat periode ditutup, snapshot neraca saldo pasca-penutupan langsung disimpan (sebelumnya baru dibuat saat laporan dibuka). `ClosePeriodAsync` kini berjalan dalam satu transaksi                                     | Jurnal penutup dibentuk dan diperiksa saat penutupan, bukan saat dilihat. Respons sukses tidak berubah                                                                            |
 | 2026-12-03 | Buku besar kini dibangun ulang bila isi staging berbeda dari hasil perhitungan jurnal periode (nominal, akun, tanggal, keterangan, saldo berjalan), bukan hanya bila jumlah baris berbeda; tidak lagi dibangun ulang pada setiap pembacaan bila periode hanya punya akun permanen (atau hanya sementara), atau punya akun berjenis tidak dikenal | Penanda kedaluwarsa yang tepat. Isi respons API tidak berubah; hanya data yang usang kini selalu diperbarui |
 | 2026-12-05 | Pengecualian yang lolos dari controller kini dipetakan di satu tempat: `DomainRuleViolation` 400, `KeyNotFoundException` 404, `DbUpdateConcurrencyException` 409 (sebelumnya 500 pada produksi). Pada Development, respons 500 memuat `detail` dan halaman pengecualian pengembang tidak dipakai lagi | Fase 2.8 butir 1. Bentuk badan respons tetap `{ success, message }`; controller yang sudah menangkap pengecualian tidak berubah |
+| 2026-12-05 | Tabel `GeneralJournal` menolak `Debit` atau `Credit` negatif, serta nomor transaksi yang sama dengan urutan baris yang sama untuk pengguna yang sama (kesalahan `DbUpdateException`, 500 di API) | Fase 2.8 butir 2: lapis kedua setelah aturan domain. Aturan domain dan generator nomor sudah mencegahnya, sehingga tidak terlihat pada alur normal |
 
 ## 6. Pertanyaan Keputusan
 

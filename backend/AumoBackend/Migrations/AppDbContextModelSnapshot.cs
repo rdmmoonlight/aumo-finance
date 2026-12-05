@@ -256,9 +256,13 @@ namespace AumoBackend.Migrations
 
                     b.HasIndex(new[] { "UserId", "EntryDate" }, "IX_GeneralJournal_UserId_EntryDate");
 
-                    b.HasIndex(new[] { "UserId", "TransactionNumber" }, "IX_GeneralJournal_UserId_TransactionNumber");
+                    b.HasIndex(new[] { "UserId", "TransactionNumber", "LineOrder" }, "UX_GeneralJournal_UserId_TransactionNumber_LineOrder")
+                        .IsUnique();
 
-                    b.ToTable("GeneralJournal", (string)null);
+                    b.ToTable("GeneralJournal", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GeneralJournal_Debit_Credit_NonNegative", "\"Debit\" >= 0 AND \"Credit\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("AumoBackend.Models.GeneralLedgerPermanentAccount", b =>

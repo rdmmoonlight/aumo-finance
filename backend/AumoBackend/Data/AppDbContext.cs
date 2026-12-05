@@ -81,7 +81,10 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser, IdentityR
         {
             entity.HasKey(e => e.LineId);
 
-            entity.ToTable("GeneralJournal");
+            // Lapis kedua setelah aturan domain: nominal tidak boleh negatif.
+            entity.ToTable("GeneralJournal", t => t.HasCheckConstraint(
+                "CK_GeneralJournal_Debit_Credit_NonNegative",
+                "\"Debit\" >= 0 AND \"Credit\" >= 0"));
 
             entity.HasIndex(e => e.AccountId, "IX_GeneralJournal_AccountId");
 
@@ -91,7 +94,10 @@ public partial class AppDbContext : IdentityDbContext<ApplicationUser, IdentityR
 
             entity.HasIndex(e => new { e.UserId, e.EntryDate }, "IX_GeneralJournal_UserId_EntryDate");
 
-            entity.HasIndex(e => new { e.UserId, e.TransactionNumber }, "IX_GeneralJournal_UserId_TransactionNumber");
+            // Satu nomor transaksi memuat beberapa baris (LineOrder 0, 1, ...), sehingga keunikan berlaku per
+            // (pengguna, nomor transaksi, urutan baris). Indeks ini juga melayani pencarian per nomor transaksi.
+            entity.HasIndex(e => new { e.UserId, e.TransactionNumber, e.LineOrder }, "UX_GeneralJournal_UserId_TransactionNumber_LineOrder")
+                .IsUnique();
 
             entity.Property(e => e.Credit).HasPrecision(18, 2);
             entity.Property(e => e.Debit).HasPrecision(18, 2);
