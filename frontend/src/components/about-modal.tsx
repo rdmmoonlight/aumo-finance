@@ -1,7 +1,7 @@
+import { AlertCircle, CheckCircle2, Download, RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshCw, CheckCircle2, AlertCircle, Download, X } from 'lucide-react';
-import type { GithubReleaseCheckResult } from '../electron-app.d';
-import { fetchLatestElectronReleaseForWeb } from '../electron-release';
+import type { GithubReleaseCheckResult } from '../components/electron/electron-app';
+import { fetchLatestElectronReleaseForWeb } from '../components/electron/electron-release';
 
 type ElectronAboutModalProps = {
   open: boolean;
@@ -148,7 +148,7 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
                 ? isElectron
                   ? 'Memeriksa rilis terbaru di GitHub...'
                   : 'Memeriksa versi Desktop terbaru di GitHub...'
-                : result?.message ?? 'Siap memeriksa rilis.'}
+                : (result?.message ?? 'Siap memeriksa rilis.')}
             </span>
           </div>
 
