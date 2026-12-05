@@ -29,21 +29,43 @@ jobs:
             cmake \
             ninja-build \
             g++ \
-            pkg-config
+            pkg-config \
+            curl \
+            zip \
+            unzip \
+            tar
+
+      - name: Cache vcpkg & Installed Ports
+        uses: actions/cache@v4
+        id: vcpkg-cache
+        with:
+          path: |
+            ${{ runner.temp }}/vcpkg
+            ~/.cache/vcpkg
+          key: vcpkg-linux-x64-${{ hashFiles('archiver-service/vcpkg.json', 'archiver-service/vcpkg-configuration.json') }}
+          restore-keys: |
+            vcpkg-linux-x64-
 
       - name: Setup vcpkg
-        uses: lukka/run-vcpkg@v11
-        with:
-          vcpkgGitCommitId: 'master'
-          vcpkgDirectory: '${{ runner.temp }}/vcpkg'
+        if: steps.vcpkg-cache.outputs.cache-hit != 'true'
+        run: |
+          VCPKG_DIR="${{ runner.temp }}/vcpkg"
+          if [ ! -d "$VCPKG_DIR/.git" ]; then
+            git clone --depth=1 https://github.com/microsoft/vcpkg.git "$VCPKG_DIR"
+          fi
+          "$VCPKG_DIR/bootstrap-vcpkg.sh" -disableMetrics
 
       - name: Configure CMake
+        env:
+          VCPKG_ROOT: ${{ runner.temp }}/vcpkg
         run: |
           cmake -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_TOOLCHAIN_FILE="${{ env.VCPKG_ROOT }}/scripts/buildsystems/vcpkg.cmake"
+            -DCMAKE_TOOLCHAIN_FILE="${{ runner.temp }}/vcpkg/scripts/buildsystems/vcpkg.cmake"
 
       - name: Build Project
+        env:
+          VCPKG_ROOT: ${{ runner.temp }}/vcpkg
         run: cmake --build build --config Release -j$(nproc)
 
       - name: Verify Executable Output
