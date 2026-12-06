@@ -16,7 +16,6 @@ aumo-finance/
 ├── Dockerfile          Build gabungan backend + frontend
 ├── nginx.conf          Reverse proxy dan static hosting
 ├── supervisord.conf    Pengelola proses di kontainer
-├── build.ninja, rules.ninja   Orkestrasi build (Ninja)
 └── README.md
 ```
 
@@ -92,7 +91,7 @@ Peta rute:
 | `/reports/trial-balances/{unadjusted,adjusted,post-closing}`                                                                | Neraca saldo                 |
 | `/reports/worksheet`                                                                                                        | Kertas kerja                 |
 | `/reports/financial-statements/{statement-of-financial-position,income-statement,retained-earnings,statement-of-cash-flow}` | Laporan keuangan             |
-| `/settings`, `/tools`, `/ai-assistant`                                                                                      | Pengaturan, alat, asisten AI |
+| `/settings`,                                                                                      | Pengaturan |
 
 Skrip utama (`pnpm`): `dev`, `build`, `typecheck`, `lint`, `format`, `test:e2e`.
 
@@ -128,10 +127,7 @@ Semua workflow dipicu manual (`workflow_dispatch`).
 | Berkas                    | Fungsi                                                |
 | ------------------------- | ----------------------------------------------------- |
 | `android-build.yml`       | Build, tanda tangan, dan rilis APK Kotlin             |
-| `android_built_2.yml`     | Build Android (Capacitor)                             |
-| `frontend-android-ci.yml` | CI frontend untuk Android                             |
-| `code-quality.yml`        | Kualitas kode, format, dan uji (C#, Rust, TypeScript) |
-| `ninja-build.yml`         | Build monorepo dengan Ninja                           |
+| `code-quality.yml`        | Kualitas kode, format, dan uji (C#, TypeScript) |
 
 ## 7. Dokumentasi — `docs`
 
