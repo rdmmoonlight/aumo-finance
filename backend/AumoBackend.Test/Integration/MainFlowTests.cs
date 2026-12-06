@@ -101,9 +101,10 @@ public class MainFlowTests(PostgresFixture fixture)
         var period = await trialBalances.ResolveSelectedPeriodAsync(userId);
         Assert.NotNull(period);
         var unadjusted = await trialBalances.BuildUnadjustedTrialBalanceAsync(userId, period!);
-        Assert.Equal(2300m, unadjusted.Sum(r => r.Debit));
-        Assert.Equal(2300m, unadjusted.Sum(r => r.Credit));
-        Assert.Equal(1500m, unadjusted.Single(r => r.AccountName == "Kas").Debit);
+        var unadjustedTotal = unadjusted.Single(r => r.IsTotalRow);
+        Assert.Equal(2300m, unadjustedTotal.DebitBalance);
+        Assert.Equal(2300m, unadjustedTotal.CreditBalance);
+        Assert.Equal(1500m, unadjusted.Single(r => !r.IsTotalRow && r.AccountName == "Kas").DebitBalance);
 
         // 5. Tutup periode: status tertutup, neraca saldo pasca-penutupan seimbang, laba bersih masuk Laba Ditahan.
         var closed = await PeriodsFor(db).ClosePeriodAsync(userId, periodId);
