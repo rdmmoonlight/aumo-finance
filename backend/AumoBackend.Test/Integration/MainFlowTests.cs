@@ -82,7 +82,7 @@ public class MainFlowTests(PostgresFixture fixture)
         var ledgers = new GeneralLedgersService(db);
         var permanent = await ledgers.GetPermanentLedgersAsync(userId);
         Assert.True(permanent.Success, permanent.Message);
-        Assert.Equal("Januari 2026", permanent.Data!.SelectedPeriodName);
+        Assert.Equal("January 2026", permanent.Data!.SelectedPeriodName);
 
         var kas = permanent.Data.Accounts.Single(a => a.AccountId == kasId);
         Assert.Equal(new[] { 1000m, 1800m, 1500m }, kas.Lines.Select(l => l.RunningBalance).ToArray());

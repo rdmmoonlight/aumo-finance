@@ -45,20 +45,20 @@ Lingkup: `backend/AumoBackend` (±12.450 baris C# di luar migrasi). Perilaku API
 
 ## Status Pelaksanaan
 
-Diperiksa terhadap kode pada 2026-11-08.
+Diperiksa terhadap kode pada 2026-12-06.
 
 | Fase | Status                          | Keterangan                                                                                               |
 | ---- | ------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | 2.1  | Selesai (5 dari 5 butir)        | Header `PlaceholderCompany` sudah dihapus dari seluruh berkas `.cs`                                      |
 | 2.2  | Kode selesai, menunggu CI hijau | Proyek uji + 104 kasus uji ditulis; belum pernah dijalankan (lingkungan penulis tanpa .NET/NuGet)        |
-| 2.3  | Selesai                         | `AppDbContext` masih dipakai di 10 berkas `Controllers/`                                                 |
+| 2.3  | Selesai                         | Tidak ada `AppDbContext` di `Controllers/`                                                               |
 | 2.4  | Selesai kode (6 dari 6 butir)   | Butir 1–6 selesai kode; menunggu CI hijau sebelum dinyatakan selesai                                     |
 | 2.5  | Selesai kode (10 dari 10 butir) | Pintu posting, kunci periode, `ClosePeriod`, ledger murni (`GeneralLedgerBuilder`), dan pecah `CreatePeriodAsync` selesai kode; menunggu CI hijau |
 | 2.6  | Dibatalkan                      | Susunan folder saat ini sudah memadai; tidak ada pemindahan folder                                       |
 | 2.7  | Dibatalkan                      | Tidak ada pemisahan modul; struktur layanan per fitur sudah memadai                                      |
-| 2.8  | Sebagian (4 dari 5 butir)       | Butir 1 sampai 4 selesai: kesalahan global, kendala DB, konkurensi, tes alur utama                                     |
+| 2.8  | Selesai kode (5 dari 5 butir)   | Kesalahan global, kendala DB, konkurensi, tes alur utama, dan pembaruan `PETA-REPO.md`; menunggu CI hijau |
 
-Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow`, perbaiki tes yang gagal, lalu lanjut ke Fase 2.8.
+Langkah berikutnya: jalankan workflow `Quality & Formatting Workflow` dan perbaiki tes yang gagal. Setelah `dotnet build` dan `dotnet test` hijau, Fase 2 dinyatakan selesai.
 
 ---
 
@@ -265,7 +265,9 @@ Dampak pada fase lain:
   - `Integration/MainFlowTests.cs`, dimulai dari pengguna kosong (tanpa `SeededUser`), lewat layanan yang sama dengan aplikasi.
   - Alur: `CreatePeriodAsync` (saldo awal Kas 1.000 dan Bank 500) → pilih periode → dua jurnal (penjualan 800, beban 300) → buku besar permanen (saldo berjalan Kas 1.000, 1.800, 1.500) dan sementara (laba bersih 500) → neraca saldo sebelum penyesuaian (debit = kredit = 2.300) → `ClosePeriodAsync` → neraca saldo pasca-penutupan (2.000 = 2.000, Laba Ditahan 2.000) → jurnal baru di periode tertutup ditolak.
   - Tes kedua: periode berikutnya tidak dapat dibuka selama periode sebelumnya masih terbuka.
-- [ ] Perbarui `PETA-REPO.md` dan dokumen ini sesuai struktur akhir.
+- [x] Perbarui `PETA-REPO.md` dan dokumen ini sesuai struktur akhir.
+  - `PETA-REPO.md`: proyek uji bukan lagi placeholder, folder `Domain/` dan `UserPeriodLock` dicatat, `Tools`, `Avatars`, dan `NeondbContext` dihapus dari daftar, alur tulis jurnal dan bagian uji ditambahkan.
+  - Dokumen ini: tabel status diperbarui sesuai kode per 2026-12-06 (struktur folder tetap, Fase 2.6 dan 2.7 dibatalkan).
 
 ## 4. Definisi Selesai Fase 2
 

@@ -8,7 +8,7 @@ Denah folder, alur sistem, dan lokasi fitur. Identitas repo ada di [IDENTITAS-RE
 aumo-finance/
 ├── backend/            API dan layanan server
 │   ├── AumoBackend/   Backend utama (ASP.NET Core)
-│   └── AumoBackend.Test/  Placeholder proyek uji
+│   └── AumoBackend.Test/  Tes unit dan integrasi (xunit, Testcontainers PostgreSQL)
 ├── frontend/           Aplikasi web (React SPA)
 ├── mobile/             Aplikasi Android native (Kotlin)
 ├── docs/               Dokumentasi
@@ -39,18 +39,30 @@ Satu kontainer menjalankan Nginx dan ASP.NET Core, dikelola Supervisord.
 
 | Folder                     | Isi                                                                                                                                                         |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Controllers/`             | Endpoint: Auth, Avatars, ChartOfAccounts, Dashboard, Health, Home, JournalEntry, Notifications, Periods, Settings, Tools                                    |
+| `Controllers/`             | Endpoint tipis (tanpa `AppDbContext`): Auth, ChartOfAccounts, Dashboard, Health, Home, JournalEntry, Notifications, Periods, Settings                       |
 | `Controllers/Reports/`     | FinancialStatements, GeneralLedgers, Journals, Summary, TrialBalances, Worksheet                                                                            |
-| `Services/`                | Logika bisnis per modul (Auth, ChartOfAccounts, Dashboard, Health, Home, Identity, JournalEntry, Notifications, Periods, Reports, Settings, Storage, Tools) |
+| `Services/`                | Logika bisnis per fitur (Auth, ChartOfAccounts, Dashboard, Health, Home, Identity, JournalEntry, Notifications, Periods, Reports, Settings, Storage) dan `UserPeriodLock` (kunci per pengguna) |
+| `Domain/`                  | Aturan akuntansi murni tanpa EF Core dan ASP.NET: `AccountType`, `PeriodRules`, `JournalEntry`, `JournalLine`, `GeneralLedgerBuilder`, `DomainRuleViolation` |
 | `Models/`                  | Entitas database dan model (akun, jurnal, buku besar, neraca saldo, periode, sesi, perangkat tepercaya)                                                     |
 | `DTOs/`, `ViewModels/`     | Objek transfer data                                                                                                                                         |
 | `Validators/`              | Validasi (FluentValidation)                                                                                                                                 |
 | `Data/`, `Migrations/`     | Konteks database dan migrasi EF Core                                                                                                                        |
 | `Extensions/`              | Registrasi layanan (database, identity, versi API)                                                                                                          |
-| `Helpers/`, `Middlewares/` | Utilitas dan filter (otorisasi dasbor Hangfire)                                                                                                             |
+| `Helpers/`, `Middlewares/` | Utilitas; penanganan kesalahan global (`GlobalExceptionHandler`, `ApiExceptionMap`) dan pencatat permintaan                                                 |
 | `Program.cs`               | Titik masuk dan konfigurasi pipeline                                                                                                                        |
 
-Prefix rute utama: `/auth`, `/chart-of-accounts`, `/journal-entry`, `/periods`, `/reports/*`, `/dashboard`, `/home`, `/settings`, `/tools`, `/notifications`, `/avatars`, `/health`.
+Prefix rute utama: `/auth`, `/chart-of-accounts`, `/journal-entry`, `/periods`, `/reports/*`, `/dashboard`, `/home`, `/settings`, `/notifications`, `/health`.
+
+Alur tulis jurnal: Controller → `IJournalEntryService` → `IJournalPostingService` (satu-satunya pintu penulisan `GeneralJournals`; memeriksa kunci periode berdasarkan tanggal, saldo seimbang, nomor transaksi) → aturan di `Domain/`. Kesalahan aturan berupa `DomainRuleViolation` dipetakan ke HTTP di satu tempat (`ApiExceptionMap`).
+
+### Uji — `backend/AumoBackend.Test`
+
+| Folder         | Isi                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `Unit/`        | Tes aturan domain tanpa database: jenis akun, periode, jurnal, buku besar murni, kunci periode, penanganan kesalahan global |
+| `Integration/` | Tes layanan di PostgreSQL asli (Testcontainers; butuh Docker): posting, kunci periode, tutup periode, buku besar, konkurensi, kendala database, dan alur utama (`MainFlowTests`) |
+
+Menjalankan: `dotnet test backend/AumoBackend.Test/AumoBackend.Test.csproj`.
 
 ## 4. Frontend — `frontend`
 
@@ -146,5 +158,6 @@ Semua workflow dipicu manual (`workflow_dispatch`).
 
 - Backend aktif adalah ASP.NET Core; `axum`, `go`, `python` belum menjadi bagian jalur produksi (Dockerfile hanya mempublikasikan `AumoBackend.csproj`).
 - `mobile-capacitor` disebut di README dan workflow, tetapi foldernya belum ada di `main`.
-- `backend/AumoBackend.Test` dan `frontend/src/tests` masih berisi berkas placeholder.
+- `frontend/src/tests` masih berisi berkas placeholder. `backend/AumoBackend.Test` sudah berisi tes nyata (lihat bagian 3).
+- Modul `Tools` (import jurnal) dan `NeondbContext` sudah dihapus dari backend; hanya `AppDbContext` yang dipakai.
 - Sebagian dokumen di `docs/` (NestJS, Drizzle) merupakan catatan rencana ekosistem TypeScript, bukan stack yang berjalan saat ini.
