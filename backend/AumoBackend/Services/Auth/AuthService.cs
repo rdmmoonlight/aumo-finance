@@ -2,6 +2,7 @@ namespace AumoBackend.Services.Auth;
 
 using System.Threading.Tasks;
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using AumoBackend.Models;
 using FluentValidation;
 using FluentValidation.Results;
