@@ -3,6 +3,7 @@ namespace AumoBackend.Services.Reports.Journals;
 using System.Globalization;
 using AumoBackend.Data;
 using AumoBackend.DTOs.Reports;
+using AumoBackend.ViewModels.Reports;
 using AumoBackend.Helpers;
 using AumoBackend.Services.JournalEntry;
 using AumoBackend.Services.Reports.TrialBalances;
