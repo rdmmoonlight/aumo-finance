@@ -103,10 +103,6 @@ async function downloadFile(url, destPath) {
   }
 }
 
-function psQuote(value) {
-  return `'${String(value).replace(/'/g, "''")}'`;
-}
-
 function appendUpdaterLog(logPath, message) {
   try {
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
@@ -130,64 +126,18 @@ function exitAppCleanly() {
 
 function launchInstallerAndRestart(installerPath) {
   const targetExePath = process.execPath;
+  const logPath = path.join(app.getPath('userData'), 'updater-restart.log');
+
+  appendUpdaterLog(
+    logPath,
+    `Memulai instalasi update. installer=${installerPath}, exec=${targetExePath}`
+  );
 
   if (process.platform === 'win32') {
-    const logPath = path.join(app.getPath('userData'), 'updater-restart.log');
-    const scriptPath = path.join(app.getPath('temp'), `aumo-update-${Date.now()}.ps1`);
-    const exeName = path.basename(targetExePath, '.exe');
-    const needsAdmin = /\\Program Files/i.test(targetExePath);
-
-    appendUpdaterLog(
-      logPath,
-      `Node menyiapkan updater. installer=${installerPath}, exec=${targetExePath}, script=${scriptPath}, needsAdmin=${needsAdmin}`
-    );
-
-    const startInstallerLine = needsAdmin
-      ? `  $p = Start-Process -FilePath $installer -ArgumentList '/S' -Verb RunAs -PassThru -Wait`
-      : `  $p = Start-Process -FilePath $installer -ArgumentList '/S' -PassThru -Wait`;
-
-    const psScript = [
-      `$ErrorActionPreference = 'Continue'`,
-      `$logFile = ${psQuote(logPath)}`,
-      `$installer = ${psQuote(installerPath)}`,
-      `$appExe = ${psQuote(targetExePath)}`,
-      `$exeName = ${psQuote(exeName)}`,
-      `$targetPid = ${process.pid}`,
-      `function Write-Log([string]$m) { Add-Content -LiteralPath $logFile -Value ("[{0}] {1}" -f (Get-Date -Format s), $m) }`,
-      `Write-Log "PowerShell aktif, menunggu aplikasi (PID $targetPid) berhenti"`,
-      `Wait-Process -Id $targetPid -Timeout 30 -ErrorAction SilentlyContinue`,
-      `Start-Sleep -Seconds 2`,
-      `Get-Process -Name $exeName -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue`,
-      `Start-Sleep -Seconds 1`,
-      `if (-not (Test-Path -LiteralPath $installer)) { Write-Log "installer tidak ditemukan: $installer"; exit 1 }`,
-      `Write-Log "menjalankan installer: $installer"`,
-      `try {`,
-      startInstallerLine,
-      `  Write-Log ("installer selesai, exit code " + $p.ExitCode)`,
-      `} catch {`,
-      `  Write-Log ("gagal menjalankan installer: " + $_.Exception.Message)`,
-      `  exit 1`,
-      `}`,
-      `Start-Sleep -Seconds 2`,
-      `$running = Get-Process -Name $exeName -ErrorAction SilentlyContinue`,
-      `if (-not $running) {`,
-      `  if (Test-Path -LiteralPath $appExe) {`,
-      `    Write-Log "membuka kembali aplikasi: $appExe"`,
-      `    Start-Process -FilePath $appExe`,
-      `  } else {`,
-      `    Write-Log "exe tidak ditemukan setelah install: $appExe"`,
-      `  }`,
-      `} else {`,
-      `  Write-Log "aplikasi sudah terbuka otomatis oleh installer"`,
-      `}`,
-      `Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue`,
-    ].join('\r\n');
-
-    fs.writeFileSync(scriptPath, psScript, 'utf8');
-
+    const safeInstallerPath = String(installerPath).replace(/"/g, '""');
     const child = spawn(
-      'powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', scriptPath],
+      'cmd.exe',
+      ['/d', '/s', '/c', `timeout /t 2 /nobreak >nul && start "" "${safeInstallerPath}" /S`],
       {
         detached: true,
         stdio: 'ignore',
@@ -196,7 +146,10 @@ function launchInstallerAndRestart(installerPath) {
     );
 
     child.on('error', (err) => {
-      appendUpdaterLog(logPath, `Gagal spawn powershell.exe (${err.message}), fallback ke shell.openPath`);
+      appendUpdaterLog(
+        logPath,
+        `Gagal spawn cmd.exe (${err.message}), fallback ke shell.openPath`
+      );
       shell.openPath(installerPath).finally(() => exitAppCleanly());
     });
 
