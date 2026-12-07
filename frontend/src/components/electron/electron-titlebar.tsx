@@ -11,12 +11,9 @@ const noDragRegionStyle = { WebkitAppRegion: 'no-drag' } as CSSProperties;
 export function ElectronTitlebar() {
   const {
     isElectron,
-    canCheckUpdate,
     isMaximized,
     isMenuOpen,
     isAboutOpen,
-    isCheckingUpdate,
-    updateNotice,
     menuRef,
     toggleMenu,
     goBack,
@@ -27,7 +24,6 @@ export function ElectronTitlebar() {
     minimizeWindow,
     toggleMaximizeWindow,
     closeWindow,
-    handleManualCheckUpdate,
   } = useElectronTitlebar();
 
   // Jangan render apa pun jika dibuka lewat browser web biasa
@@ -82,15 +78,11 @@ export function ElectronTitlebar() {
 
             <Divider vertical className="mx-1 h-4" />
 
-            {/* Dropdown Menu Setting > Cek Update & About */}
+            {/* Dropdown Menu Setting > About */}
             <ElectronTitlebarSettingsMenu
               menuRef={menuRef}
               isMenuOpen={isMenuOpen}
-              isCheckingUpdate={isCheckingUpdate}
-              canCheckUpdate={canCheckUpdate}
-              updateNotice={updateNotice}
               toggleMenu={toggleMenu}
-              handleManualCheckUpdate={handleManualCheckUpdate}
               openAbout={openAbout}
             />
           </div>
