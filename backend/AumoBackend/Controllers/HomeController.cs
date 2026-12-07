@@ -1,4 +1,4 @@
-using AumoBackend.DTOs.Home;
+using AumoBackend.ViewModels.Home;
 using AumoBackend.Services.Home;
 using AumoBackend.Validators.Common;
 using FluentValidation;

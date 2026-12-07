@@ -3,6 +3,7 @@ namespace AumoBackend.Services.JournalEntry;
 using AumoBackend.Data;
 using AumoBackend.Domain;
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using AumoBackend.DTOs.Reports;
 using AumoBackend.Models;
 using Microsoft.EntityFrameworkCore;

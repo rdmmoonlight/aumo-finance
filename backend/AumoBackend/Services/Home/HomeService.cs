@@ -2,7 +2,7 @@ namespace AumoBackend.Services.Home;
 
 using System.Globalization;
 using System.Text.Json;
-using AumoBackend.DTOs.Home;
+using AumoBackend.ViewModels.Home;
 
 public class HomeService : IHomeService
 {

@@ -2,6 +2,7 @@ namespace AumoBackend.Extensions;
 
 using System.Linq;
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using AumoBackend.DTOs.Reports;
 
 public static class JournalEntryMappingExtensions

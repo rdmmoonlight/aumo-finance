@@ -1,6 +1,6 @@
 namespace AumoBackend.Services
 {
-    using AumoBackend.DTOs.Home;
+    using AumoBackend.ViewModels.Home;
 
     public interface IMarketDataService
     {
