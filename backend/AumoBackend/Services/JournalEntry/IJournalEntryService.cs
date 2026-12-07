@@ -1,8 +1,6 @@
 namespace AumoBackend.Services.JournalEntry;
 
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
-using AumoBackend.DTOs.Reports;
 using AumoBackend.ViewModels.Reports;
 
 public interface IJournalEntryService

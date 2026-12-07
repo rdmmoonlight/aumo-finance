@@ -1,7 +1,6 @@
 namespace AumoBackend.Controllers;
 
 using System.Security.Claims;
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 using AumoBackend.Services.Notifications;
 using AumoBackend.Validators.Common;

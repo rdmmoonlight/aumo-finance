@@ -2,7 +2,6 @@ namespace AumoBackend.Services.Auth;
 
 using System.Security.Claims;
 using System.Threading.Tasks;
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Authentication;

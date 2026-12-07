@@ -2,7 +2,6 @@ namespace AumoBackend.ViewModels;
 
 using System;
 using System.Collections.Generic;
-using AumoBackend.DTOs;
 
 public class DashboardViewModel
 {

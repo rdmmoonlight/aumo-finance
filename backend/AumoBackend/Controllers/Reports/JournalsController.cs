@@ -1,6 +1,5 @@
 namespace AumoBackend.Controllers.Reports;
 
-using AumoBackend.DTOs.Reports;
 using AumoBackend.ViewModels.Reports;
 using AumoBackend.Extensions;
 using AumoBackend.Services.Reports.Journals;

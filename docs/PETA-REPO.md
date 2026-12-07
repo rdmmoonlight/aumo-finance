@@ -43,7 +43,7 @@ Satu kontainer menjalankan Nginx dan ASP.NET Core, dikelola Supervisord.
 | `Services/`                | Logika bisnis per fitur (Auth, ChartOfAccounts, Dashboard, Health, Home, Identity, JournalEntry, Notifications, Periods, Reports, Settings, Storage) dan `UserPeriodLock` (kunci per pengguna) |
 | `Domain/`                  | Aturan akuntansi murni tanpa EF Core dan ASP.NET: `AccountType`, `PeriodRules`, `JournalEntry`, `JournalLine`, `GeneralLedgerBuilder`, `DomainRuleViolation` |
 | `Models/`                  | Entitas database dan model (akun, jurnal, buku besar, neraca saldo, periode, sesi, perangkat tepercaya)                                                     |
-| `DTOs/`, `ViewModels/`     | Objek transfer data                                                                                                                                         |
+| `ViewModels/`              | Objek transfer data                                                                                                                                         |
 | `Validators/`              | Validasi (FluentValidation)                                                                                                                                 |
 | `Data/`, `Migrations/`     | Konteks database dan migrasi EF Core                                                                                                                        |
 | `Extensions/`              | Registrasi layanan (database, identity, versi API)                                                                                                          |

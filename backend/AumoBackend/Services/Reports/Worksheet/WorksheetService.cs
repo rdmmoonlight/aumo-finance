@@ -1,7 +1,7 @@
 namespace AumoBackend.Services.Reports.Worksheet;
 
 using AumoBackend.Data;
-using AumoBackend.DTOs.Reports;
+using AumoBackend.ViewModels.Reports;
 using AumoBackend.Helpers;
 using AumoBackend.Models;
 using AumoBackend.Services.Reports.TrialBalances;

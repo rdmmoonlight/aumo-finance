@@ -1,6 +1,5 @@
 namespace AumoBackend.Validators.JournalEntry;
 
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 
 public class CreateJournalEntryRequestValidator : JournalEntryValidatorBase<CreateJournalEntryRequest>

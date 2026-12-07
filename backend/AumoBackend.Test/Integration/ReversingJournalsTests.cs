@@ -2,7 +2,7 @@ namespace AumoBackend.Test.Integration;
 
 using AumoBackend.Data;
 using AumoBackend.Domain;
-using AumoBackend.DTOs.Reports;
+using AumoBackend.ViewModels.Reports;
 using AumoBackend.Models;
 using AumoBackend.Services.JournalEntry;
 using AumoBackend.Services.Reports.Journals;

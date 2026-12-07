@@ -1,7 +1,6 @@
 namespace AumoBackend.Validators.JournalEntry;
 
 using System.Linq.Expressions;
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 using FluentValidation;
 

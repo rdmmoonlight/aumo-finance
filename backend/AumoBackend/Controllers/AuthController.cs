@@ -1,6 +1,5 @@
 namespace AumoBackend.Controllers;
 
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 using AumoBackend.Helpers;
 using AumoBackend.Services.Auth;

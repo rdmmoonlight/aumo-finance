@@ -1,6 +1,5 @@
 namespace AumoBackend.Services.Reports.FinancialStatements;
 
-using AumoBackend.DTOs.Reports;
 using AumoBackend.ViewModels.Reports;
 using AumoBackend.Models;
 

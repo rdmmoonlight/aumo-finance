@@ -1,7 +1,6 @@
 namespace AumoBackend.Services.Reports.Journals;
 
 using AumoBackend.Domain;
-using AumoBackend.DTOs.Reports;
 using AumoBackend.ViewModels.Reports;
 using AumoBackend.Helpers;
 using AumoBackend.Services.JournalEntry;

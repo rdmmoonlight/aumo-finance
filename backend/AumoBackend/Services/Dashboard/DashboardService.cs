@@ -3,7 +3,6 @@ using System.Globalization;
 namespace AumoBackend.Services.Dashboard;
 
 using AumoBackend.Data;
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 using AumoBackend.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -96,7 +95,7 @@ public partial class DashboardService : IDashboardService
 
             ExpenseAccountsList = pnlSummary.ExpenseBreakdown,
             ChartTrend = trendData,
-            RecentEntries = new List<AumoBackend.DTOs.RecentActivityDto>(),
+            RecentEntries = new List<AumoBackend.ViewModels.RecentActivityDto>(),
         };
     }
 }

@@ -1,6 +1,5 @@
 namespace AumoBackend.Validators.ChartOfAccounts;
 
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 using AumoBackend.Models;
 using FluentValidation;

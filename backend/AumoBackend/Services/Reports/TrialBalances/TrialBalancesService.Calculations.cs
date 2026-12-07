@@ -1,7 +1,6 @@
 namespace AumoBackend.Services.Reports.TrialBalances;
 
 using System.Globalization;
-using AumoBackend.DTOs.Reports;
 using AumoBackend.ViewModels.Reports;
 using AumoBackend.Models;
 using Microsoft.EntityFrameworkCore;

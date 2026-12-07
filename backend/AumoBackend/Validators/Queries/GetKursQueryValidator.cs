@@ -1,7 +1,6 @@
 namespace AumoBackend.Validators.Queries;
 
 using System.Text.RegularExpressions;
-using AumoBackend.DTOs;
 using AumoBackend.ViewModels;
 using FluentValidation;
 

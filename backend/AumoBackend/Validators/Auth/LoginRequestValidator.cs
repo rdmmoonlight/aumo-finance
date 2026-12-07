@@ -1,6 +1,5 @@
 namespace AumoBackend.Validators.Auth
 {
-    using AumoBackend.DTOs;
     using AumoBackend.ViewModels;
     using FluentValidation;
 

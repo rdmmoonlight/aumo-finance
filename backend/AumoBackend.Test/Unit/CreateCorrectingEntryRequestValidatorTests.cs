@@ -1,6 +1,6 @@
 namespace AumoBackend.Test.Unit;
 
-using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using AumoBackend.Validators.JournalEntry;
 
 public class CreateCorrectingEntryRequestValidatorTests
