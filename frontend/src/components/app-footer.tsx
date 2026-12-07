@@ -1,6 +1,9 @@
-import { Link } from 'react-router';
+import { useState } from 'react';
+import { AboutModal } from '../components/about-modal';
 
 export function AppFooter() {
+  const [aboutOpen, setAboutOpen] = useState<boolean>(false);
+
   return (
     <footer className="w-full border-t border-border/40 py-3">
       <div className="flex flex-col items-center justify-center gap-1 px-6 text-center">
@@ -11,12 +14,13 @@ export function AppFooter() {
 
         {/* Link Navigasi About & API Reference */}
         <div className="flex items-center gap-3 text-label-small text-muted-foreground my-0.5">
-          <Link
-            to="/about"
-            className="hover:text-foreground transition-colors underline-offset-4 hover:underline"
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            className="hover:text-foreground transition-colors underline-offset-4 hover:underline cursor-pointer"
           >
             About
-          </Link>
+          </button>
           <span>•</span>
           <a
             href="/reference/"
@@ -33,6 +37,8 @@ export function AppFooter() {
           by <span className="font-medium text-foreground">rdmmoonlight</span>
         </p>
       </div>
+
+      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </footer>
   );
 }
