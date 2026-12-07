@@ -4,6 +4,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using AumoBackend.Data;
 using AumoBackend.DTOs.Reports;
+using AumoBackend.ViewModels.Reports;
 using AumoBackend.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

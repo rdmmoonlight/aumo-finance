@@ -2,6 +2,7 @@ namespace AumoBackend.Services.Reports.TrialBalances;
 
 using System.Linq.Expressions;
 using AumoBackend.DTOs.Reports;
+using AumoBackend.ViewModels.Reports;
 using AumoBackend.Models;
 using Microsoft.EntityFrameworkCore;
 

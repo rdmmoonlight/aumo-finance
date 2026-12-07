@@ -1,4 +1,4 @@
-namespace AumoBackend.DTOs.Reports;
+namespace AumoBackend.ViewModels.Reports;
 
 public class SummaryDto
 {
