@@ -4,6 +4,7 @@ namespace AumoBackend.Services.Dashboard;
 
 using AumoBackend.Data;
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using AumoBackend.Helpers;
 using Microsoft.EntityFrameworkCore;
 

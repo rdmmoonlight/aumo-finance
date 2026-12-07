@@ -1,6 +1,7 @@
 namespace AumoBackend.Services.Dashboard;
 
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 
 public interface IDashboardService
 {

@@ -3,6 +3,7 @@ using System.Globalization;
 namespace AumoBackend.Services.Dashboard;
 
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 public partial class DashboardService

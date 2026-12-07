@@ -2,6 +2,7 @@ namespace AumoBackend.Services.Health;
 
 using AumoBackend.Data;
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 
 public class HealthService : IHealthService
 {
