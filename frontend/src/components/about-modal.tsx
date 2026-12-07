@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Download, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, Loader2, RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GithubReleaseCheckResult } from '../components/electron/electron-app';
 import { fetchLatestElectronReleaseForWeb } from '../components/electron/electron-release';
@@ -13,6 +13,12 @@ type ModalCheckState = {
   result: GithubReleaseCheckResult | null;
 };
 
+type UpdateRunState = {
+  updating: boolean;
+  statusMessage: string | null;
+  isError: boolean;
+};
+
 const WEB_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.0.0';
 
 export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
@@ -21,18 +27,28 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
 
   const [version, setVersion] = useState<string>(isElectron ? '0.0.0' : WEB_VERSION);
   const versionRef = useRef(version);
-  versionRef.current = version;
 
   const [checkState, setCheckState] = useState<ModalCheckState>({
     checking: false,
     result: null,
   });
 
+  const [updateState, setUpdateState] = useState<UpdateRunState>({
+    updating: false,
+    statusMessage: null,
+    isError: false,
+  });
+
+  useEffect(() => {
+    versionRef.current = version;
+  }, [version]);
+
   const runCheck = useCallback(async (isCancelled?: () => boolean) => {
     const api = typeof window !== 'undefined' ? window.electronApp : undefined;
 
     if (!isCancelled?.()) {
       setCheckState((prev) => ({ ...prev, checking: true }));
+      setUpdateState({ updating: false, statusMessage: null, isError: false });
     }
 
     if (!api?.checkGithubRelease) {
@@ -60,6 +76,47 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
       });
     }
   }, []);
+
+  const handleElectronUpdate = useCallback(async () => {
+    if (updateState.updating) return;
+
+    const updater = typeof window !== 'undefined' ? window.electronUpdater : undefined;
+    if (!updater?.checkForUpdates) {
+      setUpdateState({
+        updating: false,
+        statusMessage: 'Layanan pembaruan Electron tidak tersedia.',
+        isError: true,
+      });
+      return;
+    }
+
+    setUpdateState({
+      updating: true,
+      statusMessage: 'Mengunduh dan menyiapkan pembaruan aplikasi...',
+      isError: false,
+    });
+
+    try {
+      const res = await updater.checkForUpdates();
+      const isErr = res?.status === 'error';
+      setUpdateState({
+        updating: false,
+        statusMessage:
+          res?.message ??
+          (isErr ? 'Gagal menjalankan pembaruan aplikasi.' : 'Proses pembaruan selesai.'),
+        isError: isErr,
+      });
+    } catch (err) {
+      setUpdateState({
+        updating: false,
+        statusMessage:
+          err instanceof Error && err.message
+            ? err.message
+            : 'Terjadi kesalahan saat memperbarui aplikasi.',
+        isError: true,
+      });
+    }
+  }, [updateState.updating]);
 
   useEffect(() => {
     if (!open) return;
@@ -93,6 +150,13 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
   if (!open) return null;
 
   const { checking, result } = checkState;
+  const { updating, statusMessage, isError } = updateState;
+  const hasUpdate = !checking && result?.status === 'update-available';
+  const displayMessage = checking
+    ? isElectron
+      ? 'Memeriksa rilis terbaru di GitHub...'
+      : 'Memeriksa versi Desktop terbaru di GitHub...'
+    : (statusMessage ?? result?.message ?? 'Siap memeriksa rilis.');
 
   return (
     <div
@@ -135,7 +199,9 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
           <div className="flex items-center gap-2.5">
             {checking ? (
               <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-sky-400" />
-            ) : result?.status === 'error' ? (
+            ) : updating ? (
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-400" />
+            ) : result?.status === 'error' || isError ? (
               <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
             ) : result?.status === 'update-available' ? (
               <Download className="h-4 w-4 shrink-0 text-amber-400" />
@@ -143,26 +209,43 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
             )}
 
-            <span className="text-slate-200">
-              {checking
-                ? isElectron
-                  ? 'Memeriksa rilis terbaru di GitHub...'
-                  : 'Memeriksa versi Desktop terbaru di GitHub...'
-                : (result?.message ?? 'Siap memeriksa rilis.')}
-            </span>
+            <span className="text-slate-200">{displayMessage}</span>
           </div>
 
-          {!checking && result?.status === 'update-available' && result.releaseUrl && (
+          {hasUpdate && (
             <div className="mt-3 flex justify-end">
-              <a
-                href={result.releaseUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
-              >
-                <Download className="h-3.5 w-3.5" />
-                {isElectron ? 'Unduh di GitHub Releases' : 'Unduh Versi Desktop'}
-              </a>
+              {isElectron ? (
+                <button
+                  type="button"
+                  disabled={updating}
+                  onClick={handleElectronUpdate}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  {updating ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>Memperbarui...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Update Aplikasi</span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                result.releaseUrl && (
+                  <a
+                    href={result.releaseUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Unduh Versi Desktop</span>
+                  </a>
+                )
+              )}
             </div>
           )}
         </div>
@@ -171,7 +254,7 @@ export function AboutModal({ open, onClose }: ElectronAboutModalProps) {
           <span className="text-slate-400">Sumber rilis: GitHub Releases</span>
           <button
             type="button"
-            disabled={checking}
+            disabled={checking || updating}
             onClick={() => runCheck()}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
           >

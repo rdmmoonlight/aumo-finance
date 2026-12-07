@@ -12,6 +12,7 @@ const {
 
 let isCheckingUpdate = false;
 
+/** @param {{ manual?: boolean, isDev?: boolean }} [options={}] */
 async function checkForUpdates(options = {}) {
   const { manual = false, isDev = !app.isPackaged } = options;
 
@@ -55,6 +56,7 @@ async function checkForUpdates(options = {}) {
     }
 
     const parentWindow = BrowserWindow.getFocusedWindow();
+    /** @type {import('electron').MessageBoxOptions} */
     const dialogOptions = {
       type: 'info',
       title: 'Pembaruan Tersedia',
@@ -84,10 +86,11 @@ async function checkForUpdates(options = {}) {
       message: `Pembaruan ${latestTag} ditunda.`,
     };
   } catch (err) {
-    console.error('[Updater] Update check failed:', err.message);
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    console.error('[Updater] Update check failed:', errorMessage);
     return {
       status: 'error',
-      message: err.message || 'Gagal memeriksa pembaruan.',
+      message: errorMessage || 'Gagal memeriksa pembaruan.',
     };
   } finally {
     isCheckingUpdate = false;
