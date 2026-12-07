@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using AumoBackend.Models;
 using AumoBackend.Services.Storage;
 using Microsoft.AspNetCore.Http;

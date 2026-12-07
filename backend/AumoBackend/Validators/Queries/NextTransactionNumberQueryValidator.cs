@@ -1,6 +1,7 @@
 namespace AumoBackend.Validators.Queries;
 
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using AumoBackend.Validators.JournalEntry;
 using FluentValidation;
 

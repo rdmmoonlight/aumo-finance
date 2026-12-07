@@ -1,6 +1,7 @@
 namespace AumoBackend.Validators.Queries;
 
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using FluentValidation;
 
 public class GetNotificationsQueryValidator : AbstractValidator<GetNotificationsQuery>

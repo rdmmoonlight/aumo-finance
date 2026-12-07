@@ -1,6 +1,7 @@
 namespace AumoBackend.Validators.Auth;
 
 using AumoBackend.DTOs;
+using AumoBackend.ViewModels;
 using FluentValidation;
 
 public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
