@@ -3,6 +3,7 @@ namespace AumoBackend.Services.Reports.GeneralLedgers;
 using System.Globalization;
 using AumoBackend.Domain;
 using AumoBackend.DTOs.Reports;
+using AumoBackend.ViewModels.Reports;
 using Microsoft.EntityFrameworkCore;
 
 public partial class GeneralLedgersService : IGeneralLedgersService

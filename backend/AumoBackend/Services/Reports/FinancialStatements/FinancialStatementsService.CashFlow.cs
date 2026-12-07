@@ -2,6 +2,7 @@ namespace AumoBackend.Services.Reports.FinancialStatements;
 
 using System.Globalization;
 using AumoBackend.DTOs.Reports;
+using AumoBackend.ViewModels.Reports;
 using AumoBackend.Helpers;
 using AumoBackend.Models;
 
