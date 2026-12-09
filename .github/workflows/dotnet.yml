@@ -16,9 +16,15 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project_dir:
+          - backend/AumoBackend
+          - DesktopShell
     defaults:
       run:
-        working-directory: backend/AumoBackend, DesktopShell
+        working-directory: ${{ matrix.project_dir }}
 
     steps:
       - name: Checkout Repository
