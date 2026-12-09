@@ -1,27 +1,29 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- Wajib mencantumkan versi Windows SDK untuk WinUI 3 -->
     <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>DesktopShell</RootNamespace>
     <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Tambahkan ini jika ingin distribusi unpackaged (.exe biasa / Inno Setup) tanpa MSIX -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <!-- WindowsAppSDK sudah menyertakan kontrol WebView2 bawaan WinUI 3 -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250401001" />
     <PackageReference Include="Serilog" Version="4.4.2" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.1" />
   </ItemGroup>
 
-  <Target Name="RemoveWpfWebView2Ref" AfterTargets="ResolveAssemblyReferences">
-    <ItemGroup>
-      <ReferencePath Remove="@(ReferencePath)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
-    </ItemGroup>
-  </Target>
-
+  <!-- Target EmbedFrontendDist milikmu tetap sama persis, tidak perlu diubah -->
   <Target Name="EmbedFrontendDist" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('..\frontend\dist\index.html')"
            Text="Folder ..\frontend\dist belum ditemukan. Jalankan 'npm run build' di folder frontend terlebih dahulu." />
@@ -34,5 +36,4 @@
       </EmbeddedResource>
     </ItemGroup>
   </Target>
-
 </Project>
