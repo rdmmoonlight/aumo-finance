@@ -1,15 +1,15 @@
 'use client';
 
+import { AppTopBar } from '#/components/topbar/app-topbar';
 import { AppFooter } from '@/components/app-footer';
 import { AppSidebar } from '@/components/sidebar/app-sidebar';
-import { AppTopBar } from '#/components/topbar/app-topbar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { authApi } from '@/features/auth/api/authApi';
 import { periodsApi } from '@/features/periods/api/periodsApi';
 import { useAppRouter } from '@/lib/router-compat';
-import { Outlet } from 'react-router';
 import { useCallback, useEffect, useState } from 'react';
+import { Outlet } from 'react-router';
 
 function PeriodsLoadingOverlay() {
   const { isLoading } = periodsApi.useGetPeriodsOpenInfoQuery();
@@ -77,46 +77,45 @@ export default function AuthenticatedLayout() {
     );
   }
 
-const TOPBAR_HEIGHT = '3.5rem'; // 56px (sesuaikan dengan tinggi AppTopBar)
+  const TOPBAR_HEIGHT = '3.5rem'; // 56px (sesuaikan dengan tinggi AppTopBar)
 
-return (
-  <TooltipProvider delayDuration={0}>
-    <div className="flex min-h-svh w-full flex-col">
-      {/* Topbar memanjang penuh dari kiri ke kanan */}
-      <header className="sticky top-0 z-40 h-14 w-full shrink-0 border-b bg-background">
-        <AppTopBar />
-      </header>
+  return (
+    <TooltipProvider delayDuration={0}>
+      <div className="flex min-h-svh w-full flex-col">
+        {/* Topbar memanjang penuh dari kiri ke kanan */}
+        <header className="sticky top-0 z-40 h-14 w-full shrink-0 border-b bg-background">
+          <AppTopBar />
+        </header>
 
-      {/* Area di bawah topbar: Sidebar di kiri, Konten + Footer di kanan */}
-      <div
-        className="flex flex-1 min-h-0"
-        style={
-          {
-            '--topbar-height': TOPBAR_HEIGHT,
-          } as React.CSSProperties
-        }
-      >
-        <SidebarProvider
-          className="min-h-[calc(100svh-var(--topbar-height))] flex-1"
+        {/* Area di bawah topbar: Sidebar di kiri, Konten + Footer di kanan */}
+        <div
+          className="flex flex-1 min-h-0"
           style={
             {
-              '--sidebar-width': '285px',
-              '--sidebar-width-icon': '3.5rem',
+              '--topbar-height': TOPBAR_HEIGHT,
             } as React.CSSProperties
           }
         >
-          <AppSidebar className="top-[var(--topbar-height)] h-[calc(100svh-var(--topbar-height))]" />
-          <SidebarInset className="flex flex-1 flex-col min-w-0">
-            <main className="relative flex-1 p-6">
-              <PeriodsLoadingOverlay />
-              <Outlet />
-            </main>
-            <AppFooter />
-          </SidebarInset>
-        </SidebarProvider>
+          <SidebarProvider
+            className="min-h-[calc(100svh-var(--topbar-height))] flex-1"
+            style={
+              {
+                '--sidebar-width': '285px',
+                '--sidebar-width-icon': '3.5rem',
+              } as React.CSSProperties
+            }
+          >
+            <AppSidebar />
+            <SidebarInset className="flex flex-1 flex-col min-w-0">
+              <main className="relative flex-1 p-6">
+                <PeriodsLoadingOverlay />
+                <Outlet />
+              </main>
+              <AppFooter />
+            </SidebarInset>
+          </SidebarProvider>
+        </div>
       </div>
-    </div>
-  </TooltipProvider>
-);
-  
+    </TooltipProvider>
+  );
 }

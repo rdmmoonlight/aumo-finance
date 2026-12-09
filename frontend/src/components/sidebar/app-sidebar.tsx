@@ -61,7 +61,7 @@ export function AppSidebar() {
     <Sidebar
       variant="floating"
       collapsible="icon"
-      className="top-[var(--topbar-height,3.5rem)] h-[calc(100svh-var(--topbar-height,3.5rem))] flex flex-col justify-between"
+      className="top-(--topbar-height,3.5rem) h-[calc(100svh-var(--topbar-height,3.5rem))] flex flex-col justify-between"
       style={
         {
           '--sidebar-width': '255px',
