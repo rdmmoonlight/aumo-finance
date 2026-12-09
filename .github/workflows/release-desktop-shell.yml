@@ -122,6 +122,14 @@ jobs:
           path: ./publish/win-x64/*.exe
           if-no-files-found: error
 
+      - name: Build Windows Installer (Inno Setup)
+        shell: bash
+        run: |
+          iscc.exe \
+            "/DMyAppVersion=${{ steps.version.outputs.release_tag }}" \
+            "/DMyAppNumericVersion=${{ steps.version.outputs.numeric_version }}" \
+            "Installer/DesktopShell.iss"
+
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -130,4 +138,4 @@ jobs:
           draft: ${{ inputs.draft == 'true' }}
           generate_release_notes: true
           files: |
-            ./publish/win-x64/*.exe
+            ./OutputInstaller/*.exe
