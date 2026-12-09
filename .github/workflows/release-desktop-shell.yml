@@ -2,15 +2,6 @@ name: Build & Release Windows App (.DS)
 
 on:
   workflow_dispatch:
-    inputs:
-      draft:
-        description: 'Simpan rilis sebagai draft'
-        required: false
-        default: 'false'
-        type: choice
-        options:
-          - 'false'
-          - 'true'
 
 permissions:
   contents: write
@@ -55,9 +46,19 @@ jobs:
 
           APP_VERSION="${YEAR_MONTH}.${NEW_BUILD}"
           RELEASE_TAG="v${APP_VERSION}.DS"
-          NUMERIC_VERSION="${APP_VERSION}.0"
 
-          echo "Rilis DS terakhir: ${LATEST_TAG:-<tidak ada>} -> tag baru: ${RELEASE_TAG}"
+          # Pastikan format 4 angka murni (Major.Minor.Build.Revision) untuk VersionInfoVersion Inno Setup
+          CLEAN_NUM=$(echo "${APP_VERSION}" | tr -cd '0-9.')
+          SEG_COUNT=$(echo "$CLEAN_NUM" | awk -F. '{print NF}')
+          if [ "$SEG_COUNT" -lt 4 ]; then
+            PAD_NEEDED=$((4 - SEG_COUNT))
+            for _ in $(seq 1 "$PAD_NEEDED"); do
+              CLEAN_NUM="${CLEAN_NUM}.0"
+            done
+          fi
+          NUMERIC_VERSION=$(echo "$CLEAN_NUM" | cut -d. -f1-4)
+
+          echo "Rilis DS terakhir: ${LATEST_TAG:-<tidak ada>} -> tag baru: ${RELEASE_TAG} (numeric: ${NUMERIC_VERSION})"
           echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
           echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
           echo "numeric_version=${NUMERIC_VERSION}" >> "$GITHUB_OUTPUT"
