@@ -55,10 +55,12 @@ jobs:
 
           APP_VERSION="${YEAR_MONTH}.${NEW_BUILD}"
           RELEASE_TAG="v${APP_VERSION}.DS"
+          NUMERIC_VERSION="${APP_VERSION}.0"
 
           echo "Rilis DS terakhir: ${LATEST_TAG:-<tidak ada>} -> tag baru: ${RELEASE_TAG}"
           echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
           echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "numeric_version=${NUMERIC_VERSION}" >> "$GITHUB_OUTPUT"
 
           # VersionCode berbasis Epoch Minutes sejak 2026-01-01 UTC
           EPOCH_MINUTES=$(( ( $(date -u +%s) - $(date -u -d '2026-01-01T00:00:00Z' +%s) ) / 60 ))
