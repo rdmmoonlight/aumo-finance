@@ -2,15 +2,17 @@ name: Quality & Formatting Workflow
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
     paths:
       - 'frontend/**'
       - 'backend/**'
+      - 'DesktopShell/**'
   pull_request:
-    branches: [ main ]
+    branches: [main]
     paths:
       - 'frontend/**'
       - 'backend/**'
+      - 'DesktopShell/**'
   workflow_dispatch: {}
 
 concurrency:
@@ -59,7 +61,7 @@ jobs:
         id: auto_commit
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "style: auto-correct formatting & linting with oxlint [skip ci]"
-          commit_user_name: "github-actions[bot]"
-          commit_user_email: "github-actions[bot]@users.noreply.github.com"
-          file_pattern: "frontend/**"
+          commit_message: 'style: auto-correct formatting & linting with oxlint [skip ci]'
+          commit_user_name: 'github-actions[bot]'
+          commit_user_email: 'github-actions[bot]@users.noreply.github.com'
+          file_pattern: 'frontend/**'

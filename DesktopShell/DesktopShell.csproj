@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="Serilog" Version="4.4.2" />
+    <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.1" />
+  </ItemGroup>
+
+  <Target Name="RemoveWpfWebView2Ref" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferencePath Remove="@(ReferencePath)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="EmbedFrontendDist" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('..\frontend\dist\index.html')"
+           Text="Folder ..\frontend\dist belum ditemukan. Jalankan 'npm run build' di folder frontend terlebih dahulu." />
+    <ItemGroup>
+      <FrontendDistFiles Include="..\frontend\dist\**\*.*"
+                         Exclude="..\frontend\dist\**\*\" />
+      <EmbeddedResource Include="@(FrontendDistFiles)"
+                        Condition="'%(Filename)' != ''">
+        <LogicalName>FrontendDist/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+
+</Project>
