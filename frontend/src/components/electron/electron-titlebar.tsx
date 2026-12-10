@@ -1,7 +1,7 @@
 import { Button, Divider } from '@fluentui/react-components';
 import { ArrowLeft, ArrowRight, Copy, Minus, RotateCw, Square, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { AboutModal } from '../about-modal';
+import { AboutModal } from '../about-modal/AboutModal';
 import { ElectronTitlebarSettingsMenu } from './electron-titlebar-settings-menu';
 import { useElectronTitlebar } from './use-electron-titlebar';
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AboutModal } from '../components/about-modal';
+import { AboutModal } from '../components/about-modal/AboutModal';
 
 export function AppFooter() {
   const [aboutOpen, setAboutOpen] = useState<boolean>(false);

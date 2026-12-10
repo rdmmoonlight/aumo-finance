@@ -2,7 +2,7 @@
 
 import { AppTopBar } from '#/components/topbar/app-topbar';
 import { AppFooter } from '@/components/app-footer';
-import { AppSidebar } from '@/components/sidebar/app-sidebar';
+import { AppSidebar } from '@/components/sidebar/AppSidebar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useSessionGuard } from '@/features/auth/hooks/use-session-guard';
