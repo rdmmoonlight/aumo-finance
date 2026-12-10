@@ -28,7 +28,7 @@ module.exports = {
         name: 'aumo_finance',
         description: 'Aumo Finance Electronjs application',
         author: 'rdmmoonlight',
-        setupIcon: './assets/icon.ico', // Ikon untuk file Setup.exe
+        //setupIcon: './assets/icon.ico', // Ikon untuk file Setup.exe
       },
     },
     {
