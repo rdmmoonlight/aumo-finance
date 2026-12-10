@@ -1,13 +1,13 @@
-const { app } = require('electron');
-const { createLogger, escapeHtml } = require('./logger.cjs');
-const { registerAppScheme } = require('./protocol.cjs');
-const config = require('./config.cjs');
-const { handleSquirrelEvent } = require('./squirrel.cjs');
-const { registerErrorHandlers } = require('./error-handlers.cjs');
-const { registerAppLifecycle } = require('./lifecycle.cjs');
+const { app } = require("electron");
+const { createLogger, escapeHtml } = require("./logger.cjs");
+const { registerAppScheme } = require("./protocol.cjs");
+const config = require("./config.cjs");
+const { handleSquirrelEvent } = require("./squirrel/squirrel.cjs");
+const { registerErrorHandlers } = require("./error-handlers.cjs");
+const { registerAppLifecycle } = require("./lifecycle.cjs");
 
 registerAppScheme();
-app.setPath('userData', config.USER_DATA_DIR);
+app.setPath("userData", config.USER_DATA_DIR);
 
 const { log, logFile: LOG_FILE } = createLogger(config.USER_DATA_DIR);
 
