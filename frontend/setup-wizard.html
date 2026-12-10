@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 24px;
+        background: #18181b;
+        color: #f4f4f5;
+        user-select: none;
+      }
+      h2 {
+        margin-top: 0;
+        font-size: 18px;
+      }
+      p {
+        font-size: 13px;
+        color: #a1a1aa;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0;
+        font-size: 14px;
+      }
+      .footer {
+        position: absolute;
+        bottom: 20px;
+        right: 24px;
+      }
+      button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        background: #1d4ed8;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Selamat Datang di Aumo Finance</h2>
+    <p>Aplikasi telah terpasang. Pilih preferensi pintasan (shortcut) sebelum memulai:</p>
+
+    <label class="option">
+      <input type="checkbox" id="desktop" checked />
+      Buat ikon pintasan di Desktop
+    </label>
+    <label class="option">
+      <input type="checkbox" id="launch" checked />
+      Jalankan Aumo Finance sekarang
+    </label>
+
+    <div class="footer">
+      <button id="btnFinish">Selesai</button>
+    </div>
+
+    <script>
+      const { ipcRenderer } = require('electron');
+      document.getElementById('btnFinish').addEventListener('click', () => {
+        ipcRenderer.send('finish-setup', {
+          createDesktopShortcut: document.getElementById('desktop').checked,
+          launchApp: document.getElementById('launch').checked,
+        });
+      });
+    </script>
+  </body>
+</html>
