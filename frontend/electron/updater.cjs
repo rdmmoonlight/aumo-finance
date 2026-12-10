@@ -8,7 +8,7 @@ const {
   downloadFile,
   launchInstallerAndRestart,
   registerAppReleaseIpc,
-} = require('./updater-core.cjs');
+} = require('./updater/index.cjs');
 
 let isCheckingUpdate = false;
 
