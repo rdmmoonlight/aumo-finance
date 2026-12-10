@@ -1,6 +1,8 @@
 {
   "name": "aumo-web",
   "version": "6.1.1",
+  "description": "Aumo Finance Electronjs application",
+  "author": "rdmmoonlight",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
