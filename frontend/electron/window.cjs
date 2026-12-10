@@ -25,6 +25,11 @@ function registerWindowIpcHandlers() {
 }
 
 // Tampilkan halaman error yang terlihat (bukan layar putih kosong)
+/**
+ * @param {BrowserWindow} win
+ * @param {string} info
+ * @param {{ escapeHtml: (value: string) => string, logFile: string }} options
+ */
 function showLoadError(win, info, { escapeHtml, logFile }) {
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Aumo Finance</title></head>
 <body style="margin:0;padding:24px;font:14px/1.6 ui-monospace,Consolas,monospace;background:#1c1917;color:#fafaf9">
@@ -36,6 +41,11 @@ function showLoadError(win, info, { escapeHtml, logFile }) {
   win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {});
 }
 
+/** @param {BrowserWindow} win */
+/**
+ * @param {BrowserWindow} win
+ * @param {{ isDev: boolean, devUrl: string, appUrl: string, log: (...args: any[]) => void, escapeHtml: (value: string) => string, logFile: string }} options
+ */
 function loadApp(win, { isDev, devUrl, appUrl, log, escapeHtml, logFile }) {
   const target = isDev ? devUrl : appUrl;
   log('info', '[loadApp]', target);
@@ -51,6 +61,9 @@ function loadApp(win, { isDev, devUrl, appUrl, log, escapeHtml, logFile }) {
   });
 }
 
+/**
+ * @param {{ partitionName: string, preloadPath: string, isDev: boolean, devUrl: string, appUrl: string, autoDevTools: boolean, log: (...args: any[]) => void, escapeHtml: (value: string) => string, logFile: string }} options
+ */
 function createMainWindow({
   partitionName,
   preloadPath,

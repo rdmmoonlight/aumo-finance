@@ -4,6 +4,7 @@ const fs = require('fs');
 
 const DIST_DIR = path.resolve(__dirname, '../dist');
 
+/** @type {Record<string, string>} */
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -22,6 +23,7 @@ const MIME_TYPES = {
   '.ttf': 'font/ttf',
 };
 
+/** @param {number} status @param {string} body */
 function textResponse(status, body) {
   return new Response(body, {
     status,
@@ -44,7 +46,9 @@ function registerAppScheme() {
   ]);
 }
 
+/** @param {(level: 'warn' | 'error' | 'info', ...args: unknown[]) => void} log */
 function createAppRequestHandler(log) {
+  /** @param {Request} request */
   return async function handleAppRequest(request) {
     try {
       const url = new URL(request.url);
@@ -91,12 +95,18 @@ function createAppRequestHandler(log) {
         headers: { 'Content-Type': contentType },
       });
     } catch (err) {
-      log('error', '[app://] handler gagal:', request.url, err && err.stack ? err.stack : err);
-      return textResponse(500, `Internal error: ${err && err.message ? err.message : err}`);
+      log('error', '[app://] handler gagal:', request.url, err instanceof Error ? err.stack : err);
+      return textResponse(500, `Internal error: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 }
 
+/**
+ * @param {import('electron').Protocol} target
+ * @param {string} label
+ * @param {(request: Request) => Promise<Response>} handler
+ * @param {(level: 'warn' | 'error' | 'info', ...args: unknown[]) => void} log
+ */
 async function registerOn(target, label, handler, log) {
   try {
     // Aman untuk versi Electron yang mengembalikan boolean maupun Promise<boolean>
@@ -106,12 +116,13 @@ async function registerOn(target, label, handler, log) {
     }
     log('info', `[app://] handler aktif di ${label}`);
   } catch (err) {
-    log('error', `[app://] gagal mendaftarkan handler di ${label}:`, err && err.stack ? err.stack : err);
+    log('error', `[app://] gagal mendaftarkan handler di ${label}:`, err instanceof Error ? err.stack : err);
   }
 }
 
 // WAJIB dipanggil (dan di-await) sebelum BrowserWindow dibuat.
 // Handler harus terdaftar di session partisi yang dipakai jendela, bukan hanya di session default.
+/** @param {import('electron').Session | undefined} targetSession */
 async function registerAppProtocolHandler(targetSession, log = console.error) {
   const handler = createAppRequestHandler(log);
 

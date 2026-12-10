@@ -6,6 +6,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'rdmmoonlight';
 const GITHUB_REPO = 'aumo-finance';
 
+/** @param {string} versionStr */
 function parseCalVer(versionStr) {
   const clean = String(versionStr || '')
     .trim()
@@ -14,6 +15,7 @@ function parseCalVer(versionStr) {
   return clean.split('.').map((num) => parseInt(num, 10) || 0);
 }
 
+/** @param {string} remoteStr @param {string} currentStr */
 function isNewerVersion(remoteStr, currentStr) {
   const remote = parseCalVer(remoteStr);
   const current = parseCalVer(currentStr);
@@ -58,15 +60,21 @@ async function fetchLatestElRelease() {
   );
 }
 
+/** @param {Array<{ name?: string | null }>} [assets=[]] */
 function pickInstallerAsset(assets = []) {
   const exeAssets = assets.filter(
     (asset) => typeof asset?.name === 'string' && asset.name.toLowerCase().endsWith('.exe')
   );
   if (exeAssets.length === 0) return null;
 
-  return exeAssets.find((a) => /setup|installer/i.test(a.name)) || exeAssets[0];
+  return (
+    exeAssets.find(
+      (a) => typeof a.name === 'string' && /setup|installer/i.test(a.name)
+    ) || exeAssets[0]
+  );
 }
 
+/** @param {string} url @param {string} destPath */
 async function downloadFile(url, destPath) {
   const response = await net.fetch(url, {
     redirect: 'follow',
@@ -82,18 +90,19 @@ async function downloadFile(url, destPath) {
   const fileStream = fs.createWriteStream(destPath);
   try {
     const reader = response.body.getReader();
+    /** @returns {Promise<void>} */
     const pump = () =>
       reader.read().then(({ done, value }) => {
         if (done) return;
         if (!fileStream.write(Buffer.from(value))) {
-          return new Promise((resolve) => fileStream.once('drain', resolve)).then(pump);
+          return new Promise((resolve) => fileStream.once('drain', () => resolve(undefined))).then(pump);
         }
         return pump();
       });
 
     await pump();
     await new Promise((resolve, reject) => {
-      fileStream.end((err) => (err ? reject(err) : resolve()));
+      fileStream.end((/** @type {Error | null} */ err) => (err ? reject(err) : resolve(undefined)));
     });
     return destPath;
   } catch (err) {
@@ -103,12 +112,16 @@ async function downloadFile(url, destPath) {
   }
 }
 
+/** @param {string} logPath @param {string} message */
 function appendUpdaterLog(logPath, message) {
   try {
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
     fs.appendFileSync(logPath, `[${new Date().toISOString()}] ${message}\r\n`, 'utf8');
   } catch (err) {
-    console.error('[Updater] Failed to write updater log:', err.message);
+    console.error(
+      '[Updater] Failed to write updater log:',
+      err instanceof Error ? err.message : String(err)
+    );
   }
 }
 
@@ -124,6 +137,7 @@ function exitAppCleanly() {
   }, 400);
 }
 
+/** @param {string} installerPath */
 function launchInstallerAndRestart(installerPath) {
   const targetExePath = process.execPath;
   const logPath = path.join(app.getPath('userData'), 'updater-restart.log');
@@ -134,10 +148,33 @@ function launchInstallerAndRestart(installerPath) {
   );
 
   if (process.platform === 'win32') {
-    const safeInstallerPath = String(installerPath).replace(/"/g, '""');
+    const escapedInstaller = String(installerPath).replace(/'/g, "''");
+    const escapedExe = String(targetExePath).replace(/'/g, "''");
+    const escapedLog = String(logPath).replace(/'/g, "''");
+    const exeNameWithoutExt = path.basename(targetExePath, path.extname(targetExePath)).replace(/'/g, "''");
+
+    const psCommand = [
+      `$log = '${escapedLog}';`,
+      `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menunggu proses ${exeNameWithoutExt} keluar...";`,
+      `for ($i = 0; $i -lt 30; $i++) {`,
+      `  if (-not (Get-Process -Name '${exeNameWithoutExt}' -ErrorAction SilentlyContinue)) { break }`,
+      `  Start-Sleep -Milliseconds 300`,
+      `}`,
+      `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menjalankan installer: ${escapedInstaller}";`,
+      `$proc = Start-Process -FilePath '${escapedInstaller}' -ArgumentList '/S' -PassThru -Wait;`,
+      `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Installer selesai (ExitCode=$($proc.ExitCode)).";`,
+      `Start-Sleep -Seconds 1;`,
+      `if (Test-Path '${escapedExe}') {`,
+      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menyalakan ulang aplikasi: ${escapedExe}";`,
+      `  Start-Process -FilePath '${escapedExe}'`,
+      `} else {`,
+      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Executable tujuan tidak ditemukan: ${escapedExe}"`,
+      `}`,
+    ].join(' ');
+
     const child = spawn(
-      'cmd.exe',
-      ['/d', '/s', '/c', `timeout /t 2 /nobreak >nul && start "" "${safeInstallerPath}" /S`],
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psCommand],
       {
         detached: true,
         stdio: 'ignore',
@@ -148,7 +185,7 @@ function launchInstallerAndRestart(installerPath) {
     child.on('error', (err) => {
       appendUpdaterLog(
         logPath,
-        `Gagal spawn cmd.exe (${err.message}), fallback ke shell.openPath`
+        `Gagal spawn powershell.exe (${err.message}), fallback ke shell.openPath`
       );
       shell.openPath(installerPath).finally(() => exitAppCleanly());
     });
@@ -163,6 +200,7 @@ function launchInstallerAndRestart(installerPath) {
     stdio: 'ignore',
   });
   child.on('error', (err) => {
+    appendUpdaterLog(logPath, `Gagal menjalankan installer: ${err.message}`);
     console.error('[Updater] Failed to launch installer:', err.message);
   });
   child.unref();

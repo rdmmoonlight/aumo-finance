@@ -1,19 +1,11 @@
 const path = require('path');
 const fs = require('fs');
 
+/** @param {string} userDataPath */
 function createLogger(userDataPath) {
   const logFile = path.join(userDataPath, 'logs', 'main.log');
 
-  function formatPart(part) {
-    if (typeof part === 'string') return part;
-    if (part instanceof Error) return part.stack || part.message;
-    try {
-      return JSON.stringify(part);
-    } catch {
-      return String(part);
-    }
-  }
-
+  /** @param {string} level @param {...unknown} parts */
   function log(level, ...parts) {
     const line = `${new Date().toISOString()} [${level}] ${parts.map(formatPart).join(' ')}`;
     (level === 'error' ? console.error : console.log)(line);
@@ -28,6 +20,18 @@ function createLogger(userDataPath) {
   return { log, logFile };
 }
 
+/** @param {unknown} part */
+function formatPart(part) {
+  if (typeof part === 'string') return part;
+  if (part instanceof Error) return part.stack || part.message;
+  try {
+    return JSON.stringify(part);
+  } catch {
+    return String(part);
+  }
+}
+
+/** @param {unknown} value */
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, '&amp;')

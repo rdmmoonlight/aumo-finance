@@ -40,12 +40,14 @@ async function checkForUpdates(options = {}) {
       };
     }
 
-    const exeAsset = pickInstallerAsset(latestElRelease.assets);
-    if (!exeAsset || !exeAsset.browser_download_url) {
+    const exeAsset = /** @type {{ name?: string | null, browser_download_url?: string } | undefined} */ (
+      pickInstallerAsset(latestElRelease.assets)
+    );
+    if (!exeAsset?.browser_download_url) {
       throw new Error(`Installer (.exe) tidak ditemukan pada rilis ${latestTag}.`);
     }
 
-    const safeFileName = path.basename(exeAsset.name);
+    const safeFileName = path.basename(exeAsset.name || 'Aumo-Finance-Setup.exe');
     const tempInstallerPath = path.join(app.getPath('temp'), safeFileName);
 
     await downloadFile(exeAsset.browser_download_url, tempInstallerPath);

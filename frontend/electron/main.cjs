@@ -28,6 +28,7 @@ const { log, logFile: LOG_FILE } = createLogger(userDataDir);
 process.on('uncaughtException', (err) => log('error', '[uncaughtException]', err));
 process.on('unhandledRejection', (reason) => log('error', '[unhandledRejection]', reason));
 
+/** @param {import('electron').Session} customSession */
 function configureSessionHeaders(customSession) {
   customSession.webRequest.onHeadersReceived((details, callback) => {
     const responseHeaders = { ...details.responseHeaders };
