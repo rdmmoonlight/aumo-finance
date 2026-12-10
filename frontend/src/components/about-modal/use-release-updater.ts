@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
 import type { MutableRefObject } from 'react';
-import { fetchLatestElectronReleaseForWeb } from '../components/electron/electron-release';
+import { useCallback, useState } from 'react';
+import { fetchLatestElectronReleaseForWeb } from '../electron/electron-release';
 import type { ModalCheckState, UpdateRunState } from './about-modal.types';
 
 export function useReleaseUpdater(versionRef: MutableRefObject<string>) {
@@ -19,39 +19,42 @@ export function useReleaseUpdater(versionRef: MutableRefObject<string>) {
     setUpdateState({ updating: false, statusMessage: null, isError: false });
   }, []);
 
-  const runCheck = useCallback(async (isCancelled?: () => boolean) => {
-    const api = typeof window !== 'undefined' ? window.electronApp : undefined;
+  const runCheck = useCallback(
+    async (isCancelled?: () => boolean) => {
+      const api = typeof window !== 'undefined' ? window.electronApp : undefined;
 
-    if (!isCancelled?.()) {
-      setCheckState((prev) => ({ ...prev, checking: true }));
-      setUpdateState({ updating: false, statusMessage: null, isError: false });
-    }
+      if (!isCancelled?.()) {
+        setCheckState((prev) => ({ ...prev, checking: true }));
+        setUpdateState({ updating: false, statusMessage: null, isError: false });
+      }
 
-    if (!api?.checkGithubRelease) {
-      const webRes = await fetchLatestElectronReleaseForWeb(versionRef.current);
-      if (isCancelled?.()) return;
-      setCheckState({ checking: false, result: webRes });
-      return;
-    }
+      if (!api?.checkGithubRelease) {
+        const webRes = await fetchLatestElectronReleaseForWeb(versionRef.current);
+        if (isCancelled?.()) return;
+        setCheckState({ checking: false, result: webRes });
+        return;
+      }
 
-    try {
-      const res = await api.checkGithubRelease();
-      if (isCancelled?.()) return;
-      setCheckState({ checking: false, result: res });
-    } catch {
-      if (isCancelled?.()) return;
-      setCheckState({
-        checking: false,
-        result: {
-          status: 'error',
-          currentVersion: versionRef.current,
-          latestVersion: null,
-          releaseUrl: null,
-          message: 'Terjadi kesalahan saat memeriksa rilis GitHub.',
-        },
-      });
-    }
-  }, [versionRef]);
+      try {
+        const res = await api.checkGithubRelease();
+        if (isCancelled?.()) return;
+        setCheckState({ checking: false, result: res });
+      } catch {
+        if (isCancelled?.()) return;
+        setCheckState({
+          checking: false,
+          result: {
+            status: 'error',
+            currentVersion: versionRef.current,
+            latestVersion: null,
+            releaseUrl: null,
+            message: 'Terjadi kesalahan saat memeriksa rilis GitHub.',
+          },
+        });
+      }
+    },
+    [versionRef]
+  );
 
   const handleElectronUpdate = useCallback(async () => {
     if (updateState.updating) return;
