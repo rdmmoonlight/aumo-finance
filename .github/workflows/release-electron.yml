@@ -2,12 +2,6 @@ name: Build & Release Windows App (Electronjs)
 
 on:
   workflow_dispatch:
-    inputs:
-      draft:
-        description: 'Simpan rilis sebagai draft'
-        type: boolean
-        default: false
-        required: false
 
 permissions:
   contents: write
