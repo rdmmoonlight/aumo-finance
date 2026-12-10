@@ -11,13 +11,15 @@ import { useAppRouter } from '@/lib/router-compat';
 import { useCallback, useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 
+const TOPBAR_HEIGHT = '3.5rem'; // 56px (h-14)
+
 function PeriodsLoadingOverlay() {
   const { isLoading } = periodsApi.useGetPeriodsOpenInfoQuery();
 
   if (!isLoading) return null;
 
   return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50 backdrop-blur-">
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50 backdrop-blur-sm">
       <p className="text-sm text-muted-foreground">Memuat periode...</p>
     </div>
   );
@@ -77,25 +79,23 @@ export default function AuthenticatedLayout() {
     );
   }
 
-  const TOPBAR_HEIGHT = '3.5rem'; // 56px (sesuaikan dengan tinggi AppTopBar)
-
   return (
     <TooltipProvider delayDuration={0}>
-      <div className="flex min-h-svh w-full flex-col">
+      <div
+        className="flex min-h-svh w-full flex-col"
+        style={
+          {
+            '--topbar-height': TOPBAR_HEIGHT,
+          } as React.CSSProperties
+        }
+      >
         {/* Topbar memanjang penuh dari kiri ke kanan */}
         <header className="sticky top-0 z-40 h-14 w-full shrink-0 border-b bg-background">
           <AppTopBar />
         </header>
 
         {/* Area di bawah topbar: Sidebar di kiri, Konten + Footer di kanan */}
-        <div
-          className="flex flex-1 min-h-0"
-          style={
-            {
-              '--topbar-height': TOPBAR_HEIGHT,
-            } as React.CSSProperties
-          }
-        >
+        <div className="flex flex-1 min-h-0">
           <SidebarProvider
             className="min-h-[calc(100svh-var(--topbar-height))] flex-1"
             style={
@@ -105,7 +105,7 @@ export default function AuthenticatedLayout() {
               } as React.CSSProperties
             }
           >
-            <AppSidebar />
+            <AppSidebar className="top-[var(--topbar-height)] h-[calc(100svh-var(--topbar-height))]" />
             <SidebarInset className="flex flex-1 flex-col min-w-0">
               <main className="relative flex-1 p-6">
                 <PeriodsLoadingOverlay />
