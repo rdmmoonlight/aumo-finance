@@ -5,12 +5,18 @@ module.exports = {
   packagerConfig: {
     asar: true,
     productName: 'Aumo Finance',
-    extraResource: ['dist'],
     ignore: [
       /^\/src($|\/)/,
+      /^\/public($|\/)/,
+      /^\/\.github($|\/)/,
       /^\/\.vscode($|\/)/,
-      /^\/\.git($|\/)/,
       /^\/out($|\/)/,
+      /^\/release($|\/)/,
+      /\.ts$/,
+      /\.tsx$/,
+      /tsconfig.*\.json$/,
+      /vite\.config\..*$/,
+      /openapi-config\.ts$/,
     ],
   },
   rebuildConfig: {},
@@ -23,7 +29,7 @@ module.exports = {
     },
     {
       name: '@electron-forge/maker-zip',
-      platforms: ['darwin', 'win32'],
+      platforms: ['darwin', 'win32', 'linux'],
     },
     {
       name: '@electron-forge/maker-deb',
