@@ -40,6 +40,7 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  className?: string;
 };
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
