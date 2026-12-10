@@ -29,6 +29,7 @@
     "electron:dev": "concurrently -k \"pnpm dev:server\" \"wait-on http://localhost:5173 && electron .\"",
     "start": "electron-forge start",
     "package": "pnpm build && electron-forge package",
+    "package:app": "pnpm build && electron-forge package",
     "make": "pnpm build && electron-forge make"
   },
   "dependencies": {
