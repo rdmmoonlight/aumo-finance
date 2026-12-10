@@ -149,32 +149,64 @@ function launchInstallerAndRestart(installerPath) {
 
   if (process.platform === 'win32') {
     const escapedInstaller = String(installerPath).replace(/'/g, "''");
-    const escapedExe = String(targetExePath).replace(/'/g, "''");
     const escapedLog = String(logPath).replace(/'/g, "''");
-    const exeNameWithoutExt = path.basename(targetExePath, path.extname(targetExePath)).replace(/'/g, "''");
+
+    // Jika exec ada di ...\aumo_finance\app-26.12.32\Aumo Finance.exe,
+    // maka appRootDir adalah ...\aumo_finance.
+    // Jika exec sudah di ...\aumo_finance\Aumo Finance.exe, maka appRootDir adalah ...\aumo_finance.
+    const currentDir = path.dirname(targetExePath);
+    const appRootDir =
+      path.basename(currentDir).toLowerCase().startsWith('app-')
+        ? path.dirname(currentDir)
+        : currentDir;
+
+    const escapedRootDir = String(appRootDir).replace(/'/g, "''");
+    const exeFileName = path.basename(targetExePath).replace(/'/g, "''");
+    const exeBaseName = path
+      .basename(targetExePath, path.extname(targetExePath))
+      .replace(/'/g, "''");
 
     const psCommand = [
       `$log = '${escapedLog}';`,
-      `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menunggu proses ${exeNameWithoutExt} keluar...";`,
-      `for ($i = 0; $i -lt 30; $i++) {`,
-      `  if (-not (Get-Process -Name '${exeNameWithoutExt}' -ErrorAction SilentlyContinue)) { break }`,
-      `  Start-Sleep -Milliseconds 300`,
-      `}`,
-      `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menjalankan installer: ${escapedInstaller}";`,
-      `$proc = Start-Process -FilePath '${escapedInstaller}' -ArgumentList '/S' -PassThru -Wait;`,
-      `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Installer selesai (ExitCode=$($proc.ExitCode)).";`,
-      `Start-Sleep -Seconds 1;`,
-      `if (Test-Path '${escapedExe}') {`,
-      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menyalakan ulang aplikasi: ${escapedExe}";`,
-      `  Start-Process -FilePath '${escapedExe}'`,
-      `} else {`,
-      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Executable tujuan tidak ditemukan: ${escapedExe}"`,
+      `function Write-Log([string]$m) { $line = "[$(Get-Date -Format o)] $m\`r\`n"; [System.IO.File]::AppendAllText($log, $line, [System.Text.Encoding]::UTF8) }`,
+      `try {`,
+      `  Write-Log "Menunggu proses ${exeBaseName} keluar...";`,
+      `  for ($i = 0; $i -lt 50; $i++) {`,
+      `    if (-not (Get-Process -Name '${exeBaseName}' -ErrorAction SilentlyContinue)) { break }`,
+      `    Start-Sleep -Milliseconds 300`,
+      `  }`,
+      `  Write-Log "Menjalankan installer Squirrel (--silent): ${escapedInstaller}";`,
+      `  $p = Start-Process -FilePath '${escapedInstaller}' -ArgumentList '--silent' -PassThru -Wait;`,
+      `  Write-Log "Installer selesai dengan ExitCode=$($p.ExitCode).";`,
+      `  Start-Sleep -Seconds 2;`,
+      `  $updateExe = Join-Path '${escapedRootDir}' 'Update.exe';`,
+      `  $rootExe = Join-Path '${escapedRootDir}' '${exeFileName}';`,
+      `  if (Test-Path $updateExe) {`,
+      `    Write-Log "Relaunch via Update.exe --processStart '${exeFileName}'";`,
+      `    Start-Process -FilePath $updateExe -ArgumentList '--processStart', '${exeFileName}' -WorkingDirectory '${escapedRootDir}'`,
+      `  } elseif (Test-Path $rootExe) {`,
+      `    Write-Log "Relaunch via root exe: $rootExe";`,
+      `    Start-Process -FilePath $rootExe -WorkingDirectory '${escapedRootDir}'`,
+      `  } else {`,
+      `    Write-Log "ERROR: Update.exe maupun root exe tidak ditemukan di ${escapedRootDir}"`,
+      `  }`,
+      `} catch {`,
+      `  Write-Log "ERROR PowerShell: $($_.Exception.Message)"`,
       `}`,
     ].join(' ');
 
     const child = spawn(
       'powershell.exe',
-      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psCommand],
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-WindowStyle',
+        'Hidden',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-Command',
+        psCommand,
+      ],
       {
         detached: true,
         stdio: 'ignore',
@@ -194,6 +226,18 @@ function launchInstallerAndRestart(installerPath) {
     exitAppCleanly();
     return;
   }
+
+  const child = spawn(installerPath, [], {
+    detached: true,
+    stdio: 'ignore',
+  });
+  child.on('error', (err) => {
+    appendUpdaterLog(logPath, `Gagal menjalankan installer: ${err.message}`);
+    console.error('[Updater] Failed to launch installer:', err.message);
+  });
+  child.unref();
+  exitAppCleanly();
+}
 
   const child = spawn(installerPath, [], {
     detached: true,
