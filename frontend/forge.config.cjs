@@ -25,6 +25,8 @@ module.exports = {
       name: '@electron-forge/maker-squirrel',
       config: {
         name: 'aumo_finance',
+        description: 'Aumo Finance Electronjs application',
+        author: 'rdmmoonlight',
       },
     },
     {
