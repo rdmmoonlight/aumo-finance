@@ -1,6 +1,1 @@
-## Future Supporting Services (Optional)
-
-Jika di masa depan muncul kebutuhan spesifik, kandidat bahasa pendukung:
-- Go    → untuk service ringan ber-concurrency tinggi
-
-Saat ini seluruh backend tetap dikelola di ASP.NET Core.
+Saat ini seluruh backend tetap dikelola dengan bahasa Csharp.
