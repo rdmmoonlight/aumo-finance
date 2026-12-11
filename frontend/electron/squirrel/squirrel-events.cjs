@@ -1,10 +1,9 @@
 const path = require('path');
 const { app } = require('electron');
 const { runSquirrelUpdate } = require('./squirrel-cli.cjs');
-const { showCustomSetupBox } = require('./setup-wizard.cjs');
 
 /**
- * @param {{ setupWizardPath: string, log: (level: string, message: string, meta?: unknown) => void }} options
+ * @param {{ setupWizardPath?: string, log: (level: string, message: string, meta?: unknown) => void }} options
  * @returns {boolean}
  */
 function handleSquirrelEvent({ setupWizardPath, log }) {
@@ -22,9 +21,14 @@ function handleSquirrelEvent({ setupWizardPath, log }) {
   switch (squirrelEvent) {
     case '--squirrel-install':
     case '--squirrel-updated':
+      // Hook Squirrel hanya diberi waktu ~15 detik: buat shortcut langsung lalu keluar.
       log('info', '[squirrel] event received', { squirrelEvent, exeName });
-      app.whenReady().then(() => {
-        showCustomSetupBox(exeName, setupWizardPath, log);
+      app.whenReady().then(async () => {
+        await runSquirrelUpdate(
+          [`--createShortcut=${exeName}`, '--shortcut-locations=StartMenu,Desktop'],
+          log
+        );
+        app.quit();
       });
       return true;
 

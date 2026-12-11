@@ -21,10 +21,8 @@ const PRELOAD_PATH = resolveExistingPath([
 ]);
 
 const SETUP_WIZARD_PATH = resolveExistingPath([
-  path.join(__dirname, '..', 'frontend', 'setup-wizard.html'),
-  path.join(__dirname, 'frontend', 'setup-wizard.html'),
-  path.join(app.getAppPath(), 'frontend', 'setup-wizard.html'),
-  path.join(process.resourcesPath || __dirname, 'frontend', 'setup-wizard.html'),
+  path.join(app.getAppPath(), 'setup-wizard.html'),
+  path.join(__dirname, '..', 'setup-wizard.html'),
 ]);
 
 const USER_DATA_DIR = path.join(app.getPath('appData'), 'AumoFinance');

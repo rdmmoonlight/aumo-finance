@@ -40,8 +40,10 @@ function launchInstallerAndRestart(installerPath) {
 
   if (process.platform === 'win32') {
     const escapedInstaller = String(installerPath).replace(/'/g, "''");
-    const escapedExe = String(targetExePath).replace(/'/g, "''");
     const escapedLog = String(logPath).replace(/'/g, "''");
+    const updateExePath = path.resolve(path.dirname(targetExePath), '..', 'Update.exe');
+    const escapedUpdateExe = updateExePath.replace(/'/g, "''");
+    const exeFileName = path.basename(targetExePath).replace(/'/g, "''");
     const exeNameWithoutExt = path.basename(targetExePath, path.extname(targetExePath)).replace(/'/g, "''");
 
     const psCommand = [
@@ -52,14 +54,14 @@ function launchInstallerAndRestart(installerPath) {
       `  Start-Sleep -Milliseconds 300`,
       `}`,
       `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menjalankan installer: ${escapedInstaller}";`,
-      `$proc = Start-Process -FilePath '${escapedInstaller}' -ArgumentList '/S' -PassThru -Wait;`,
+      `$proc = Start-Process -FilePath '${escapedInstaller}' -ArgumentList '--silent' -PassThru -Wait;`,
       `Add-Content -Path $log -Value "[$(Get-Date -Format o)] Installer selesai (ExitCode=$($proc.ExitCode)).";`,
       `Start-Sleep -Seconds 1;`,
-      `if (Test-Path '${escapedExe}') {`,
-      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menyalakan ulang aplikasi: ${escapedExe}";`,
-      `  Start-Process -FilePath '${escapedExe}'`,
+      `if (Test-Path '${escapedUpdateExe}') {`,
+      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Menyalakan ulang via Update.exe: ${exeFileName}";`,
+      `  Start-Process -FilePath '${escapedUpdateExe}' -ArgumentList '--processStart','${exeFileName}'`,
       `} else {`,
-      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Executable tujuan tidak ditemukan: ${escapedExe}"`,
+      `  Add-Content -Path $log -Value "[$(Get-Date -Format o)] Update.exe tidak ditemukan: ${escapedUpdateExe}"`,
       `}`,
     ].join(' ');
 
