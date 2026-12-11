@@ -5,14 +5,12 @@ on:
     branches: [main]
     paths:
       - 'backend/AumoBackend/**'
-      - 'DesktopShell/**'
-      - 'frontend/**'
+      - 'backend/AumoBackend.Test/**'
   pull_request:
     branches: [main]
     paths:
       - 'backend/AumoBackend/**'
-      - 'DesktopShell/**'
-      - 'frontend/**'
+      - 'backend/AumoBackend.Test/**'
   workflow_dispatch: {}
 
 jobs:
@@ -23,31 +21,11 @@ jobs:
       matrix:
         project_dir:
           - backend/AumoBackend
-          - DesktopShell
+          - backend/AumoBackend.Test
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-
-      - name: Install pnpm
-        if: matrix.project_dir == 'DesktopShell'
-        shell: pwsh
-        run: npm install -g pnpm
-
-      - name: Setup Node.js
-        if: matrix.project_dir == 'DesktopShell'
-        uses: actions/setup-node@v4
-        with:
-          node-version: '26'
-          cache: 'pnpm'
-          cache-dependency-path: frontend/pnpm-lock.yaml
-
-      - name: Build Frontend
-        if: matrix.project_dir == 'DesktopShell'
-        working-directory: frontend
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm run build
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
@@ -61,3 +39,8 @@ jobs:
       - name: Build .NET
         working-directory: ${{ matrix.project_dir }}
         run: dotnet build --no-restore
+
+      - name: Run Tests
+        if: matrix.project_dir == 'backend/AumoBackend.Test'
+        working-directory: ${{ matrix.project_dir }}
+        run: dotnet test --no-restore --verbosity normal
