@@ -1,15 +1,15 @@
 'use client';
 
 import { useSearchParams } from '@/lib/router-compat';
+import { loginSchema, registerSchema } from '@/lib/validations/auth';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { SubmitHandler, useForm, UseFormReturn } from 'react-hook-form';
-import { loginSchema, registerSchema } from '@/lib/validations/auth';
+import type { AuthMode } from '../types/auth-form.types';
+import type { AuthFormData, AuthPageProps } from '../types/types';
 import { useAuthProfileCheck } from './use-auth-profile-check';
 import { useAuthSubmit } from './use-auth-submit';
 import { useSavedEmail } from './use-saved-email';
-import type { AuthFormData, AuthPageProps } from '../types';
-import type { AuthMode } from '../types/auth-form.types';
 
 interface UseAuthFormControllerResult {
   mode: AuthMode;

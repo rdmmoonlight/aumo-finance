@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { store } from '@/lib/store';
-import { authApi } from '../api/authApi';
-import { DEFAULT_REDIRECT_PATH, RATE_LIMIT_LOCK_SECONDS } from '../constants/auth.constants';
-import { lockedMessage, useLoginThrottle } from './use-login-throttle';
+import { useState } from 'react';
+import { DEFAULT_REDIRECT_PATH, RATE_LIMIT_LOCK_SECONDS } from '../auth.constants';
+import { authApi } from '../authApi';
 import type { AuthErrorPayload, AuthMode } from '../types/auth-form.types';
-import type { AuthFormData } from '../types';
+import type { AuthFormData } from '../types/types';
+import { lockedMessage, useLoginThrottle } from './use-login-throttle';
 
 interface UseAuthSubmitParams {
   mode: AuthMode;

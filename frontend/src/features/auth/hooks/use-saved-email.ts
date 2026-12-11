@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect } from 'react';
 import { UseFormSetValue } from 'react-hook-form';
-import { SAVED_EMAIL_STORAGE_KEY } from '../constants/auth.constants';
+import { SAVED_EMAIL_STORAGE_KEY } from '../auth.constants';
 import type { AuthMode } from '../types/auth-form.types';
-import type { AuthFormData } from '../types';
+import type { AuthFormData } from '../types/types';
 
 interface UseSavedEmailParams {
   mode: AuthMode;

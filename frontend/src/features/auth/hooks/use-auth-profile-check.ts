@@ -1,19 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { store } from '@/lib/store';
-import { authApi } from '../api/authApi';
-import { DEFAULT_REDIRECT_PATH } from '../constants/auth.constants';
+import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_REDIRECT_PATH } from '../auth.constants';
+import { authApi } from '../authApi';
 
 interface UseAuthProfileCheckParams {
   onSuccess?: () => void;
   redirectTo?: string | null;
 }
 
-export function useAuthProfileCheck({
-  onSuccess,
-  redirectTo,
-}: UseAuthProfileCheckParams): { isCheckingProfile: boolean } {
+export function useAuthProfileCheck({ onSuccess, redirectTo }: UseAuthProfileCheckParams): {
+  isCheckingProfile: boolean;
+} {
   const [isCheckingProfile, setIsCheckingProfile] = useState(false);
 
   const onSuccessRef = useRef(onSuccess);

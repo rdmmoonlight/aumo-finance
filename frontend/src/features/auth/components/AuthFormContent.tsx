@@ -2,11 +2,11 @@
 
 import React from 'react';
 import { useAuthFormController } from '../hooks/use-auth-form-controller';
+import type { AuthPageProps } from '../types/types';
 import { AuthCredentialsForm } from './AuthCredentialsForm';
 import { AuthFormHeader } from './AuthFormHeader';
 import { AuthModeFooter } from './AuthModeFooter';
 import { GoogleAuthButton } from './GoogleAuthButton';
-import type { AuthPageProps } from '../types';
 
 export function AuthFormContent(props: AuthPageProps): React.JSX.Element {
   const {

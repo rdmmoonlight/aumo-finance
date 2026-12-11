@@ -1,11 +1,12 @@
-"use client";
+'use client';
 
-import { GoogleOAuthProvider } from "@react-oauth/google";
-import AuthForm, { GOOGLE_CLIENT_ID } from "./auth";
-import type { AuthPageProps } from "./types";
+import { GoogleOAuthProvider } from '@react-oauth/google';
+import AuthForm from './AuthForm';
+import { GOOGLE_CLIENT_ID } from './auth.constants';
+import type { AuthPageProps } from './types/types';
 
 export default function LoginPage({
-  initialMode = "login",
+  initialMode = 'login',
   onSuccess,
 }: AuthPageProps): React.JSX.Element {
   const content = <AuthForm initialMode={initialMode} onSuccess={onSuccess} />;

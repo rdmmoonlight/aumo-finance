@@ -13,7 +13,7 @@ import { Separator } from '@/components/ui/separator';
 import { Search } from 'lucide-react';
 import * as React from 'react';
 import { useLocation } from 'react-router';
-import { useGetProfileQuery } from '../../features/auth/api/authApi';
+import { useGetProfileQuery } from '../../features/auth/authApi';
 import { NotificationPopover } from './notification-popover';
 import { TopBarStatus } from './top-bar-status';
 

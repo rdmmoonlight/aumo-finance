@@ -1,4 +1,4 @@
-import { authApi } from '@/features/auth/api/authApi';
+import { authApi } from '#/features/auth/authApi';
 import { useAppRouter } from '@/lib/router-compat';
 import { useCallback, useEffect, useState } from 'react';
 

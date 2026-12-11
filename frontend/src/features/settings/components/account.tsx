@@ -1,19 +1,13 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -22,17 +16,17 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
-} from "lucide-react";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+} from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 // Import RTK Query Hooks yang dihasilkan otomatis
-import { useGetProfileQuery } from "../../auth/api/authApi";
+import { useGetProfileQuery } from '../../auth/authApi';
 import {
   useChangePasswordMutation,
   useDeleteAccountMutation,
   useUpdateProfileMutation,
   useUploadAvatarMutation,
-} from "../api/settingsApi";
+} from '../api/settingsApi';
 
 type UserProfileField = {
   label: string;
@@ -46,29 +40,16 @@ function AccountDetailsTable({ data }: { data: UserProfileField[] }) {
       <table className="w-full text-left">
         <thead className="bg-muted/30">
           <tr className="border-b border-border">
-            <th className="px-4 py-2 text-left text-caption text-muted-foreground">
-              Field
-            </th>
-            <th className="px-4 py-2 text-left text-caption text-muted-foreground">
-              Value
-            </th>
-            <th className="px-4 py-2 text-left text-caption text-muted-foreground">
-              Status
-            </th>
+            <th className="px-4 py-2 text-left text-caption text-muted-foreground">Field</th>
+            <th className="px-4 py-2 text-left text-caption text-muted-foreground">Value</th>
+            <th className="px-4 py-2 text-left text-caption text-muted-foreground">Status</th>
           </tr>
         </thead>
         <tbody>
           {data.map((item) => (
-            <tr
-              key={item.label}
-              className="border-b border-border last:border-b-0"
-            >
-              <td className="px-4 py-2 text-caption text-foreground">
-                {item.label}
-              </td>
-              <td className="px-4 py-2 text-caption text-foreground">
-                {item.value || "-"}
-              </td>
+            <tr key={item.label} className="border-b border-border last:border-b-0">
+              <td className="px-4 py-2 text-caption text-foreground">{item.label}</td>
+              <td className="px-4 py-2 text-caption text-foreground">{item.value || '-'}</td>
               <td className="px-4 py-2 text-caption">
                 <span className="inline-flex rounded-full border border-border px-2 py-0.5 text-[10px] uppercase tracking-wide text-foreground">
                   {item.status}
@@ -87,25 +68,22 @@ export default function AccountSettings() {
   const { data: profileResponse, isLoading } = useGetProfileQuery();
   const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
   const [uploadAvatar, { isLoading: isUploading }] = useUploadAvatarMutation();
-  const [changePassword, { isLoading: isChanging }] =
-    useChangePasswordMutation();
+  const [changePassword, { isLoading: isChanging }] = useChangePasswordMutation();
   const [deleteAccount, { isLoading: isDeleting }] = useDeleteAccountMutation();
 
   // Extract user object dari respons API
   const user =
-    profileResponse && "data" in profileResponse
-      ? profileResponse.data
-      : profileResponse;
+    profileResponse && 'data' in profileResponse ? profileResponse.data : profileResponse;
 
   // Local State Form
-  const [fullName, setFullName] = useState("");
-  const [userName, setUserName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [bio, setBio] = useState("");
+  const [fullName, setFullName] = useState('');
+  const [userName, setUserName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [bio, setBio] = useState('');
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
 
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -114,10 +92,10 @@ export default function AccountSettings() {
   // Sync state lokal ketika data profil dari RTK Query ter-update
   useEffect(() => {
     if (user) {
-      setFullName(user.fullName || "");
-      setUserName(user.userName || "");
-      setPhoneNumber(user.phoneNumber || "");
-      setBio(user.bio || "");
+      setFullName(user.fullName || '');
+      setUserName(user.userName || '');
+      setPhoneNumber(user.phoneNumber || '');
+      setBio(user.bio || '');
       setAvatarPreview(user.avatarUrl || null);
     }
   }, [user]);
@@ -135,16 +113,16 @@ export default function AccountSettings() {
 
   const profileSummaryData = useMemo<UserProfileField[]>(
     () => [
-      { label: "Full Name", value: user?.fullName || "", status: "Editable" },
-      { label: "Username", value: user?.userName || "", status: "Editable" },
-      { label: "Email Address", value: user?.email || "", status: "Verified" },
+      { label: 'Full Name', value: user?.fullName || '', status: 'Editable' },
+      { label: 'Username', value: user?.userName || '', status: 'Editable' },
+      { label: 'Email Address', value: user?.email || '', status: 'Verified' },
       {
-        label: "Phone Number",
-        value: user?.phoneNumber || "",
-        status: "Editable",
+        label: 'Phone Number',
+        value: user?.phoneNumber || '',
+        status: 'Editable',
       },
     ],
-    [user],
+    [user]
   );
 
   // Handler Update Profil
@@ -157,9 +135,9 @@ export default function AccountSettings() {
         phoneNumber,
         bio,
       }).unwrap();
-      notify("Profile updated!");
+      notify('Profile updated!');
     } catch (err: any) {
-      notify(err?.data?.message || "Gagal update profile", true);
+      notify(err?.data?.message || 'Gagal update profile', true);
     }
   };
 
@@ -167,27 +145,24 @@ export default function AccountSettings() {
   const handleAvatar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) return notify("Max 2MB", true);
+    if (file.size > 2 * 1024 * 1024) return notify('Max 2MB', true);
 
     // Pratinjau sementara
     const blobUrl = URL.createObjectURL(file);
     setAvatarPreview(blobUrl);
 
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append('file', file);
 
     try {
       await uploadAvatar(fd).unwrap();
-      notify("Avatar berhasil diunggah!");
+      notify('Avatar berhasil diunggah!');
       // RTK Query akan otomatis me-invalidasi tag 'Profile' sehingga me-refetch getProfile() di Topbar & Halaman ini
     } catch (err: any) {
-      notify(
-        err?.data?.message || err?.data?.errors?.file?.[0] || "Gagal upload",
-        true,
-      );
+      notify(err?.data?.message || err?.data?.errors?.file?.[0] || 'Gagal upload', true);
       setAvatarPreview(user?.avatarUrl || null);
     } finally {
-      e.target.value = "";
+      e.target.value = '';
     }
   };
 
@@ -199,22 +174,22 @@ export default function AccountSettings() {
         currentPassword,
         newPassword,
       }).unwrap();
-      notify("Password updated!");
-      setCurrentPassword("");
-      setNewPassword("");
+      notify('Password updated!');
+      setCurrentPassword('');
+      setNewPassword('');
     } catch (err: any) {
-      notify(err?.data?.message || "Gagal mengubah password", true);
+      notify(err?.data?.message || 'Gagal mengubah password', true);
     }
   };
 
   // Handler Hapus Akun
   const handleDelete = async () => {
-    if (!confirm("Hapus permanen akun Anda?")) return;
+    if (!confirm('Hapus permanen akun Anda?')) return;
     try {
       await deleteAccount().unwrap();
-      window.location.href = "/auth/login";
+      window.location.href = '/auth/login';
     } catch (err: any) {
-      notify(err?.data?.message || "Gagal menghapus akun", true);
+      notify(err?.data?.message || 'Gagal menghapus akun', true);
     }
   };
 
@@ -231,9 +206,7 @@ export default function AccountSettings() {
       {success && (
         <Alert className="py-2 bg-emerald-500/10 text-emerald-600 text-ui">
           <CheckCircle2 size={14} />
-          <AlertDescription className="text-caption">
-            {success}
-          </AlertDescription>
+          <AlertDescription className="text-caption">{success}</AlertDescription>
         </Alert>
       )}
       {error && (
@@ -248,8 +221,7 @@ export default function AccountSettings() {
         <CardHeader className="py-3 px-4 flex-row items-center justify-between border-b space-y-0">
           <div>
             <CardTitle className="text-ui flex items-center gap-2">
-              <ShieldCheck size={16} className="text-primary" /> Ringkasan
-              Status Akun
+              <ShieldCheck size={16} className="text-primary" /> Ringkasan Status Akun
             </CardTitle>
             <CardDescription className="text-caption">
               Status kredensial pengguna aktif dari `/auth/me`
@@ -274,7 +246,7 @@ export default function AccountSettings() {
             <Avatar className="h-16 w-16 border">
               <AvatarImage src={avatarPreview || undefined} />
               <AvatarFallback className="text-ui">
-                {(fullName || "U").slice(0, 2).toUpperCase()}
+                {(fullName || 'U').slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div>
@@ -303,10 +275,7 @@ export default function AccountSettings() {
             </div>
           </div>
           <Separator />
-          <form
-            onSubmit={handleProfile}
-            className="grid grid-cols-1 md:grid-cols-2 gap-3"
-          >
+          <form onSubmit={handleProfile} className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label className="text-caption">Full Name</Label>
               <Input
@@ -325,11 +294,7 @@ export default function AccountSettings() {
             </div>
             <div className="space-y-1">
               <Label className="text-caption">Email</Label>
-              <Input
-                value={user?.email || ""}
-                disabled
-                className="h-8 text-caption bg-muted/50"
-              />
+              <Input value={user?.email || ''} disabled className="h-8 text-caption bg-muted/50" />
             </div>
             <div className="space-y-1">
               <Label className="text-caption">Phone</Label>
@@ -349,14 +314,8 @@ export default function AccountSettings() {
               />
             </div>
             <div className="md:col-span-2 flex justify-end">
-              <Button
-                size="sm"
-                className="h-8 text-caption"
-                disabled={isSaving}
-              >
-                {isSaving && (
-                  <Loader2 size={13} className="animate-spin mr-1" />
-                )}
+              <Button size="sm" className="h-8 text-caption" disabled={isSaving}>
+                {isSaving && <Loader2 size={13} className="animate-spin mr-1" />}
                 Save
               </Button>
             </div>
@@ -387,15 +346,8 @@ export default function AccountSettings() {
               onChange={(e) => setNewPassword(e.target.value)}
               className="h-8 text-caption"
             />
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 text-caption"
-              disabled={isChanging}
-            >
-              {isChanging && (
-                <Loader2 size={13} className="animate-spin mr-1" />
-              )}
+            <Button size="sm" variant="outline" className="h-8 text-caption" disabled={isChanging}>
+              {isChanging && <Loader2 size={13} className="animate-spin mr-1" />}
               Update
             </Button>
           </form>

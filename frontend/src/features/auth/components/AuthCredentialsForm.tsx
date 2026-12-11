@@ -1,15 +1,15 @@
 'use client';
 
-import React from 'react';
-import { SubmitHandler, UseFormReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import React from 'react';
+import { SubmitHandler, UseFormReturn } from 'react-hook-form';
+import type { AuthMode } from '../types/auth-form.types';
+import type { AuthFormData } from '../types/types';
 import { AuthLoginExtras } from './AuthLoginExtras';
 import { AuthPasswordField } from './AuthPasswordField';
 import { AuthStatusAlert } from './AuthStatusAlert';
-import type { AuthFormData } from '../types';
-import type { AuthMode } from '../types/auth-form.types';
 
 interface AuthCredentialsFormProps {
   mode: AuthMode;
@@ -61,7 +61,11 @@ export function AuthCredentialsForm({
         {errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}
       </div>
 
-      <AuthPasswordField label="Password" registration={register('password')} error={errors.password} />
+      <AuthPasswordField
+        label="Password"
+        registration={register('password')}
+        error={errors.password}
+      />
 
       {mode === 'register' && (
         <AuthPasswordField

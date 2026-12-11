@@ -4,17 +4,17 @@ Tujuan: pemisahan jelas, masih dalam satu proyek.
 
 ```
 backend/AumoBackend/
-├── Domain/            aturan dan objek akuntansi (tanpa EF Core, tanpa ASP.NET)
-├── Application/       kasus penggunaan, antarmuka layanan, DTO
-├── Infrastructure/    EF Core (AppDbContext, Migrations), penyimpanan avatar, email, pasar data
-├── Api/               Controllers, Middlewares, Program, konfigurasi
+├── AuDomain/            aturan dan objek akuntansi (tanpa EF Core, tanpa ASP.NET)
+├── AuApplication/       kasus penggunaan, antarmuka layanan, DTO
+├── AuInfrastructure/    EF Core (AppDbContext, Migrations), penyimpanan avatar, email, pasar data
+├── AuApi/               Controllers, Middlewares, Program, konfigurasi
 └── Program.cs
 ```
 
 - [ ] Pindahkan folder satu per satu (Domain dulu, lalu Infrastructure, lalu Application, terakhir Api). Satu pemindahan per commit.
-  * Domain: sudah ada, bebas EF Core/ASP.NET (selesai).
-  * Infrastructure: `Data/` dan `Migrations/` dipindah ke `Infrastructure/` beserta namespace (selesai; sisa: penyimpanan avatar, email, pasar data).
-  * Application dan Api: belum.
+  - Domain: sudah ada, bebas EF Core/ASP.NET (selesai).
+  - Infrastructure: `Data/` dan `Migrations/` dipindah ke `Infrastructure/` beserta namespace (selesai; sisa: penyimpanan avatar, email, pasar data).
+  - Application dan Api: belum.
 - [ ] `Models/` dipecah: entitas persistensi ke `Infrastructure`, objek aturan ke `Domain`, model respons ke `Application`.
 - [ ] `ViewModels/` dan `DTOs/` ditinjau: satu bentuk saja untuk respons.
 - [ ] Jaga aturan dependensi dengan tes arsitektur (mis. NetArchTest) atau pemeriksaan namespace di CI.
@@ -38,4 +38,4 @@ Tujuan: dua modul dengan batas jelas dalam satu solution.
 - [ ] Putuskan nasib `NeondbContext`: gabungkan 3 tabel neraca saldo ke `AppDbContext`, atau tetapkan alasan tertulis mengapa harus terpisah.
 - [ ] Larang referensi silang lewat tes arsitektur.
 
-Selesai bila: tabel dependensi antar-modul hanya satu arah (Core → antarmuka identitas pengguna).                                                                                                                                                                                                                                             |
+Selesai bila: tabel dependensi antar-modul hanya satu arah (Core → antarmuka identitas pengguna). |

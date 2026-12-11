@@ -1,6 +1,6 @@
-import { Navigate, useNavigate } from 'react-router';
 import { useState } from 'react';
-import { authApi } from '../auth/api/authApi';
+import { Navigate, useNavigate } from 'react-router';
+import { authApi } from '../auth/authApi';
 import { AuthDialog } from './components/auth-dialog';
 import { LandingLeft } from './components/landing-left';
 import { LandingRight } from './components/landing-right';
