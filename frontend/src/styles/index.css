@@ -3,7 +3,14 @@
 @import 'tailwindcss';
 @import './theme.css';
 @import './tokens.css';
-@import './base.css';
+@import "./sidebar-light.css";
+@import "./sidebar-dark.css";
+@import "./base-reset.css";
+@import "./dark-elements.css";
+@import "./selection-default.css";
+@import "./selection-light-islands.css";
+@import "./selection-light-surfaces.css";
+@import "./scrollbar.css";
 @import './utilities.css';
 @import './fonts.css';
 @import "./sidebar-light.css";
