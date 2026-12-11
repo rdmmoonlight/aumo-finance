@@ -15,10 +15,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Warn on files exceeding 200 lines
+      - name: Warn on files exceeding 100 lines
         shell: bash
         run: |
-          MAX_LINES=200
+          MAX_LINES=100
           FOUND=0
 
           while IFS= read -r -d '' file; do
