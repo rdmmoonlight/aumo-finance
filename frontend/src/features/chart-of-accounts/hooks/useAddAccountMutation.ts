@@ -1,25 +1,49 @@
 "use client";
 
 import { store } from "@/lib/store";
-import { useState } from "react";
+import { addAccountSchema } from "@/lib/validations/chart-of-accounts";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { chartOfAccountsApi } from "../api/chartOfAccountsApi";
+import { ChartOfAccount } from "../types";
 import { extractRtkErrorMessage } from "./rtk-error";
 
-export interface CreateAccountPayload {
-  referenceNumber: number;
-  accountName: string;
-  type: string;
-  role?: string;
-}
+type AddSchemaType = ReturnType<typeof addAccountSchema>;
+export type CreateAccountPayload = z.input<AddSchemaType>;
 
-export function useAddAccountMutation(onSuccess: (msg: string) => void) {
+export function useAddAccountMutation({
+  accounts,
+  onSuccess,
+  onClose,
+}: {
+  accounts: ChartOfAccount[];
+  onSuccess: (msg: string) => void;
+  onClose: () => void;
+}) {
   const [isCreating, setIsCreating] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const schema = useMemo(() => addAccountSchema(accounts), [accounts]);
 
-  const submitAccount = async (
-    values: CreateAccountPayload,
-    afterSuccess: () => void,
-  ) => {
+  const form = useForm<CreateAccountPayload, any, z.output<AddSchemaType>>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      type: "",
+      referenceNumber: 0,
+      accountName: "",
+      role: "Default",
+    },
+  });
+
+  const selectedType = form.watch("type");
+
+  const resetFormState = () => {
+    setApiError(null);
+    form.reset();
+  };
+
+  const onSubmit = form.handleSubmit(async (values) => {
     setApiError(null);
     setIsCreating(true);
 
@@ -40,13 +64,23 @@ export function useAddAccountMutation(onSuccess: (msg: string) => void) {
       }
 
       onSuccess(`Account '${values.accountName}' created`);
-      afterSuccess();
+      onClose();
+      form.reset();
     } catch (err: unknown) {
       setApiError(extractRtkErrorMessage(err, "Failed to create account"));
     } finally {
       setIsCreating(false);
     }
-  };
+  });
 
-  return { isCreating, apiError, setApiError, submitAccount };
+  return {
+    register: form.register,
+    setValue: form.setValue,
+    errors: form.formState.errors,
+    selectedType,
+    isCreating,
+    apiError,
+    onSubmit,
+    resetFormState,
+  };
 }
