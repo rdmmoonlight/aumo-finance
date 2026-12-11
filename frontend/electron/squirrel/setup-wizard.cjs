@@ -21,17 +21,26 @@ function showCustomSetupBox(exeName, setupWizardPath, log) {
     },
   });
 
+  setupWin.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
+    log('error', '[squirrel] failed to load setup wizard', {
+      errorCode,
+      errorDescription,
+      validatedURL,
+      setupWizardPath,
+    });
+  });
+
   setupWin.loadFile(setupWizardPath);
-  setupWin.once('ready-to-show', () => setupWin.show());
+
+  setupWin.once('ready-to-show', () => {
+    setupWin.show();
+    setupWin.focus();
+  });
 
   ipcMain.once('finish-setup', async (_event, options) => {
     const createDesktop = Boolean(options && options.createDesktopShortcut);
     const launchApp = Boolean(options && options.launchApp);
-    const locations = ['StartMenu'];
-
-    if (createDesktop) {
-      locations.push('Desktop');
-    }
+    const locations = createDesktop ? ['StartMenu', 'Desktop'] : ['StartMenu'];
 
     await runSquirrelUpdate(
       [`--createShortcut=${exeName}`, `--shortcut-locations=${locations.join(',')}`],
@@ -44,7 +53,11 @@ function showCustomSetupBox(exeName, setupWizardPath, log) {
 
     if (launchApp) {
       log('info', '[squirrel] launching app after setup');
-      spawn(process.execPath, [], { detached: true });
+      const child = spawn(process.execPath, [], {
+        detached: true,
+        stdio: 'ignore',
+      });
+      child.unref();
     }
 
     app.quit();
