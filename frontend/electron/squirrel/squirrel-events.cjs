@@ -21,11 +21,11 @@ function handleSquirrelEvent({ setupWizardPath, log }) {
   switch (squirrelEvent) {
     case '--squirrel-install':
     case '--squirrel-updated':
-      // Hook Squirrel hanya diberi waktu ~15 detik: buat shortcut langsung lalu keluar.
+      // Hook dibatasi ~15 detik: buat shortcut Start Menu lalu keluar. Pilihan Desktop ada di wizard (firstrun).
       log('info', '[squirrel] event received', { squirrelEvent, exeName });
       app.whenReady().then(async () => {
         await runSquirrelUpdate(
-          [`--createShortcut=${exeName}`, '--shortcut-locations=StartMenu,Desktop'],
+          [`--createShortcut=${exeName}`, '--shortcut-locations=StartMenu'],
           log
         );
         app.quit();
@@ -50,6 +50,13 @@ function handleSquirrelEvent({ setupWizardPath, log }) {
   }
 }
 
+/** Wizard tampil pada instalasi pertama; `--setup-wizard` untuk uji manual. */
+function isSquirrelFirstRun() {
+  const isFirstRunEvent = process.platform === 'win32' && process.argv.includes('--squirrel-firstrun');
+  return isFirstRunEvent || process.argv.includes('--setup-wizard');
+}
+
 module.exports = {
   handleSquirrelEvent,
+  isSquirrelFirstRun,
 };

@@ -1,4 +1,6 @@
+const path = require('path');
 const { app, BrowserWindow, session } = require('electron');
+const { showCustomSetupBox } = require('./squirrel/setup-wizard.cjs');
 const { registerAppProtocolHandler } = require('./protocol.cjs');
 const {
   checkForUpdatesInBackground,
@@ -19,13 +21,15 @@ const { configureSessionHeaders } = require('./session.cjs');
  *     PRELOAD_PATH: string,
  *     isDev: boolean,
  *     AUTO_DEVTOOLS: boolean,
+ *     SETUP_WIZARD_PATH: string,
  *   },
  *   log: (level: string, message: string, meta?: unknown) => void,
  *   escapeHtml: (value: string) => string,
  *   logFile: string,
+ *   firstRun?: boolean,
  * }} deps
  */
-function registerAppLifecycle({ config, log, escapeHtml, logFile }) {
+function registerAppLifecycle({ config, log, escapeHtml, logFile, firstRun = false }) {
   const {
     PARTITION_NAME,
     APP_URL,
@@ -35,6 +39,7 @@ function registerAppLifecycle({ config, log, escapeHtml, logFile }) {
     PRELOAD_PATH,
     isDev,
     AUTO_DEVTOOLS,
+    SETUP_WIZARD_PATH,
   } = config;
 
   function openMainWindow() {
@@ -57,6 +62,21 @@ function registerAppLifecycle({ config, log, escapeHtml, logFile }) {
       `[start] v${app.getVersion()} packaged=${app.isPackaged} electron=${process.versions.electron}`
     );
 
+    let closeWizard = () => {};
+    if (firstRun) {
+      const wizard = await showCustomSetupBox({
+        exeName: path.basename(process.execPath),
+        setupWizardPath: SETUP_WIZARD_PATH,
+        log,
+      });
+      closeWizard = wizard.closeWizard;
+      if (!wizard.launchApp) {
+        closeWizard();
+        app.quit();
+        return;
+      }
+    }
+
     const customSession = session.fromPartition(PARTITION_NAME);
 
     if (!isDev) {
@@ -71,6 +91,7 @@ function registerAppLifecycle({ config, log, escapeHtml, logFile }) {
       appOrigin: APP_ORIGIN,
     });
     openMainWindow();
+    closeWizard();
 
     setTimeout(() => {
       checkForUpdatesInBackground({ isDev });

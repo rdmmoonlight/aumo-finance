@@ -2,7 +2,7 @@ const { app } = require('electron');
 const config = require('./config.cjs');
 const { createLogger, escapeHtml } = require('./logger.cjs');
 const { registerAppScheme } = require('./protocol.cjs');
-const { handleSquirrelEvent } = require('./squirrel/squirrel.cjs');
+const { handleSquirrelEvent, isSquirrelFirstRun } = require('./squirrel/squirrel.cjs');
 const { registerErrorHandlers } = require('./error-handlers.cjs');
 const { registerAppLifecycle } = require('./lifecycle.cjs');
 
@@ -24,5 +24,6 @@ if (!isSquirrelEvent) {
     log,
     escapeHtml,
     logFile: LOG_FILE,
+    firstRun: isSquirrelFirstRun(),
   });
 }
