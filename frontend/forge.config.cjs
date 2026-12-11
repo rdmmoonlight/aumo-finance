@@ -6,6 +6,7 @@ module.exports = {
     asar: true,
     productName: 'Aumo Finance',
     icon: './assets/icon', // Electron otomatis mencari icon.ico di Windows
+    // Pastikan frontend/setup-wizard.html tidak masuk daftar ignore
     ignore: [
       /^\/src($|\/)/,
       /^\/public($|\/)/,
@@ -28,7 +29,7 @@ module.exports = {
         name: 'aumo_finance',
         description: 'Aumo Finance Electronjs application',
         author: 'rdmmoonlight',
-        //setupIcon: './assets/icon.ico', // Ikon untuk file Setup.exe
+        // setupIcon: './assets/icon.ico', // Ikon untuk file Setup.exe
       },
     },
     {
