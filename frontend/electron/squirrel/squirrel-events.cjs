@@ -8,9 +8,15 @@ const { showCustomSetupBox } = require('./setup-wizard.cjs');
  * @returns {boolean}
  */
 function handleSquirrelEvent({ setupWizardPath, log }) {
-  if (process.platform !== 'win32') return false;
+  if (process.platform !== 'win32') {
+    return false;
+  }
 
-  const squirrelEvent = process.argv[1];
+  const squirrelEvent = process.argv.find((arg) => arg.startsWith('--squirrel-'));
+  if (!squirrelEvent) {
+    return false;
+  }
+
   const exeName = path.basename(process.execPath);
 
   switch (squirrelEvent) {
