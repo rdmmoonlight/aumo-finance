@@ -7,34 +7,35 @@
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
-  "allowScripts": {
-    "unrs-resolver": true,
-    "electron": true
-  },
   "imports": {
-    "#/*": "./src/*",
-    "@/*": "./src/*"
+    "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite --open",
-    "dev:server": "vite",
-    "prebuild": "pnpm clean",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "clean": "rimraf dist node_modules/.cache",
-    "typecheck": "tsc --noEmit",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test:e2e": "playwright test",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
-    "api:generate": "rtk-query-codegen-openapi openapi-config.ts",
-    "electron:dev": "concurrently -k \"pnpm dev:server\" \"wait-on http://localhost:5173 && electron .\"",
-    "start": "electron-forge start",
-    "package": "pnpm build && electron-forge package",
-    "package:app": "pnpm build && electron-forge package",
-    "make": "pnpm build && electron-forge make"
-  },
+  "dev": "vite",
+  "dev:web": "vite --open",
+  "dev:electron": "concurrently -k \"pnpm dev\" \"wait-on http://localhost:5173 && electron .\"",
+
+  "build": "pnpm typecheck && vite build",
+  "build:electron": "pnpm build && electron-forge package",
+  "make": "pnpm build && electron-forge make",
+  "preview": "vite preview",
+
+  "clean": "rimraf dist out node_modules/.cache",
+  "typecheck": "tsc --noEmit",
+
+  "lint": "oxlint",
+  "lint:fix": "oxlint --fix",
+  "format": "prettier --write .",
+  "format:check": "prettier --check .",
+
+  "test": "vitest run",
+  "test:watch": "vitest",
+  "test:e2e": "playwright test",
+
+  "api:generate": "rtk-query-codegen-openapi openapi-config.ts",
+
+  "start": "electron-forge start"
+},
   "dependencies": {
     "@fluentui/react-components": "^9.50.0",
     "@hookform/resolvers": "^5.9.1",
