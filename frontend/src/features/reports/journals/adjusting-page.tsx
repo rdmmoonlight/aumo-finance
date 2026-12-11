@@ -2,10 +2,10 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Link } from 'react-router';
 import { FilePen, Loader2, Pencil, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useDeleteJournalEntryMutation } from '../../journal-entry/api/journalEntryApi';
+import { Link } from 'react-router';
+import { useDeleteJournalEntryMutation } from '../../journal-entry/journalEntryApi';
 import { useGetJournalsAdjustingQuery } from '../api/reportsApi';
 import { DeleteEntryDialog } from './_components/delete-entry-dialog';
 import { GeneralJournalTable } from './_components/general-journal-table';

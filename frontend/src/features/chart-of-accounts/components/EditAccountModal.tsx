@@ -1,21 +1,16 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { editAccountSchema } from "@/lib/validations/chart-of-accounts";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { ChartOfAccount } from "../types";
-import { DialogFormFooter } from "./DialogFormFooter";
-import { EditAccountFormFields } from "./EditAccountFormFields";
-import { useUpdateAccount } from "./useUpdateAccount";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { editAccountSchema } from '@/lib/validations/chart-of-accounts';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { useUpdateAccount } from '../hooks/useUpdateAccount';
+import { ChartOfAccount } from '../types';
+import { DialogFormFooter } from './DialogFormFooter';
+import { EditAccountFormFields } from './EditAccountFormFields';
 
 type EditSchemaType = typeof editAccountSchema;
 
@@ -32,18 +27,19 @@ export function EditAccountModal({
 }) {
   const { isUpdating, apiError, updateAccount } = useUpdateAccount(onSuccess);
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<
-    z.input<EditSchemaType>,
-    any,
-    z.output<EditSchemaType>
-  >({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<z.input<EditSchemaType>, any, z.output<EditSchemaType>>({
     resolver: zodResolver(editAccountSchema),
     defaultValues: {
       id: Number(account.id),
       accountName: account.accountName,
       referenceNumber: Number(account.referenceNumber),
       type: account.type,
-      role: account.role ?? "Default",
+      role: account.role ?? 'Default',
       isActive: account.isActive ?? true,
     },
   });
@@ -54,7 +50,7 @@ export function EditAccountModal({
       accountName: account.accountName,
       referenceNumber: Number(account.referenceNumber),
       type: account.type,
-      role: account.role ?? "Default",
+      role: account.role ?? 'Default',
       isActive: account.isActive ?? true,
     });
   }, [account, reset]);
@@ -76,7 +72,10 @@ export function EditAccountModal({
               <AlertDescription>{apiError}</AlertDescription>
             </Alert>
           )}
-          <EditAccountFormFields register={register} errors={errors} />
+          <EditAccountFormFields
+            register={register as Parameters<typeof EditAccountFormFields>[0]['register']}
+            errors={errors as Parameters<typeof EditAccountFormFields>[0]['errors']}
+          />
           <DialogFormFooter
             onCancel={handleClose}
             submitLabel="Update"

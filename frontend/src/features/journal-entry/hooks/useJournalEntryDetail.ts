@@ -1,23 +1,14 @@
-import {
-  useGetJournalEntryByIdQuery,
-  useGetNextTransactionNumberQuery,
-} from "../api/journalEntryApi";
+import { useGetJournalEntryByIdQuery, useGetNextTransactionNumberQuery } from '../journalEntryApi';
 
 export function useJournalEntryDetail(
   isEdit: boolean,
   entryId: number,
   journalType: string,
   entryDate: string,
-  _setValue: any,
+  _setValue: any
 ) {
-  const txQuery = useGetNextTransactionNumberQuery(
-    { journalType, entryDate },
-    { skip: isEdit },
-  );
-  const detailQuery = useGetJournalEntryByIdQuery(
-    { id: entryId },
-    { skip: !isEdit },
-  );
+  const txQuery = useGetNextTransactionNumberQuery({ journalType, entryDate }, { skip: isEdit });
+  const detailQuery = useGetJournalEntryByIdQuery({ id: entryId }, { skip: !isEdit });
 
   const nextTxNumber = !isEdit
     ? (txQuery.data as any)?.transactionNumber ||
@@ -35,8 +26,8 @@ export function useJournalEntryDetail(
     isTxLoading: txQuery.isLoading,
     isEditLoading: detailQuery.isLoading,
     displayedTxNumber: isEdit
-      ? jData?.transactionNumber || "Loading..."
-      : nextTxNumber || "Loading...",
+      ? jData?.transactionNumber || 'Loading...'
+      : nextTxNumber || 'Loading...',
     isLocked: Boolean(editData?.isLocked || editData?.entry?.isLocked),
     jData,
   };

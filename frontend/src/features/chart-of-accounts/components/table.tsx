@@ -27,12 +27,10 @@ import { store } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { BookOpen, Check, Network, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { chartOfAccountsApi } from '../api/chartOfAccountsApi';
-import {
-  AddAccountDialog,
-  DeleteAccountAlertDialog,
-  EditAccountDialog,
-} from '../components/dialogs';
+import { chartOfAccountsApi } from '../chartOfAccountsApi';
+import { AddAccountDialog } from '../components/AddAccountDialog';
+import { DeleteAccountAlertDialog } from '../components/DeleteAccountAlertDialog';
+import { EditAccountDialog } from '../components/EditAccountDialog';
 import { ACCOUNT_RANGES, ACCOUNT_TYPES, AccountItem } from '../types';
 
 export function ChartOfAccountsTable() {
@@ -320,9 +318,7 @@ export function ChartOfAccountsTable() {
                             <Pencil size={14} />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-7 w-7" asChild>
-                            <Link
-                              to={`/reports/general-ledgers/permanent#account-${acc.id}`}
-                            >
+                            <Link to={`/reports/general-ledgers/permanent#account-${acc.id}`}>
                               <BookOpen size={14} />
                             </Link>
                           </Button>

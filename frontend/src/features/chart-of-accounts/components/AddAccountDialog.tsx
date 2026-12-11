@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Plus } from "lucide-react";
-import { ChartOfAccount } from "../types";
-import { AddAccountFields } from "./AddAccountFields";
-import { useAddAccountMutation } from "./useAddAccountMutation";
+} from '@/components/ui/dialog';
+import { Plus } from 'lucide-react';
+import { useAddAccountMutation } from '../hooks/useAddAccountMutation';
+import { ChartOfAccount } from '../types';
+import { AddAccountFields } from './AddAccountFields';
 
 export function AddAccountDialog({
   open,
@@ -80,12 +80,8 @@ export function AddAccountDialog({
             >
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={isCreating}
-              className="text-sm font-medium"
-            >
-              {isCreating ? "Saving..." : "Save Account"}
+            <Button type="submit" disabled={isCreating} className="text-sm font-medium">
+              {isCreating ? 'Saving...' : 'Save Account'}
             </Button>
           </DialogFooter>
         </form>

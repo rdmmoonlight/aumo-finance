@@ -1,19 +1,16 @@
-"use client";
+'use client';
 
-import { store } from "@/lib/store";
-import { useState } from "react";
-import { chartOfAccountsApi } from "../api/chartOfAccountsApi";
-import { AddAccountFormValues } from "./AddAccountFormFields";
-import { extractRtkErrorMessage } from "./rtk-error";
+import { store } from '@/lib/store';
+import { useState } from 'react';
+import { chartOfAccountsApi } from '../chartOfAccountsApi';
+import { AddAccountFormValues } from '../components/AddAccountFormFields';
+import { extractRtkErrorMessage } from '../rtk-error';
 
 export function useCreateAccount(onSuccess: (msg: string) => void) {
   const [isCreating, setIsCreating] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
-  const createAccount = async (
-    values: AddAccountFormValues,
-    afterSuccess: () => void,
-  ) => {
+  const createAccount = async (values: AddAccountFormValues, afterSuccess: () => void) => {
     setApiError(null);
     setIsCreating(true);
     try {
@@ -22,18 +19,16 @@ export function useCreateAccount(onSuccess: (msg: string) => void) {
           referenceNumber: Number(values.referenceNumber),
           accountName: values.accountName,
           type: values.type,
-          role: values.role ?? "Default",
-        }),
+          role: values.role ?? 'Default',
+        })
       );
-      if ("error" in result) {
-        throw new Error(
-          extractRtkErrorMessage(result.error, "Failed to create account"),
-        );
+      if ('error' in result) {
+        throw new Error(extractRtkErrorMessage(result.error, 'Failed to create account'));
       }
       onSuccess(`Account '${values.accountName}' created`);
       afterSuccess();
     } catch (err: unknown) {
-      setApiError(extractRtkErrorMessage(err, "Failed to create account"));
+      setApiError(extractRtkErrorMessage(err, 'Failed to create account'));
     } finally {
       setIsCreating(false);
     }
