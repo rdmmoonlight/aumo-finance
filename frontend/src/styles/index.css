@@ -6,5 +6,7 @@
 @import './base.css';
 @import './utilities.css';
 @import './fonts.css';
+@import "./sidebar-light.css";
+@import "./sidebar-dark.css";
 
 @custom-variant dark (&:is(.dark *));
