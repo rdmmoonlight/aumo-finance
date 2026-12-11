@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,8 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { ChartOfAccount } from "../types";
-import { AddAccountFormFields } from "./AddAccountFormFields";
-import { useAddAccountForm } from "./useAddAccountForm";
+import { AddAccountFields } from "./AddAccountFields";
+import { useAddAccountMutation } from "./useAddAccountMutation";
 
 export function AddAccountDialog({
   open,
@@ -26,14 +27,14 @@ export function AddAccountDialog({
 }) {
   const {
     register,
+    setValue,
     errors,
     selectedType,
     isCreating,
     apiError,
-    handleTypeChange,
     onSubmit,
     resetFormState,
-  } = useAddAccountForm({
+  } = useAddAccountMutation({
     accounts,
     onSuccess,
     onClose: () => onOpenChange(false),
@@ -57,12 +58,17 @@ export function AddAccountDialog({
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4">
-          <AddAccountFormFields
+          {apiError && (
+            <Alert variant="destructive" className="text-xs">
+              <AlertDescription>{apiError}</AlertDescription>
+            </Alert>
+          )}
+
+          <AddAccountFields
             register={register}
-            errors={errors}
+            setValue={setValue}
             selectedType={selectedType}
-            apiError={apiError}
-            onTypeChange={handleTypeChange}
+            errors={errors}
           />
 
           <DialogFooter>
