@@ -1,0 +1,14 @@
+/* =========================================
+   SELECTION SYSTEM - DEFAULT
+   ========================================= */
+@layer base {
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+
+  ::-moz-selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+}
