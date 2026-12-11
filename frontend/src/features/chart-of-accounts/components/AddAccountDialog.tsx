@@ -9,25 +9,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { store } from "@/lib/store";
 import { addAccountSchema } from "@/lib/validations/chart-of-accounts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { chartOfAccountsApi } from "../api/chartOfAccountsApi";
-import { ACCOUNT_RANGES, ACCOUNT_TYPES, ChartOfAccount } from "../types";
-import { extractRtkErrorMessage } from "./rtk-error";
+import { ChartOfAccount } from "../types";
+import { AddAccountFields } from "./AddAccountFields";
+import {
+  CreateAccountPayload,
+  useAddAccountMutation,
+} from "./useAddAccountMutation";
 
 type AddSchemaType = ReturnType<typeof addAccountSchema>;
 
@@ -42,9 +35,9 @@ export function AddAccountDialog({
   accounts: ChartOfAccount[];
   onSuccess: (msg: string) => void;
 }) {
-  const [isCreating, setIsCreating] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
   const schema = useMemo(() => addAccountSchema(accounts), [accounts]);
+  const { isCreating, apiError, setApiError, submitAccount } =
+    useAddAccountMutation(onSuccess);
 
   const {
     register,
@@ -65,36 +58,6 @@ export function AddAccountDialog({
 
   const selectedType = watch("type");
 
-  const onSubmit = async (values: z.output<AddSchemaType>) => {
-    setApiError(null);
-    setIsCreating(true);
-
-    try {
-      const result = await store.dispatch(
-        chartOfAccountsApi.endpoints.createChartOfAccount.initiate({
-          referenceNumber: Number(values.referenceNumber),
-          accountName: values.accountName,
-          type: values.type,
-          role: values.role ?? "Default",
-        }),
-      );
-
-      if ("error" in result) {
-        throw new Error(
-          extractRtkErrorMessage(result.error, "Failed to create account"),
-        );
-      }
-
-      onSuccess(`Account '${values.accountName}' created`);
-      onOpenChange(false);
-      reset();
-    } catch (err: unknown) {
-      setApiError(extractRtkErrorMessage(err, "Failed to create account"));
-    } finally {
-      setIsCreating(false);
-    }
-  };
-
   return (
     <Dialog
       open={open}
@@ -112,71 +75,26 @@ export function AddAccountDialog({
             <Plus size={18} className="text-primary" /> Add New Account
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form
+          onSubmit={handleSubmit((values) =>
+            submitAccount(values as CreateAccountPayload, () => {
+              onOpenChange(false);
+              reset();
+            }),
+          )}
+          className="space-y-4"
+        >
           {apiError && (
             <Alert variant="destructive" className="text-xs">
               <AlertDescription>{apiError}</AlertDescription>
             </Alert>
           )}
-          <div className="space-y-2">
-            <Label className="text-sm">Category</Label>
-            <Select
-              value={selectedType}
-              onValueChange={(v) => {
-                setValue("type", v, { shouldValidate: true });
-                const startRef = ACCOUNT_RANGES[v]?.start || 0;
-                setValue("referenceNumber", startRef, { shouldValidate: true });
-              }}
-            >
-              <SelectTrigger className="text-sm">
-                <SelectValue placeholder="Select Category" />
-              </SelectTrigger>
-              <SelectContent className="text-sm">
-                {ACCOUNT_TYPES.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {ACCOUNT_RANGES[t]?.label ?? t}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.type && (
-              <p className="text-xs text-red-500 font-medium">
-                {errors.type.message as string}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-sm">Reference Number</Label>
-            <Input
-              type="number"
-              {...register("referenceNumber", { valueAsNumber: true })}
-              disabled={!selectedType}
-              className="text-sm"
-            />
-            {errors.referenceNumber ? (
-              <p className="text-xs text-red-500 font-medium">
-                {errors.referenceNumber.message as string}
-              </p>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                {selectedType
-                  ? `Valid: ${ACCOUNT_RANGES[selectedType]?.start}-${ACCOUNT_RANGES[selectedType]?.end}`
-                  : "Select category first"}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-sm">Account Name</Label>
-            <Input {...register("accountName")} className="text-sm" />
-            {errors.accountName && (
-              <p className="text-xs text-red-500 font-medium">
-                {errors.accountName.message as string}
-              </p>
-            )}
-          </div>
-
+          <AddAccountFields
+            register={register}
+            setValue={setValue}
+            selectedType={selectedType}
+            errors={errors}
+          />
           <DialogFooter>
             <Button
               type="button"
