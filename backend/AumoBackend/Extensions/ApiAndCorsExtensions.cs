@@ -21,7 +21,7 @@ public static class ApiAndCorsExtensions
             options.AddDocumentTransformer((document, context, cancellationToken) =>
             {
                 var config = context.ApplicationServices.GetRequiredService<IConfiguration>();
-                var serverUrl = config["Scalar:ServerUrl"] ?? "https://aumoweb.onrender.com";
+                var serverUrl = config["Scalar:ServerUrl"] ?? "https://aumo.onrender.com";
                 document.Servers = [new OpenApiServer { Url = serverUrl, Description = "Production Server" }];
 
                 var enableAuth = config.GetValue<bool>("Jwt:EnableScalarAuth", true);
