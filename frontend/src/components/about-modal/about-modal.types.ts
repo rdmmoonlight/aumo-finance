@@ -1,17 +1,10 @@
-import type { GithubReleaseCheckResult } from '../electron/electron-app';
-
-export type ElectronAboutModalProps = {
+export type AboutModalProps = {
   open: boolean;
   onClose: () => void;
 };
 
-export type ModalCheckState = {
-  checking: boolean;
-  result: GithubReleaseCheckResult | null;
-};
-
-export type UpdateRunState = {
-  updating: boolean;
-  statusMessage: string | null;
-  isError: boolean;
+export type AboutStatusState = {
+  checking?: boolean;
+  statusMessage?: string | null;
+  isError?: boolean;
 };
