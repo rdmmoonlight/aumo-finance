@@ -1,8 +1,8 @@
-import type { MutableRefObject } from 'react';
+import type { RefObject } from 'react';
 import { useCallback, useState } from 'react';
 import type { AboutStatusState } from './about-modal.types';
 
-export function useWebVersionInfo(versionRef: MutableRefObject<string>) {
+export function useWebVersionInfo(versionRef: RefObject<string>) {
   const [statusState, setStatusState] = useState<AboutStatusState>({
     checking: false,
     statusMessage: null,
@@ -17,13 +17,7 @@ export function useWebVersionInfo(versionRef: MutableRefObject<string>) {
     });
   }, []);
 
-  const refreshVersionInfo = useCallback(async () => {
-    setStatusState({
-      checking: true,
-      statusMessage: null,
-      isError: false,
-    });
-
+  const refreshVersionInfo = useCallback(() => {
     const version = versionRef.current || import.meta.env.VITE_APP_VERSION || '6.1.1';
 
     setStatusState({
